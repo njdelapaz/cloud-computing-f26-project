@@ -1,0 +1,82 @@
+{
+  "ticks_controller": 1117,
+  "ticks_simulator": 1117,
+  "command_failures": 0,
+  "switches_asked": 4,
+  "switches_applied": 4,
+  "applied_matches_asked": true,
+  "replay_mismatches": [],
+  "run_problems": [],
+  "known_simulator_issues": [],
+  "span_days": 7.75,
+  "switches_per_day": 0.52,
+  "time_share_by_state": {
+    "base": 0.989,
+    "medium": 0.011
+  },
+  "reversals_within_2h": 2,
+  "command_ms_median": 39.4,
+  "gated_ticks": 1028,
+  "submission_week": {
+    "switches": 4,
+    "switches_per_day": 2.67,
+    "time_share_by_state": {
+      "base": 0.944,
+      "medium": 0.056
+    },
+    "reversals_within_2h": 2,
+    "minutes_between_switches_median": 60.0,
+    "switches_at_minimum_dwell": 2,
+    "stays_by_state": {
+      "base": {
+        "stays": 1,
+        "minimum_stay_min": 120.0,
+        "median_stay_min": 150.0,
+        "at_minimum": 0
+      },
+      "medium": {
+        "stays": 2,
+        "minimum_stay_min": 60.0,
+        "median_stay_min": 60.0,
+        "at_minimum": 2
+      }
+    },
+    "gated_ticks": 128
+  },
+  "window_h": 36.0,
+  "a4": {
+    "spells": [
+      {
+        "state": "medium",
+        "t_start": 1720372496,
+        "wait_at_trigger_s": 8079.0,
+        "first_chance": false,
+        "t_end": 1720376096,
+        "wait_at_return_s": 7285.5
+      },
+      {
+        "state": "medium",
+        "t_start": 1720385096,
+        "wait_at_trigger_s": 11672.0,
+        "first_chance": false,
+        "t_end": 1720388696,
+        "wait_at_return_s": 10088.0
+      }
+    ],
+    "by_state": {
+      "medium": {
+        "spells": 2,
+        "per_day": 1.33,
+        "median_wait_at_trigger_min": 164.6,
+        "median_wait_at_return_min": 144.8,
+        "started_at_first_chance": 0
+      }
+    },
+    "time_share_by_phase": {
+      "active-medium": 0.056,
+      "armed": 0.833,
+      "stabilizing": 0.111
+    }
+  },
+  "ok": true
+}

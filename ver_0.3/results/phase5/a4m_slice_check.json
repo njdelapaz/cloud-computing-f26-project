@@ -1,0 +1,60 @@
+{
+  "workload": "T-shift-s1",
+  "policy": "A4M-tight-120",
+  "hours": 36.0,
+  "params": {
+    "candidates": [
+      "medium"
+    ],
+    "targets_s": {
+      "medium": 7200
+    },
+    "state_config": {
+      "base": "B1",
+      "medium": "B1M"
+    },
+    "active_s": 3600,
+    "stable_s": 7200,
+    "min_share": 0.1,
+    "n_min": 20
+  },
+  "ticks_controller": 1117,
+  "ticks_simulator": 1117,
+  "command_failures": 0,
+  "switches_asked": 4,
+  "switches_applied": 4,
+  "applied_matches_asked": true,
+  "replay_mismatches": [],
+  "run_problems": [],
+  "command_ms_median": 39.4,
+  "states_seen": [
+    "base",
+    "medium"
+  ],
+  "medium_spells": 2,
+  "spells": [
+    {
+      "state": "medium",
+      "t_start": 1720372496,
+      "wait_at_trigger_s": 8079.0,
+      "first_chance": false,
+      "t_end": 1720376096,
+      "wait_at_return_s": 7285.5
+    },
+    {
+      "state": "medium",
+      "t_start": 1720385096,
+      "wait_at_trigger_s": 11672.0,
+      "first_chance": false,
+      "t_end": 1720388696,
+      "wait_at_return_s": 10088.0
+    }
+  ],
+  "time_share_by_phase": {
+    "active-medium": 0.056,
+    "armed": 0.833,
+    "stabilizing": 0.111
+  },
+  "summary_ok": true,
+  "ok": true
+}

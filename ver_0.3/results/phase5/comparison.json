@@ -1,0 +1,677 @@
+{
+  "primary": "wait_mean_min",
+  "reference": "B1",
+  "calm_limit_min": 30,
+  "min_judged_seeds": 2,
+  "noise_bands": {
+    "T-nat": {
+      "workload": "T-nat-s1",
+      "band": 1.0055726254653001,
+      "sets": {
+        "B1": {
+          "runs": 3,
+          "values": [
+            14.648,
+            46.412,
+            52.818
+          ],
+          "relative_range": 1.0055726254653001
+        },
+        "A4M-tight-120": {
+          "runs": 3,
+          "values": [
+            23.365,
+            15.167,
+            29.995
+          ],
+          "relative_range": 0.6491505587546004
+        }
+      }
+    },
+    "T-shift": {
+      "workload": "T-shift-s1",
+      "band": 0.425503816305053,
+      "sets": {
+        "B1": {
+          "runs": 3,
+          "values": [
+            46.684,
+            45.105,
+            53.129
+          ],
+          "relative_range": 0.16611175553640298
+        },
+        "A4M-tight-120": {
+          "runs": 3,
+          "values": [
+            60.099,
+            64.452,
+            40.975
+          ],
+          "relative_range": 0.425503816305053
+        }
+      }
+    },
+    "T-over": {
+      "workload": "T-over-s1",
+      "band": 0.08694958279256465,
+      "sets": {
+        "B1": {
+          "runs": 3,
+          "values": [
+            110.838,
+            115.438,
+            105.813
+          ],
+          "relative_range": 0.08694958279256465
+        },
+        "A4M-tight-120": {
+          "runs": 3,
+          "values": [
+            118.189,
+            108.514,
+            117.884
+          ],
+          "relative_range": 0.08423126815579228
+        }
+      }
+    }
+  },
+  "policies": {
+    "A4M-tight-120": {
+      "answer": "no",
+      "why": "effective on neither T-shift nor T-over",
+      "verdict": {
+        "T-nat": {
+          "complete": true,
+          "judged_seeds": [
+            3
+          ],
+          "enough_judged": false,
+          "effective": false,
+          "not_worse": null,
+          "status": "not judged",
+          "seeds_not_beyond_noise": [
+            3
+          ],
+          "seeds_worse_beyond_noise": [],
+          "seeds_failing_guards": {
+            "3": [
+              "class_large",
+              "jain"
+            ]
+          }
+        },
+        "T-shift": {
+          "complete": true,
+          "judged_seeds": [
+            1,
+            2,
+            3
+          ],
+          "enough_judged": true,
+          "effective": false,
+          "not_worse": false,
+          "status": "not effective",
+          "seeds_not_beyond_noise": [
+            1,
+            2,
+            3
+          ],
+          "seeds_worse_beyond_noise": [],
+          "seeds_failing_guards": {
+            "1": [
+              "class_small"
+            ]
+          }
+        },
+        "T-over": {
+          "complete": true,
+          "judged_seeds": [
+            1,
+            2,
+            3
+          ],
+          "enough_judged": true,
+          "effective": false,
+          "not_worse": false,
+          "status": "not effective",
+          "seeds_not_beyond_noise": [
+            1,
+            2,
+            3
+          ],
+          "seeds_worse_beyond_noise": [
+            2,
+            3
+          ],
+          "seeds_failing_guards": {
+            "1": [
+              "class_large"
+            ],
+            "2": [
+              "class_small",
+              "class_large",
+              "jain"
+            ],
+            "3": [
+              "class_small"
+            ]
+          }
+        }
+      },
+      "also_reported": {
+        "T-nat": {
+          "gmean_ratio": 1.620541359969934,
+          "gmean_ratio_judged": 1.1405756169726313,
+          "seeds_better_beyond_noise": 0,
+          "seeds_worse_beyond_noise": 1,
+          "guard_failures": {
+            "class_small": 2,
+            "class_medium": 0,
+            "class_large": 2,
+            "utilization": 1,
+            "jain": 3
+          },
+          "class_gmean_ratio": {
+            "small": 2.1353589366641517,
+            "medium": 0.7640377348931953,
+            "large": 1.5640771836458764
+          }
+        },
+        "T-shift": {
+          "gmean_ratio": 0.8549366898474653,
+          "gmean_ratio_judged": 0.8549366898474653,
+          "seeds_better_beyond_noise": 0,
+          "seeds_worse_beyond_noise": 0,
+          "guard_failures": {
+            "class_small": 1,
+            "class_medium": 0,
+            "class_large": 0,
+            "utilization": 0,
+            "jain": 0
+          },
+          "class_gmean_ratio": {
+            "small": 0.8635631529203616,
+            "medium": 0.41393054183976064,
+            "large": 1.072504493758922
+          }
+        },
+        "T-over": {
+          "gmean_ratio": 1.1287378349958839,
+          "gmean_ratio_judged": 1.1287378349958839,
+          "seeds_better_beyond_noise": 0,
+          "seeds_worse_beyond_noise": 2,
+          "guard_failures": {
+            "class_small": 2,
+            "class_medium": 0,
+            "class_large": 2,
+            "utilization": 0,
+            "jain": 1
+          },
+          "class_gmean_ratio": {
+            "small": 1.2497729246021385,
+            "medium": 0.4944635426384071,
+            "large": 1.388274614032395
+          }
+        }
+      },
+      "pairs": [
+        {
+          "workload": "T-nat-s1",
+          "kind": "T-nat",
+          "seed": 1,
+          "complete": true,
+          "wait_mean_min": 23.3646,
+          "B1_wait_mean_min": 14.6475,
+          "ratio": 1.5951254480286736,
+          "relative": 0.5951254480286736,
+          "band": 1.0055726254653001,
+          "judged": false,
+          "better_beyond_noise": false,
+          "within_noise_or_better": true,
+          "guards": {
+            "class_small": false,
+            "class_medium": true,
+            "class_large": true,
+            "utilization": true,
+            "jain": false
+          },
+          "guards_hold": false,
+          "class_ratio": {
+            "small": 2.2925616516183416,
+            "medium": 1.073472791905934,
+            "large": 1.1487636565644097
+          },
+          "utilization": [
+            0.807464,
+            0.803122
+          ],
+          "jain": [
+            0.418341,
+            0.573015
+          ],
+          "effective_here": false,
+          "not_worse_here": false
+        },
+        {
+          "workload": "T-shift-s1",
+          "kind": "T-shift",
+          "seed": 1,
+          "complete": true,
+          "wait_mean_min": 60.0994,
+          "B1_wait_mean_min": 46.6837,
+          "ratio": 1.2873743940604536,
+          "relative": 0.2873743940604536,
+          "band": 0.425503816305053,
+          "judged": true,
+          "better_beyond_noise": false,
+          "within_noise_or_better": true,
+          "guards": {
+            "class_small": false,
+            "class_medium": true,
+            "class_large": true,
+            "utilization": true,
+            "jain": true
+          },
+          "guards_hold": false,
+          "class_ratio": {
+            "small": 1.3794595747422393,
+            "medium": 0.43502098652510884,
+            "large": 1.0571550829875518
+          },
+          "utilization": [
+            0.821269,
+            0.816705
+          ],
+          "jain": [
+            0.45502,
+            0.350677
+          ],
+          "effective_here": false,
+          "not_worse_here": false,
+          "day_ratio": {
+            "day0:nat": 0.9749227574234777,
+            "day1:acct": 6.7505729952419635,
+            "day2:alt": 1.1022838507458144,
+            "day3:over": 0.624635854764854,
+            "day4:nat": 0.22910371977853825
+          }
+        },
+        {
+          "workload": "T-over-s1",
+          "kind": "T-over",
+          "seed": 1,
+          "complete": true,
+          "wait_mean_min": 118.189,
+          "B1_wait_mean_min": 110.838,
+          "ratio": 1.06632201952399,
+          "relative": 0.06632201952398997,
+          "band": 0.08694958279256465,
+          "judged": true,
+          "better_beyond_noise": false,
+          "within_noise_or_better": true,
+          "guards": {
+            "class_small": true,
+            "class_medium": true,
+            "class_large": false,
+            "utilization": true,
+            "jain": true
+          },
+          "guards_hold": false,
+          "class_ratio": {
+            "small": 0.966991844005942,
+            "medium": 0.33165304728413486,
+            "large": 1.9585311100438922
+          },
+          "utilization": [
+            0.852178,
+            0.848199
+          ],
+          "jain": [
+            0.209421,
+            0.184929
+          ],
+          "effective_here": false,
+          "not_worse_here": false
+        },
+        {
+          "workload": "T-nat-s2",
+          "kind": "T-nat",
+          "seed": 2,
+          "complete": true,
+          "wait_mean_min": 54.8701,
+          "B1_wait_mean_min": 23.4571,
+          "ratio": 2.3391680983582797,
+          "relative": 1.3391680983582797,
+          "band": 1.0055726254653001,
+          "judged": false,
+          "better_beyond_noise": false,
+          "within_noise_or_better": false,
+          "guards": {
+            "class_small": false,
+            "class_medium": true,
+            "class_large": false,
+            "utilization": false,
+            "jain": false
+          },
+          "guards_hold": false,
+          "class_ratio": {
+            "small": 3.5278029844726757,
+            "medium": 0.9119122922216265,
+            "large": 1.8684867262470923
+          },
+          "utilization": [
+            0.822148,
+            0.83815
+          ],
+          "jain": [
+            0.30623,
+            0.449863
+          ],
+          "effective_here": false,
+          "not_worse_here": false
+        },
+        {
+          "workload": "T-shift-s2",
+          "kind": "T-shift",
+          "seed": 2,
+          "complete": true,
+          "wait_mean_min": 37.2901,
+          "B1_wait_mean_min": 63.7154,
+          "ratio": 0.5852603923070404,
+          "relative": -0.4147396076929596,
+          "band": 0.425503816305053,
+          "judged": true,
+          "better_beyond_noise": false,
+          "within_noise_or_better": true,
+          "guards": {
+            "class_small": true,
+            "class_medium": true,
+            "class_large": true,
+            "utilization": true,
+            "jain": true
+          },
+          "guards_hold": true,
+          "class_ratio": {
+            "small": 0.5638979223766989,
+            "medium": 0.2612821517169343,
+            "large": 1.0478221100772749
+          },
+          "utilization": [
+            0.822635,
+            0.810325
+          ],
+          "jain": [
+            0.344125,
+            0.323766
+          ],
+          "effective_here": false,
+          "not_worse_here": true,
+          "day_ratio": {
+            "day0:nat": 0.8910169446439496,
+            "day1:acct": 0.08438187939979196,
+            "day2:alt": 0.6832107677776279,
+            "day3:over": 0.829089590443686,
+            "day4:nat": 0.3137910687944213
+          }
+        },
+        {
+          "workload": "T-over-s2",
+          "kind": "T-over",
+          "seed": 2,
+          "complete": true,
+          "wait_mean_min": 117.483,
+          "B1_wait_mean_min": 101.247,
+          "ratio": 1.1603603069720585,
+          "relative": 0.1603603069720585,
+          "band": 0.08694958279256465,
+          "judged": true,
+          "better_beyond_noise": false,
+          "within_noise_or_better": false,
+          "guards": {
+            "class_small": false,
+            "class_medium": true,
+            "class_large": false,
+            "utilization": true,
+            "jain": false
+          },
+          "guards_hold": false,
+          "class_ratio": {
+            "small": 1.3590747818932862,
+            "medium": 0.5376493151078516,
+            "large": 1.3854863491313083
+          },
+          "utilization": [
+            0.805819,
+            0.801025
+          ],
+          "jain": [
+            0.221525,
+            0.287104
+          ],
+          "effective_here": false,
+          "not_worse_here": false
+        },
+        {
+          "workload": "T-nat-s3",
+          "kind": "T-nat",
+          "seed": 3,
+          "complete": true,
+          "wait_mean_min": 64.4537,
+          "B1_wait_mean_min": 56.5098,
+          "ratio": 1.1405756169726313,
+          "relative": 0.14057561697263132,
+          "band": 1.0055726254653001,
+          "judged": true,
+          "better_beyond_noise": false,
+          "within_noise_or_better": true,
+          "guards": {
+            "class_small": true,
+            "class_medium": true,
+            "class_large": false,
+            "utilization": true,
+            "jain": false
+          },
+          "guards_hold": false,
+          "class_ratio": {
+            "small": 1.2038914049424043,
+            "medium": 0.4556174131435747,
+            "large": 1.78259973564901
+          },
+          "utilization": [
+            0.886734,
+            0.88194
+          ],
+          "jain": [
+            0.361977,
+            0.412357
+          ],
+          "effective_here": false,
+          "not_worse_here": false
+        },
+        {
+          "workload": "T-shift-s3",
+          "kind": "T-shift",
+          "seed": 3,
+          "complete": true,
+          "wait_mean_min": 232.507,
+          "B1_wait_mean_min": 280.342,
+          "ratio": 0.8293691277082992,
+          "relative": -0.17063087229170082,
+          "band": 0.425503816305053,
+          "judged": true,
+          "better_beyond_noise": false,
+          "within_noise_or_better": true,
+          "guards": {
+            "class_small": true,
+            "class_medium": true,
+            "class_large": true,
+            "utilization": true,
+            "jain": true
+          },
+          "guards_hold": true,
+          "class_ratio": {
+            "small": 0.8278903824814238,
+            "medium": 0.6239682090009818,
+            "large": 1.1137073890870048
+          },
+          "utilization": [
+            0.879545,
+            0.852985
+          ],
+          "jain": [
+            0.321784,
+            0.311546
+          ],
+          "effective_here": false,
+          "not_worse_here": true,
+          "day_ratio": {
+            "day0:nat": 0.888768284771903,
+            "day1:acct": 1.042309223791522,
+            "day2:alt": 0.8490774350868553,
+            "day3:over": 0.7474382277144106,
+            "day4:nat": 0.5575834578430197
+          }
+        },
+        {
+          "workload": "T-over-s3",
+          "kind": "T-over",
+          "seed": 3,
+          "complete": true,
+          "wait_mean_min": 107.304,
+          "B1_wait_mean_min": 92.3247,
+          "ratio": 1.162245856200995,
+          "relative": 0.16224585620099496,
+          "band": 0.08694958279256465,
+          "judged": true,
+          "better_beyond_noise": false,
+          "within_noise_or_better": false,
+          "guards": {
+            "class_small": false,
+            "class_medium": true,
+            "class_large": true,
+            "utilization": true,
+            "jain": true
+          },
+          "guards_hold": false,
+          "class_ratio": {
+            "small": 1.4853444237839066,
+            "medium": 0.6779844596185542,
+            "large": 0.986037475488416
+          },
+          "utilization": [
+            0.786559,
+            0.782554
+          ],
+          "jain": [
+            0.340764,
+            0.328709
+          ],
+          "effective_here": false,
+          "not_worse_here": false
+        }
+      ],
+      "calm_by_seed1_mean": {
+        "verdict": {
+          "T-nat": {
+            "complete": true,
+            "judged_seeds": [
+              1,
+              3
+            ],
+            "enough_judged": true,
+            "effective": false,
+            "not_worse": false,
+            "status": "not effective",
+            "seeds_not_beyond_noise": [
+              1,
+              3
+            ],
+            "seeds_worse_beyond_noise": [],
+            "seeds_failing_guards": {
+              "1": [
+                "class_small",
+                "jain"
+              ],
+              "3": [
+                "class_large",
+                "jain"
+              ]
+            },
+            "b1_seed1_mean": 37.95936666666666
+          },
+          "T-shift": {
+            "complete": true,
+            "judged_seeds": [
+              1,
+              2,
+              3
+            ],
+            "enough_judged": true,
+            "effective": false,
+            "not_worse": false,
+            "status": "not effective",
+            "seeds_not_beyond_noise": [
+              1,
+              2,
+              3
+            ],
+            "seeds_worse_beyond_noise": [],
+            "seeds_failing_guards": {
+              "1": [
+                "class_small"
+              ]
+            },
+            "b1_seed1_mean": 48.30603333333334
+          },
+          "T-over": {
+            "complete": true,
+            "judged_seeds": [
+              1,
+              2,
+              3
+            ],
+            "enough_judged": true,
+            "effective": false,
+            "not_worse": false,
+            "status": "not effective",
+            "seeds_not_beyond_noise": [
+              1,
+              2,
+              3
+            ],
+            "seeds_worse_beyond_noise": [
+              2,
+              3
+            ],
+            "seeds_failing_guards": {
+              "1": [
+                "class_large"
+              ],
+              "2": [
+                "class_small",
+                "class_large",
+                "jain"
+              ],
+              "3": [
+                "class_small"
+              ]
+            },
+            "b1_seed1_mean": 110.69633333333333
+          }
+        },
+        "answer": "no",
+        "why": "effective on neither T-shift nor T-over"
+      }
+    }
+  },
+  "images": [
+    "sha256:e74713c5ab322db1286466ab468fb11cbe1923b61ab9bc5eb6414a17b7fb82da"
+  ],
+  "runs": {
+    "total": 30,
+    "ok": 30,
+    "failed": []
+  }
+}

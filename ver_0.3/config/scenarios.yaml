@@ -1,0 +1,122 @@
+# Workload scenarios (SPEC §3.4-3.5). Built by: .venv/bin/python -m workloads.build
+#
+# Offered load rho = max(rho_cpu, rho_mem), with run time counted in full for every job
+# submitted in the window. Weeks are counted from Monday 2024-01-01 00:00 UTC.
+
+target_rho: 0.95
+seeds: [1, 2, 3]
+# Minimum jobs per class per week, or null for the trace's own mix (SPEC §3.4).
+class_quota: null
+
+natural:
+  K: {week: 4}      # 2024-01-29 .. 2024-02-04, calibration
+  N: {week: 20}     # 2024-05-20 .. 2024-05-26, evaluation
+
+shifting:
+  X:
+    # Source jobs: every eligible week except K and N (results/profile/selection.json).
+    pool_weeks: [1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23]
+    # One segment per day. Jobs keep their time of day (UTC) and are thinned to target_rho.
+    segments:
+      - {name: natural}
+      - {name: small-short flood, classes: [sm-short]}
+      - {name: large-long heavy, classes: [lg-long]}
+      - {name: one-account burst, burst_share: 0.5}
+      - {name: memory-heavy medium, classes: [med-short, med-med, med-long], memory_bound: true}
+      - {name: natural}
+      - {name: alternating bursts, alternate: [1, 2], block_hours: 6}   # segments 1 and 2 above (0-based)
+
+overlay:
+  Y:
+    # Same source jobs as X. A natural background runs all week; bursts of X's patterns are
+    # laid on top at seeded random times, so patterns overlap and change on an hour scale.
+    pool_weeks: [1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23]
+    base_share: 0.6          # background load, as a share of target_rho, every day
+    burst_share: 0.4         # load each burst adds while it is active
+    burst_count: 22          # about 3 a day; with 3-12 h each they cover the week ~once
+    burst_hours: [3, 12]     # duration range, whole hours
+    patterns:                # used in turn, in a seeded order
+      - {name: small-short flood, classes: [sm-short]}
+      - {name: large-long heavy, classes: [lg-long]}
+      - {name: one-account burst, account: top}       # the pool's top account by memory load
+      - {name: memory-heavy medium, classes: [med-short, med-med, med-long], memory_bound: true}
+
+day:
+  # Setup workloads for Phase 4 (SPEC §9.4): a natural lead-in at target_rho, then measured
+  # days of one pattern, then a natural lead-out. Built as D-<pattern>-s<seed>. Jobs keep their
+  # time of day; the measured days run from midnight, so the lead-in starts at noon the day
+  # before. Only the measured days' jobs are measured.
+  D:
+    # Source jobs: eligible weeks 1-12 only (Jan-Mar; week 10 is the maintenance week and not
+    # eligible; K is week 4). The five-day tests draw from weeks 13-23.
+    pool_weeks: [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12]
+    warm_start: true        # at time 0, the running set of a busy cluster (not measured; the
+                            # same for every pattern of a seed): without it the cluster takes
+                            # about two days to fill, and the measured days see little queue
+    leadin_hours: 12        # natural mix, not measured; the same for every pattern of a seed
+    measured_days: 2        # the pattern; thinned to target over the whole window
+    leadout_hours: 24       # natural mix after the pattern, not measured; the same for every
+                            # pattern of a seed. Measured jobs keep meeting new arrivals.
+    # Evaluated in Phase 4: nat, acct, alt, over. flood, lglong and mem stay built but were
+    # dropped from the evaluation on request (2026-11-28; config/evaluation_setup.yaml).
+    patterns:
+      nat: {name: natural}
+      flood: {name: small-short flood, classes: [sm-short]}
+      lglong: {name: large-long heavy, classes: [lg-long]}
+      acct: {name: one-account burst, burst_share: 0.5}
+      mem: {name: memory-heavy medium, classes: [med-short, med-med, med-long], memory_bound: true}
+      alt:                       # redefined 2026-11-28 (requested)
+        name: alternating blocks
+        overlay:                 # natural base all 48 h; 6 h blocks alternate a flood and large jobs
+          base_share: 0.6
+          burst_share: 0.4       # each block adds this share of target_rho while it runs
+          block_hours: 6         # fixed schedule: flood, large, flood, ... (8 blocks)
+          patterns: &alt_blocks
+            - {name: small-short flood, classes: [sm-short]}
+            - {name: large, classes: [lg-short, lg-med, lg-long]}
+      over:                      # redefined 2026-11-28 (requested)
+        name: overlapping bursts
+        overlay:                 # natural base all 48 h; short bursts of one size class each
+          base_share: 0.6
+          burst_share: 0.4       # each burst adds this share while it runs; 24 bursts of about
+          burst_count: 24        # 2 h cover the 48 h about once, so bursts make up about 40%
+          burst_hours: [1, 3]    # of the load (some hours have none, some overlap)
+          patterns: &size_bursts # used in turn, in a seeded order
+            - {name: small, classes: [sm-short, sm-med, sm-long]}
+            - {name: medium, classes: [med-short, med-med, med-long]}
+            - {name: large, classes: [lg-short, lg-med, lg-long]}
+
+  T:
+    # Test workloads for Phase 5 (SPEC §10.2), built as T-<kind>-s<seed>: the same frame as D
+    # with five measured days (Monday to Friday when run from a Sunday noon).
+    # Source jobs: weeks 13-23 (April 1 to June 16) without N (week 20); no setup week.
+    pool_weeks: [13, 14, 15, 16, 17, 18, 19, 21, 22, 23]
+    warm_start: true
+    leadin_hours: 12
+    measured_days: 5        # single-pattern kinds are thinned to target over all five days
+    leadout_hours: 24
+    patterns:
+      nat: {name: natural}
+      shift:
+        name: one pattern a day
+        # One pattern per measured day, each thinned to target on its own day. Segments carry
+        # the day and its pattern: day<d>:<key>, or day<d>:<key>:base / :burstNN:<name>.
+        days: [nat, acct, alt, over, nat]
+        day_patterns:
+          nat: {name: natural}
+          acct: {name: one-account burst, burst_share: 0.5}
+          alt:
+            name: alternating blocks
+            overlay: {base_share: 0.6, burst_share: 0.4, block_hours: 6, patterns: *alt_blocks}
+          over:
+            name: overlapping bursts
+            overlay: {base_share: 0.6, burst_share: 0.4, burst_count: 12, burst_hours: [1, 3],
+                      patterns: *size_bursts}
+      over:
+        name: overlapping bursts
+        overlay:                 # D-over's pattern over five days: 12 bursts a day
+          base_share: 0.6
+          burst_share: 0.4
+          burst_count: 60
+          burst_hours: [1, 3]
+          patterns: *size_bursts
