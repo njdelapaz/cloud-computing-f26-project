@@ -43,7 +43,7 @@ lengths or dates beyond the change log.
 | 5.4 Pilot | pending | |
 | 5.5 Test runs | pending | |
 | 5.6 Analysis of the tests | pending | |
-| 5.7 Report | pending | |
+| 5.7 Report | pending | `REPORT.md` brought up to date on request (2026-11-28): Phases 1–4, Phase 5's design and progress, lessons, limitations, reproduction and a glossary of codes. It is completed with the test results after 5.6 |
 
 ## Pinned third-party sources
 
@@ -175,3 +175,4 @@ lengths or dates beyond the change log.
 | 2026-11-28 | `006d1ce` | 4.7: setup analysis; Phase 4 complete |
 | 2026-11-28 | `cda62fe` | 5.1: five-day test spec (SPEC §10) and Phase 5 tasks |
 | 2026-11-28 | `8a94c9e` | 5.2: five-day test workloads T |
+| 2026-11-28 | `f0770a2` | 5.3: medium-only A4 (A4M) and the test config |
