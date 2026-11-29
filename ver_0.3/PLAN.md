@@ -2,7 +2,8 @@
 
 This is the order of work for the `Project` brief. The phases match the brief: Phase 1 covers
 Steps 1–3, Phase 2 covers Steps 4–5, and Phase 3 covers Step 6. Phase 4 revises the strategy
-after Phase 3's answer (SPEC §9).
+after Phase 3's answer (SPEC §9), and Phase 5 tests the revised strategy on five-day workloads
+(SPEC §10).
 
 [SPEC.md](SPEC.md) specifies Steps 1–6. Each phase after the first started by writing its
 part of the spec: Steps 4–5 in task 2.1, Step 6 in task 3.1.
@@ -20,7 +21,8 @@ stays inside `ver_0.3/`.
 | 1 | 1–3: workloads, classes, weight configurations | Scenarios `K`, `N` and `X` built; 9 classes frozen; B0 and C0–C3 verified in the simulator | All Phase 1 "done when" items met |
 | 2 | 4–5: trigger states and change mechanism | Triggers calibrated on K; policy module; simulator hook; apply test; adaptive week on K | 2.2–2.6 done; replay reproduces online decisions |
 | 3 | 6: simulation of the full setup | Static and adaptive policies run on `N`, `X` and `Y`; answer to SPEC §1 by the SPEC §8.6 rules; scale-up on `M`; `REPORT.md` | 3.2–3.8 done (met 2026-11-27 with 3.7 skipped on request) |
-| 4 | revised strategy (after the Phase 3 answer) | B1 baseline with favored medium and large spells, triggered by wait targets, each followed by a stabilization period; two-day setup workloads `D`; target level and stabilization period chosen; targeted-job waits while active | 4.2–4.7 done; S-A to S-G answered |
+| 4 | revised strategy (after the Phase 3 answer) | B1 baseline with favored medium and large spells, triggered by wait targets, each followed by a stabilization period; two-day setup workloads `D`; target level and stabilization period chosen; targeted-job waits while active | 4.2–4.7 done; S-A to S-G answered (met 2026-11-28) |
+| 5 | five-day tests of the revised strategy | Test workloads `T` from April–June; the medium-only A4M-tight-120 against B1; answer by the SPEC §10.6 rules; `REPORT.md` covers Phases 4–5 | 5.2–5.7 done; T-A to T-G answered |
 
 ---
 
@@ -455,6 +457,79 @@ SPEC §9.6 and `PROGRESS.md`.
 
 ---
 
+## Phase 5 — Five-day tests (SPEC §10)
+
+(Drafted and approved 2026-11-28 after Phase 4: SPEC §10 and tasks 5.1–5.7 below. Open
+questions in SPEC §10.8: T-A and T-B answered; defaults kept for T-C to T-G.)
+
+### 5.1 Specify the five-day tests
+- Add SPEC §10: what is tested, the test workloads `T`, the policies (B1 as the bar,
+  A4M-tight-120), the runs, the metrics and the pass rules, fixed before any test run.
+- Expand Phase 5 in this plan.
+
+**Done when:** SPEC §10 and tasks 5.2–5.7 are agreed and committed.
+
+### 5.2 Test workloads (`T`)
+- Add a `T` section to `config/scenarios.yaml` (SPEC §10.2): the three kinds, the source
+  weeks, the warm start, the 12 h lead-in, five measured days and the 24 h lead-out.
+- Extend `workloads/build.py`:
+  - five measured days thinned as one window, as for `D`;
+  - `T-shift`: one pattern per measured day, each job carrying its day's pattern as its
+    segment;
+  - `T-over`: the `over` overlay spread over five days.
+- Build the 9 workloads, and write `results/workloads/T_days.csv` and `T_bursts.csv`.
+- Tests on a small pool: day boundaries, segments, burst placement, no setup week used, and a
+  byte-identical rebuild.
+
+**Done when:** the 9 workloads build deterministically, the tests pass, and each workload's
+measured load and per-day loads are reported.
+
+### 5.3 Medium-only policy (A4M)
+- A4M-tight-120: A4-tight-120 with `candidates: [medium]`, as an override of
+  `config/triggers_A4.yaml`, in a new `config/evaluation_test.yaml` (SPEC §10.7). Point
+  `sim/batch.py` and `evaluation/metrics.py` at it, with the measured window of five days.
+- Tests:
+  - A4M never favors large, whatever the queue;
+  - the batch lists the 30 runs.
+- Slice check on the first 36 h of `T-shift-s1` under A4M: every tick logged on both sides,
+  every switch applied, replay exact, only medium spells.
+
+**Done when:** the tests pass and the slice check passes.
+
+### 5.4 Pilot
+- Run B1 and A4M-tight-120 on `T-shift-s1`, with its four repeat runs (SPEC §10.4).
+- Record real time, peak memory and disk per run, and set how many runs go at once.
+
+**Done when:** the pilot runs pass their checks, or their failures are understood and fixed,
+and the batch size is recorded.
+
+### 5.5 Test runs
+- Run the rest of the 30 runs, one batch per workload.
+- Every run passes its checks, is rerun once, or is excluded and listed (SPEC §8.4).
+
+**Done when:** all 30 runs are accounted for and `results/phase5/metrics.csv` is committed.
+
+### 5.6 Analysis of the tests
+- Noise bands, judged seeds, paired ratios against B1, guards, and the answer by the SPEC
+  §10.6 rules → `results/phase5/comparison.json`.
+- The targeted-job groups and spell statistics → `results/phase5/favored.json`.
+- Figures: mean wait by policy and kind, the ratio map, targeted jobs, and the `T-shift`
+  days one by one.
+
+**Done when:** `comparison.json`, `favored.json` and the figures are committed, and the result
+is in SPEC §10 and `PROGRESS.md`.
+
+### 5.7 Report
+- Add Phases 4 and 5 to `REPORT.md`: the revised strategy, the setup and its choice, the test
+  answer, the targeted jobs, the costs, limitations and how to reproduce.
+
+**Done when:** `REPORT.md` is updated and committed.
+
+**Phase 5 exit:** 5.2–5.7 done; T-A to T-G answered or kept at their defaults;
+`PROGRESS.md` updated.
+
+---
+
 ## Dependencies
 
 | Task | Needs |
@@ -472,6 +547,13 @@ SPEC §9.6 and `PROGRESS.md`.
 | 3.2, 3.3 | 3.1 (can run in parallel) |
 | 3.4 | 3.2, 3.3 |
 | 3.5 → 3.6 → 3.7 → 3.8 | 3.4 |
+| 4.1 | Phase 3 complete |
+| 4.2, 4.3, 4.4 | 4.1 |
+| 4.5 → 4.6 → 4.7 | 4.2, 4.3, 4.4 |
+| 5.1 | Phase 4 complete |
+| 5.2, 5.3 | 5.1 (can run in parallel) |
+| 5.4 | 5.2, 5.3 |
+| 5.5 → 5.6 → 5.7 | 5.4 |
 
 Task 1.2 can run in parallel with 1.3–1.6.
 
@@ -521,6 +603,16 @@ Decisions for Steps 4–6 are made when their spec is written (2.1, 3.1).
 | R13 | Fair share under B1 depends on usage history, which a run of a few days barely has. | The 12-hour lead-in (S-D); reported as a limitation; the five-day tests carry more history. |
 | R14 | A target level never fires on some patterns, or keeps a class favored most of the day. | Three levels a factor of two apart (SPEC §9.3); stage 1 reports spells and time active per pattern and flags both cases (task 4.5). |
 | R15 | The warm start's carried load varies more by seed than a settled cluster's (memory SD 0.065 against 0.033 over 8 seeds). | Every policy runs on the same workloads, so the spread is shared; the per-seed carry is reported (`results/phase4/warmstart_carry.json`). |
+
+## Risks (Phase 5)
+
+| # | Risk | Mitigation |
+|---|---|---|
+| R16 | Five-day runs are slow or heavy (6.5 simulated days, roughly 25k–35k measured jobs). | The pilot (5.4) measures them and sets the batch size. |
+| R17 | Calm workloads turn minutes of difference into large ratios (setup seed 3: B1 waits of 4–15 min). | Workloads where B1 waits under 30 minutes are reported, not judged (T-E). |
+| R18 | The hook itself shifts waits, so B1 without it is not a fair bar. | Not controlled (T-B, requested): reported as a limitation. The setup's seed-1 repeats show no sign of it (A4-middle-60 below B1 on 3 of 4 patterns). |
+| R19 | The medium-only variant was not run in the setup. | Declared before the runs; it keeps the setup's medium target and periods; the setup's medium-spell results (§9.6) show what to expect. |
+| R20 | The pass rule (beyond noise on every judged seed) is strict, given setup noise bands of 0.22–0.69. | "No difference beyond noise" is a valid answer. The per-kind geometric mean and the targeted jobs are reported next to it. |
 
 ---
 

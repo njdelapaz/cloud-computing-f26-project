@@ -7,7 +7,8 @@ This document specifies Steps 1–6 of the `Project` brief in this folder:
 - simulation of the full setup and its evaluation (Step 6, §8, approved for Phase 3);
 - a revised strategy after the Phase 3 answer: B1 as the baseline, two favored states, and a
   stabilization period after each favored spell, set up on two-day workloads (§9, approved
-  for Phase 4).
+  for Phase 4);
+- five-day tests of the setup's choice on workloads from other months (§10, Phase 5).
 
 [PLAN.md](PLAN.md) lays out the order of work.
 
@@ -1505,14 +1506,10 @@ This is a setup result, tuned on these workloads. The test is §9.8.
   `fig_timeline.png` (`evaluation/figures_setup.py`); raw runs under `results/phase4/runs/`
   (gitignored).
 
-### 9.8 Five-day tests (later)
+### 9.8 Five-day tests
 
-Specified when Phase 4 is done. Outline:
-- five-day workloads from trace weeks 13–23 only, with the warm start (§9.4): the Phase 3
-  weeks started empty, and their first two days had little queue;
-- natural, shifting (one pattern a day) and overlapping-burst kinds, 3 seeds;
-- B1, C0 (reference) and A4 at the chosen target level and `T_stable`;
-- §8.6's pass rules with B1 as the bar, and the targeted-jobs analysis of §9.6.
+Specified in §10 (task 5.1). The outline written here before Phase 4 listed C0 as a
+reference; C0 is not run (requested 2026-11-28, §10.3).
 
 ### 9.9 Open questions
 
@@ -1528,3 +1525,132 @@ day. S-D then changed after task 4.2: two measured days and a lead-out, then a w
 | S-E | Favored spell and the stabilization periods tried | `T_active` 60 min for both states; `T_stable` ∈ {0, 30, 60, 120, 240, 480} min. Stage 2 (2026-11-28): 120 min chosen on request over the rule's 240 (§9.6). |
 | S-F | How the target level and `T_stable` are chosen, and the source split | In each stage, the lowest geometric-mean ratio of mean wait to B1 over the 12 evaluated setup workloads; ties broken by guards, then the looser level or longer period. Setup from weeks 1–12, tests from weeks 13–23. Stage 1 (2026-11-28): the rule picked loose; tight was chosen on request. Stage 2: the rule picked 240 min; 120 min was chosen on request (§9.6). |
 | S-G | Target statistic, class gate and levels | **Answered 2026-11-27:** median wait of the class's waiting jobs. Class gate: a share of the queue, not a count (requested): 10% (confirmed), with the whole-queue gate of 20 kept. The three levels kept (medium / large): 2 / 6 h, 4 / 12 h, 8 / 24 h |
+
+---
+
+## 10. Five-day tests (Phase 5)
+
+Phase 4 chose A4-tight-120 on two-day setup workloads from January to March. Phase 5 tests
+it, without its large state, on five-day workloads from April to June, which no Phase 4
+choice has seen. Approved 2026-11-28 (task 5.1): T-A and T-B answered, defaults kept for
+T-C to T-G (§10.8).
+
+### 10.1 What is tested
+
+1. **Mean wait:** does the tested setting beat B1 beyond noise, by the §8.6 rules with B1 as
+   the bar (§10.6)?
+2. **Targeted jobs:** do the medium jobs waiting when a medium spell begins wait less than
+   the same jobs under B1, as in the setup (×0.70 at A4-tight-120)?
+3. **Cost:** how much do the other classes pay, large jobs above all (×1.33 in the setup)?
+
+Two findings from the setup shape the test:
+- Large spells did not help large jobs at any setting (×1.18–1.66). Only the medium-only
+  variant, A4M-tight-120, is tested (T-A, requested).
+- B1 runs without the policy hook, and A4 with it, and the hook's own effect has not been
+  measured. The bar stays plain B1, with no hook-on control (T-B, requested); this is a
+  limitation of the result. In the setup's seed-1 repeats, A4-middle-60 averaged below B1 on
+  3 of 4 patterns, so there is no sign that the hook raises waits.
+
+### 10.2 Test workloads (`T`)
+
+Built like the setup workloads (§9.4), with five measured days.
+
+| Item | Setting |
+|---|---|
+| Source weeks | Weeks 13–23 (April 1 to June 16), without `N` (week 20), as `X` and `Y` left out `K` and `N`. No setup week is used. |
+| Start | The warm start at noon on a Sunday, a 12 h natural lead-in, then five measured days from Monday 00:00 to Saturday 00:00, then a 24 h natural lead-out. |
+| Load | `ρ*` = 0.95, thinned over the five measured days as one window, as in §9.4. |
+| Seeds | 1–3. The warm start, lead-in and lead-out depend on the seed only, so the kinds of a seed share them. |
+
+| Kind | Measured days |
+|---|---|
+| `T-nat` | Five natural days. |
+| `T-shift` | One pattern a day, from the evaluated setup patterns: natural, one-account (`acct`), alternating blocks (`alt`: 6 h blocks of a small-short flood and of large jobs on a 60% natural base), overlapping bursts (`over`: 1–3 h bursts of one size class on a 60% base), natural. |
+| `T-over` | The `over` pattern for all five days: a 60% natural base and about 60 bursts of 1–3 h, one size class each (small, medium, large in turn), each adding 40%. |
+
+From the setup sizes (§9.4), a test workload holds roughly 25k–35k measured jobs.
+
+### 10.3 Policies
+
+| Id | Kind | Setting |
+|---|---|---|
+| B1 | static | **The bar** (T-B): B1 as a site would run it, without the hook. |
+| A4M-tight-120 | adaptive | The setup's choice (§9.6) with the large state removed: tight medium target (2 h), 60-minute medium spells, 120 minutes on B1 after each. Only medium is ever favored (T-A). |
+
+A4-tight-120 with its large state is not run (T-A), and neither is C0 (requested
+2026-11-28; T-C).
+
+### 10.4 Runs
+
+| Runs | Count |
+|---|---|
+| B1 and A4M-tight-120 on the 9 workloads | 18 |
+| Repeats: B1 and A4M-tight-120 on seed 1 of each kind, two more runs each | 12 |
+| Total | 30 |
+
+- **Batches:** as in §9.5. The runs of a workload run together, the repeat runs in the same
+  batch.
+- **Pilot:** the runs of `T-shift-s1` go first. They measure real time and memory per run and
+  set how many run at once. Pilot runs that pass count as matrix runs.
+- **Checks and reruns:** §8.4, as in Phase 4. A4M runs must also pass the adaptive checks:
+  every tick logged on both sides, every switch applied, replay exact, and no large spell.
+
+### 10.5 Metrics
+
+- **Regular metrics:** those of §9.6, on the measured days' jobs only, with cluster state over
+  the measured 120 h. Also per measured day, so `T-shift`'s days can be read one by one.
+- **Targeted jobs:** §9.6's groups. The jobs already waiting when a spell began are the main
+  measure (§9.6, task 4.7); the share-of-wait groups are reported too.
+- **Adaptation:** spells per day, phase shares, `w_c` at trigger and return, first-chance
+  starts.
+- **Noise band:** per kind, the larger relative range of mean wait over the three runs of B1
+  and of A4M-tight-120 on seed 1 (T-G, adapted to the policies that run).
+
+### 10.6 Pass rules (fixed before the runs)
+
+**Effective on a kind.** A4M-tight-120 is effective on a kind when, on every judged seed (at
+least two):
+1. its mean wait is below B1's by more than the kind's noise band; and
+2. the §8.6 guards hold against B1 on the same workload: no size class's mean wait more than
+   25% higher, utilization at most 1 point lower, Jain's index at most 0.05 lower.
+
+**Judged seeds (T-E).** A workload where B1's mean wait is under 30 minutes is reported but
+not judged. In the setup, seed 3's B1 waits were 4–15 minutes, so a few minutes' difference
+read as a ratio of 1.2–2.0.
+
+**Answer:**
+- **Yes:** effective on `T-shift` and `T-over`, and on `T-nat` within the noise band of B1 or
+  better, with the guards holding.
+- **Partly:** effective on only one of `T-shift` and `T-over`, or on both but worse than B1
+  on `T-nat`.
+- **No:** otherwise.
+
+**Also reported, not part of the answer:**
+- per kind, the geometric-mean ratio of mean wait to B1, and how many seeds beat it beyond
+  noise;
+- the targeted jobs (§10.5), against B1;
+- large jobs' waits, the cost the setup found.
+
+### 10.7 Outputs
+
+- `config/scenarios.yaml`: a `T` section; `workloads/build.py` builds it;
+  `results/workloads/T_days.csv`, `T_bursts.csv`.
+- `config/evaluation_test.yaml`: workloads, policies (A4M as an override of
+  `config/triggers_A4.yaml`), repeats, metric and guard settings, the calm-workload limit.
+- `results/phase5/`: `metrics.csv`, `comparison.json` (the answer), `favored.json`, figures;
+  raw runs under `results/phase5/runs/` (gitignored).
+- `REPORT.md`: Phases 4 and 5 added.
+
+### 10.8 Open questions
+
+| # | Question | Default |
+|---|---|---|
+| T-A | Which A4 settings are tested | **Answered 2026-11-28:** A4M-tight-120 only, the setup's choice without the large state. (Proposed: A4-tight-120 and A4M-tight-120.) |
+| T-B | The bar | **Answered 2026-11-28:** plain B1 only, with no hook-on control; the hook's effect stays unmeasured (§10.1). (Proposed: B1 with the hook on and never switching, plus plain B1.) |
+| T-C | C0 | Not run (requested 2026-11-28 for the setup; kept for the tests) |
+| T-D | Kinds and length | `T-nat`, `T-shift`, `T-over` × 3 seeds; five measured days, Monday to Friday; warm start, 12 h lead-in, 24 h lead-out; weeks 13–23 without `N` |
+| T-E | Calm workloads | Not judged when B1's mean wait is under 30 minutes; a kind needs at least two judged seeds |
+| T-F | Pass rule | §8.6 with B1 as the bar: beyond noise on every judged seed, guards holding. The per-kind geometric mean and the targeted jobs are reported, not judged. |
+| T-G | Noise band | Three runs each of the bar and the tested setting (B1 and A4M-tight-120) on seed 1 of each kind, in the same batch |
+
+T-C to T-G: defaults kept (2026-11-28).
