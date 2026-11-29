@@ -1559,7 +1559,7 @@ Built like the setup workloads (§9.4), with five measured days.
 |---|---|
 | Source weeks | Weeks 13–23 (April 1 to June 16), without `N` (week 20), as `X` and `Y` left out `K` and `N`. No setup week is used. |
 | Start | The warm start at noon on a Sunday, a 12 h natural lead-in, then five measured days from Monday 00:00 to Saturday 00:00, then a 24 h natural lead-out. |
-| Load | `ρ*` = 0.95, thinned over the five measured days as one window, as in §9.4. |
+| Load | `ρ*` = 0.95. `T-nat` and `T-over` are thinned over the five measured days as one window, as in §9.4; each `T-shift` day is thinned on its own day, since each has its own pattern. |
 | Seeds | 1–3. The warm start, lead-in and lead-out depend on the seed only, so the kinds of a seed share them. |
 
 | Kind | Measured days |
@@ -1568,7 +1568,28 @@ Built like the setup workloads (§9.4), with five measured days.
 | `T-shift` | One pattern a day, from the evaluated setup patterns: natural, one-account (`acct`), alternating blocks (`alt`: 6 h blocks of a small-short flood and of large jobs on a 60% natural base), overlapping bursts (`over`: 1–3 h bursts of one size class on a 60% base), natural. |
 | `T-over` | The `over` pattern for all five days: a 60% natural base and about 60 bursts of 1–3 h, one size class each (small, medium, large in turn), each adding 40%. |
 
-From the setup sizes (§9.4), a test workload holds roughly 25k–35k measured jobs.
+**Built (task 5.2, 2026-11-28).** `config/scenarios.yaml` section `T`; `workloads/build.py`
+builds `T-<kind>-s<seed>` (`results/workloads/T_days.csv`, `T_bursts.csv`). Rebuilt D
+workloads are byte-identical to the ones the setup ran.
+
+| Kind | Measured jobs | Whole workload | Measured load (CPU / memory) | Per-day load (larger resource) |
+|---|---|---|---|---|
+| `T-nat` | 16,182–19,430 | 21,301–24,935 | 0.77–0.94 / 0.95 | 0.77–1.20 |
+| `T-shift` | 32,752–36,726 | 38,565–42,231 | 0.77–0.89 / 0.89–0.93 | 0.83–0.99 |
+| `T-over` | 15,559–19,351 | 21,064–24,470 | 0.74–0.77 / 0.89–0.93 | 0.76–1.12 |
+
+- **Warm start:** 259–317 running jobs at time 0, at 0.95 of memory; lead-in 1,212–1,712
+  jobs and lead-out 3,526–3,867, the same for every kind of a seed.
+- **`T-shift`:** every job's segment carries its day and that day's pattern, `day<d>:<key>`
+  or `day<d>:<key>:base` / `:burstNN:<name>`. The `alt` day (18,240–19,689 jobs, most of
+  them in the two flood blocks) holds over half the measured jobs. On the `acct` day the
+  top account supplies half the load in its binding resource (0.50–0.51). On seed 3 that
+  resource is CPU, so its memory share is 0.37.
+- **Bursts:** `T-over` has 60 bursts per seed, 20 of each class; `T-shift` has 16, numbered
+  across its days (4 blocks on the `alt` day, 12 bursts on the `over` day). As in `D-over`,
+  a large burst can carry almost nothing (memory load 0.00–0.69 against 0.38).
+- **Uneven natural days:** `T-nat`'s days run 0.77–1.20 of target, because the five days are
+  thinned as one window (as `D-nat`'s two, §9.4).
 
 ### 10.3 Policies
 

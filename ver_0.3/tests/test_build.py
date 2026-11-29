@@ -381,3 +381,147 @@ def test_day_workloads_match_intent(d):
             want = ({"sm-short"} if b["name"] == "small-short flood"
                     else SIZE_CLASSES.get(b["name"], {"lg-short", "lg-med", "lg-long"}))
             assert set(jobs["class"].astype(str)) <= want, b
+
+
+# --------------------------------------------------------------------------- test workloads T (Phase 5)
+
+T_MEAS = (LEAD, LEAD + 5 * DAY)         # five measured days
+T_WEEKS = {13, 14, 15, 16, 17, 18, 19, 21, 22, 23}
+
+
+def t_cfg(**over):
+    import yaml
+    cfg = yaml.safe_load(build.CONFIG.read_text())["day"]["T"]
+    return {**cfg, "pool_weeks": [13, 14, 15], **over}
+
+
+def make_t(kind, seed=1, **over):
+    return build.day_workload(POOL, "T", kind, t_cfg(**over), seed, 0.95)
+
+
+def test_t_config_uses_test_weeks_only():
+    import yaml
+    cfg = yaml.safe_load(build.CONFIG.read_text())["day"]
+    t, d = cfg["T"], cfg["D"]
+    assert set(t["pool_weeks"]) == T_WEEKS and not set(t["pool_weeks"]) & set(d["pool_weeks"])
+    assert t["measured_days"] == 5 and t["leadin_hours"] == 12 and t["leadout_hours"] == 24
+    assert set(t["patterns"]) == {"nat", "shift", "over"}
+    assert t["patterns"]["shift"]["days"] == ["nat", "acct", "alt", "over", "nat"]
+
+
+def test_t_nat_spans_five_days_from_test_weeks():
+    kept, info = make_t("nat")
+    m = measured(kept)
+    assert (m["segment"] == "nat").all() and set(kept["week"]) <= {13, 14, 15}
+    assert m["submit_s"].between(*T_MEAS[:1], T_MEAS[1] - 1).all()
+    assert set((m["submit_s"] - LEAD) // DAY) == set(range(5))
+    assert info["measured_window_s"] == list(T_MEAS) and len(info["measured_by_day"]) == 5
+    assert abs(max(info["measured"]["rho_cpu"], info["measured"]["rho_mem"]) / 0.95 - 1) <= 0.03
+
+
+def test_t_shift_one_pattern_per_day():
+    kept, info = make_t("shift")
+    m = measured(kept)
+    day = (m["submit_s"] - LEAD) // DAY
+    assert m["submit_s"].between(T_MEAS[0], T_MEAS[1] - 1).all()
+    keys = info["days"]
+    assert keys == ["nat", "acct", "alt", "over", "nat"]
+    assert [d["pattern"] for d in info["measured_by_day"]] == keys
+    # every job's segment carries its own day and that day's pattern
+    assert (m["segment"].str.split(":").str[0] == "day" + day.astype(str)).all()
+    assert (m["segment"].str.split(":").str[1] == day.map(dict(enumerate(keys)))).all()
+    for d in (0, 4):                                        # natural days at target
+        assert (m.loc[day == d, "segment"] == f"day{d}:nat").all()
+        assert abs(max(info["measured_by_day"][d]["rho_cpu"],
+                       info["measured_by_day"][d]["rho_mem"]) / 0.95 - 1) <= 0.1
+    acct = m[day == 1]
+    share = acct.loc[acct["account"] == info["burst_account"], "mem_s"].sum() / acct["mem_s"].sum()
+    assert 0.35 <= share <= 0.65          # one day of the small synthetic pool; built: 0.4-0.6
+    # bursts numbered across the days: four 6-h blocks on day 2, twelve bursts on day 3
+    b = info["bursts"]
+    assert [x["burst"] for x in b] == list(range(16))
+    assert [x["day"] for x in b] == [2] * 4 + [3] * 12
+    for x in b:
+        jobs = kept[kept["segment"] == f"day{x['day']}:{x['pattern']}:burst{x['day_burst']:02d}:{x['name']}"]
+        assert len(jobs) == x["jobs"] >= 1
+        t0 = LEAD + x["start_h"] * 3600
+        assert jobs["submit_s"].between(t0, t0 + x["hours"] * 3600 - 1).all(), x
+        assert 24 * x["day"] <= x["start_h"] and x["start_h"] + x["hours"] <= 24 * (x["day"] + 1)
+        if x["pattern"] == "alt":
+            assert x["hours"] == 6 and x["start_h"] == 48 + 6 * x["day_burst"]
+            want = {"sm-short"} if x["name"] == "small-short flood" else SIZE_CLASSES["large"]
+        else:
+            want = SIZE_CLASSES[x["name"]]
+        assert set(jobs["class"].astype(str)) <= want
+    for d, key in ((2, "alt"), (3, "over")):
+        assert len(m[m["segment"] == f"day{d}:{key}:base"])
+
+
+def test_t_over_bursts_over_five_days():
+    kept, info = make_t("over")
+    assert len(info["bursts"]) == 60
+    names = [b["name"] for b in info["bursts"]]
+    assert {n: names.count(n) for n in set(names)} == {"small": 20, "medium": 20, "large": 20}
+    base = kept[kept["segment"] == "base"]
+    assert set((base["submit_s"] - LEAD) // DAY) == set(range(5))
+    for b in info["bursts"]:
+        assert b["start_h"] + b["hours"] <= 120 and 1 <= b["hours"] <= 3
+
+
+def test_t_kinds_share_the_seed_frame_and_rebuild_identically():
+    a, _ = make_t("nat", seed=1)
+    b, _ = make_t("shift", seed=1)
+    c, _ = make_t("nat", seed=2)
+    d, _ = make_day("nat", seed=1, pool_weeks=[13, 14, 15])     # D's frame, same pool
+    for part in ("warmstart", "leadin", "leadout"):
+        ids = lambda k: sorted(k.loc[k["segment"] == part, "src_jobid"])
+        assert ids(a) == ids(b) and ids(a) != ids(c), part
+        assert ids(a) != ids(d), part                           # T's own streams, not D's
+    assert a.equals(make_t("nat", seed=1)[0]) and b.equals(make_t("shift", seed=1)[0])
+
+
+def test_t_shift_needs_one_pattern_per_day():
+    with pytest.raises(ValueError):
+        make_t("shift", measured_days=4)
+
+
+@needs_build
+@pytest.mark.parametrize("d", scenario_dirs("T-"), ids=lambda d: d.name)
+def test_t_workloads_match_intent(d):
+    """Built T workloads (SPEC §10.2). A five-day single-pattern window is thinned as one, so
+    one large-long job (up to 0.41 of a day's memory) moves it by under 0.1 of target; a
+    T-shift day is thinned on its own day, as an X segment was."""
+    m = json.loads((d / "manifest.json").read_text())
+    j = pd.read_parquet(d / "jobs.parquet")
+    lo, hi = m["measured_window_s"]
+    assert set(m["pool_weeks"]) == T_WEEKS and (lo, hi) == T_MEAS
+    warm, li = j[j["segment"] == "warmstart"], j[j["segment"] == "leadin"]
+    out = j[j["segment"] == "leadout"]
+    day = j[~j["segment"].isin(["warmstart", "leadin", "leadout"])]
+    assert abs(max(warm["cpus"].sum() / 512, warm["mem_mb"].sum() / 2_048_000)
+               - m["target_rho"]) <= 1 / 32
+    assert li["submit_s"].between(0, lo - 1).all() and day["submit_s"].between(lo, hi - 1).all()
+    assert out["submit_s"].between(hi, hi + 24 * 3600 - 1).all()
+    target, kind = m["target_rho"], m["pattern"]
+    rho = max(m["measured"]["rho_cpu"], m["measured"]["rho_mem"])
+    if kind == "nat":
+        assert abs(rho / target - 1) <= 0.1, rho
+    elif kind == "over":
+        assert len(m["bursts"]) == 60 and len(day[day["segment"] == "base"])
+    else:
+        dn = (day["submit_s"] - lo) // DAY
+        assert (day["segment"].str.split(":").str[1] == dn.map(dict(enumerate(m["days"])))).all()
+        assert len(m["bursts"]) == 16
+        # the account supplies half the day's load, each measured in its binding resource
+        # (thin() targets max(CPU, memory) load; this account's jobs can be CPU-bound)
+        acct = day[dn == m["days"].index("acct")]
+        rho = lambda k: max((k["cpus"] * k["runtime_s"]).sum() / 512,
+                            (k["mem_mb"] * k["runtime_s"]).sum() / 2_048_000)
+        assert 0.4 <= rho(acct[acct["account"] == m["burst_account"]]) / rho(acct) <= 0.6
+    for b in m.get("bursts", []):
+        pre = f"day{b['day']}:{b['pattern']}:" if kind == "shift" else ""
+        k = b["day_burst"] if kind == "shift" else b["burst"]
+        jobs = day[day["segment"] == f"{pre}burst{k:02d}:{b['name']}"]
+        t0 = lo + b["start_h"] * 3600
+        assert len(jobs) == b["jobs"] >= 1
+        assert jobs["submit_s"].between(t0, t0 + b["hours"] * 3600 - 1).all(), b

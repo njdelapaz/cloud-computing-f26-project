@@ -1,7 +1,8 @@
 """Task 1.5: build workload scenarios (SPEC §3) from the trace.
 
 Usage:  .venv/bin/python -m workloads.build [SCENARIO ...] [--seeds 1 2 3]
-        (a day scenario's name, D, builds all its patterns D-nat, D-flood, ...)
+        (a day scenario's name, D or T, builds all its patterns: D-nat, D-flood, ...,
+        T-nat, T-shift, T-over)
 
 For each scenario and seed, writes workloads/traces/<scenario>-s<seed>/ (gitignored):
   jobs.parquet   one row per job (SPEC §3.3 fields, plus job_id/name and X segment)
@@ -9,7 +10,7 @@ For each scenario and seed, writes workloads/traces/<scenario>-s<seed>/ (gitigno
   accounts.txt   account<TAB>user associations for sim/prepare_run.py
   manifest.json  source, filters, seed, thinning, target and achieved load, class counts, hashes
 and summaries to results/workloads/: summary.csv, plus X_segments.csv, Y_bursts.csv,
-D_days.csv and D_bursts.csv for the scenarios that have them.
+D_days.csv, D_bursts.csv, T_days.csv and T_bursts.csv for the scenarios that have them.
 """
 from __future__ import annotations
 
@@ -236,13 +237,14 @@ def place_window(pool: pd.DataFrame, t0: int, t1: int, rho_target: float, seed: 
 
 
 def place_bursts(pool: pd.DataFrame, cfg: dict, span_h: int, offset_h: int, seed: int,
-                 name: str, target: float, burst_account: str, rng: np.random.Generator
-                 ) -> tuple[list[pd.DataFrame], list[dict]]:
+                 name: str, target: float, burst_account: str, rng: np.random.Generator,
+                 prefix: str = "") -> tuple[list[pd.DataFrame], list[dict]]:
     """Bursts of cfg['patterns'] at seeded random whole hours in [offset_h, offset_h + span_h).
 
     Patterns are used in turn from a seeded order. Each burst lasts a seeded number of hours
     in cfg['burst_hours'] and adds cfg['burst_share'] * target while it runs. start_h in the
-    returned table is relative to offset_h. Used by scenario Y (the week) and D-over (one day).
+    returned table is relative to offset_h. Used by scenario Y (the week), D-over, T-over and
+    T-shift's bursts day. `prefix` goes before each burst's segment label.
     """
     patterns = cfg["patterns"]
     order = rng.permutation(len(patterns))
@@ -255,7 +257,7 @@ def place_bursts(pool: pd.DataFrame, cfg: dict, span_h: int, offset_h: int, seed
         cand = segment_candidates(pool, spec)
         if spec.get("account") == "top":
             cand = cand[cand["account"] == burst_account]
-        label = f"burst{b:02d}:{spec['name']}"
+        label = f"{prefix}burst{b:02d}:{spec['name']}"
         t0 = (offset_h + start_h) * 3600
         # At least one job per burst: one multi-day large job can exceed a short burst's
         # whole target, and thinning would otherwise keep nothing.
@@ -270,10 +272,12 @@ def place_bursts(pool: pd.DataFrame, cfg: dict, span_h: int, offset_h: int, seed
 
 
 def place_blocks(pool: pd.DataFrame, cfg: dict, t0: int, t1: int, seed: int, name: str,
-                 target: float, burst_account: str) -> tuple[list[pd.DataFrame], list[dict]]:
+                 target: float, burst_account: str, prefix: str = ""
+                 ) -> tuple[list[pd.DataFrame], list[dict]]:
     """Blocks of block_hours from t0 to t1, cycling through cfg['patterns'] in order; each
-    adds cfg['burst_share'] * target while it runs (D-alt). Labelled 'burstNN:<name>' like Y's
-    bursts, and listed in the same table form; start_h is relative to t0."""
+    adds cfg['burst_share'] * target while it runs (D-alt, T-shift's blocks day). Labelled
+    '<prefix>burstNN:<name>' like Y's bursts, and listed in the same table form; start_h is
+    relative to t0."""
     step = int(cfg["block_hours"] * 3600)
     parts, blocks = [], []
     for b, s in enumerate(range(t0, t1, step)):
@@ -282,7 +286,7 @@ def place_blocks(pool: pd.DataFrame, cfg: dict, t0: int, t1: int, seed: int, nam
         if spec.get("account") == "top":
             cand = cand[cand["account"] == burst_account]
         e = min(s + step, t1)
-        label = f"burst{b:02d}:{spec['name']}"
+        label = f"{prefix}burst{b:02d}:{spec['name']}"
         k = place_window(cand, s, e, target * cfg["burst_share"], seed, name, 100 + b, label,
                          min_jobs=1)
         parts.append(k)
@@ -389,7 +393,10 @@ def day_workload(jobs: pd.DataFrame, scenario: str, pattern: str, cfg: dict, see
     so all patterns of one seed share them. With warm_start, the running set of a busy cluster
     is submitted at time 0 too (warm_start_jobs; seed only). Segments: 'warmstart', 'leadin',
     'leadout', and for the measured days the pattern key, or for an overlay pattern 'base' and
-    'burstNN:<name>' as in Y.
+    'burstNN:<name>' as in Y. A pattern with `days` (T-shift, SPEC §10.2) has one pattern per
+    measured day from its `day_patterns`, each thinned to target on its own day, with segments
+    'day<d>:<key>', or 'day<d>:<key>:base' and 'day<d>:<key>:burstNN:<name>'; its bursts table
+    numbers the bursts across the days and gives each one's day and pattern.
     """
     pool = jobs[jobs["week"].isin(cfg["pool_weeks"])]
     burst_account = top_account(pool)
@@ -409,7 +416,29 @@ def day_workload(jobs: pd.DataFrame, scenario: str, pattern: str, cfg: dict, see
         parts.append(place_window(pool, DAY_S - lead, DAY_S, target, seed,
                                   f"{scenario}-leadin", 1, "leadin"))
     t0, t1 = DAY_S, (1 + n_days) * DAY_S
-    if "overlay" in spec:
+    if "days" in spec:
+        if len(spec["days"]) != n_days:
+            raise ValueError(f"{name}: {len(spec['days'])} day patterns for {n_days} days")
+        for d, key in enumerate(spec["days"]):
+            dspec, dname = spec["day_patterns"][key], f"{name}-day{d}"
+            a, b = (1 + d) * DAY_S, (2 + d) * DAY_S
+            if "overlay" not in dspec:
+                parts.append(segment_days(pool, dspec, 1 + d, 1, seed, dname, 1000, target,
+                                          burst_account, f"day{d}:{key}"))
+                continue
+            ov, pre = dspec["overlay"], f"day{d}:{key}:"
+            parts.append(place_window(pool, a, b, target * ov["base_share"], seed, dname, 1,
+                                      pre + "base"))
+            if "block_hours" in ov:
+                bp, bl = place_blocks(pool, ov, a, b, seed, dname, target, burst_account, pre)
+            else:
+                bp, bl = place_bursts(pool, ov, 24, 24 * (1 + d), seed, dname, target,
+                                      burst_account, rng_for(seed, dname, 999_999), pre)
+            parts += bp
+            for x in bl:                 # numbered across the days, start_h from the window
+                bursts.append({**x, "burst": len(bursts), "day_burst": x["burst"], "day": d,
+                               "pattern": key, "start_h": x["start_h"] + 24 * d})
+    elif "overlay" in spec:
         ov = spec["overlay"]
         parts.append(place_window(pool, t0, t1, target * ov["base_share"], seed, name, 1,
                                   "base"))
@@ -447,9 +476,12 @@ def day_workload(jobs: pd.DataFrame, scenario: str, pattern: str, cfg: dict, see
             "leadin": load(kept[seg == "leadin"], lead) if lead else None,
             "measured": load(meas, n_days * DAY_S),
             "measured_by_day": [
-                {"day": d, **load(meas[(meas["submit_s"] - lo) // DAY_S == d], DAY_S)}
+                {"day": d, **({"pattern": spec["days"][d]} if "days" in spec else {}),
+                 **load(meas[(meas["submit_s"] - lo) // DAY_S == d], DAY_S)}
                 for d in range(n_days)],
             "leadout": load(kept[seg == "leadout"], tail) if tail else None}
+    if "days" in spec:
+        info["days"] = list(spec["days"])
     if bursts:
         info["bursts"] = bursts
     return kept, info
@@ -578,9 +610,10 @@ def merge_csv(path: Path, rows: list[dict], keys: list[str]) -> None:
 
 
 def write_summary(manifests: list[dict]) -> None:
-    """summary.csv for every scenario; X_segments, Y_bursts, D_days and D_bursts by family."""
+    """summary.csv for every scenario; X_segments, and <family>_bursts and <family>_days
+    (Y, D, T) by family."""
     SUMMARY.mkdir(parents=True, exist_ok=True)
-    rows, segs, bursts, days = [], [], {}, []
+    rows, segs, bursts, days = [], [], {}, {}
     for m in manifests:
         row = {"scenario": m["scenario"], "seed": m["seed"], "jobs": m["jobs"],
                "users": m["users"], "accounts": m["accounts"],
@@ -599,16 +632,17 @@ def write_summary(manifests: list[dict]) -> None:
                 for k, v in (m[part] or {}).items():
                     r[f"{part}_{k}"] = v
             for d in m["measured_by_day"]:
-                for k in ("jobs", "rho_cpu", "rho_mem"):
-                    r[f"day{d['day']}_{k}"] = d[k]
-            days.append(r)
+                for k in ("pattern", "jobs", "rho_cpu", "rho_mem"):
+                    if k in d:
+                        r[f"day{d['day']}_{k}"] = d[k]
+            days.setdefault(family, []).append(r)
     merge_csv(SUMMARY / "summary.csv", rows, ["scenario", "seed"])
     if segs:
         merge_csv(SUMMARY / "X_segments.csv", segs, ["scenario", "seed", "segment"])
     for family, b in bursts.items():
         merge_csv(SUMMARY / f"{family}_bursts.csv", b, ["scenario", "seed", "burst"])
-    if days:
-        merge_csv(SUMMARY / "D_days.csv", days, ["scenario", "seed"])
+    for family, d in days.items():
+        merge_csv(SUMMARY / f"{family}_days.csv", d, ["scenario", "seed"])
 
 
 def main() -> None:

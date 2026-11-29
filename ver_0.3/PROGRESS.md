@@ -3,7 +3,7 @@
 Status tracker for [PLAN.md](PLAN.md). It records status, decisions and results only; no task
 lengths or dates beyond the change log.
 
-**Current phase:** 5, five-day tests (SPEC §10 approved; next task 5.2). Phase 4 complete (setup setting A4-tight-120). Phase 3 complete (3.7 skipped on request); answer to SPEC §1: no ([REPORT.md](REPORT.md))
+**Current phase:** 5, five-day tests (test workloads built; next task 5.3). Phase 4 complete (setup setting A4-tight-120). Phase 3 complete (3.7 skipped on request); answer to SPEC §1: no ([REPORT.md](REPORT.md))
 
 ## Phase tracker
 
@@ -38,7 +38,7 @@ lengths or dates beyond the change log.
 | 4.6 Stage 2: stabilization period | done | 60 runs (A4-tight with `T_stable` 0, 30, 120, 240, 480 min on the 12 workloads; C0 not run, requested), all pass at the first attempt; 124 runs in `results/phase4/metrics.csv`. Scores against B1 (with stage 1's A4-tight-60): 0 → 0.97, 30 → 0.87, 60 → 0.87, 120 → 0.85, 240 → 0.93, 480 → 1.00; all six tie within the 0.36 band, and the rule's tie-break (fewest guard failures: 240 has 13, 30 and 120 have 14) picks 240. **`T_stable` = 120 min**, chosen on request: the lowest score and the most wins beyond noise (3 workloads, worse on none). At 120: small waits ×0.86, medium ×0.75, large ×1.33 of B1's; favored 13–21% of the measured days. No period flagged (SPEC §9.6). 215 tests pass |
 | 4.7 Analysis of the setup | done | `evaluation/favored.py --config config/evaluation_setup.yaml` → `results/phase4/favored.json`; `evaluation/figures_setup.py` → `fig_scores.png`, `fig_ratios.png`, `fig_targeted.png`, `fig_timeline.png`. At A4-tight-120, medium jobs waiting when a medium spell began waited ×0.70 of their B1 waits (4,265 jobs, 26,200 job-hours saved net); other jobs then ×1.05; large jobs waiting when a large spell began ×1.27 (every setting ×1.18–1.66). A spell rarely brings its class under target (medium: 7% of spells; 75% start again at the first chance). Stabilizing jobs ×0.82. Setup result in SPEC §9.6. 220 tests pass |
 | 5.1 Specify the five-day tests | done | SPEC §10 and PLAN 5.2–5.7 approved 2026-11-28. Test workloads `T-nat`, `T-shift`, `T-over` × 3 seeds (five measured days, weeks 13–23 without `N`, warm start); B1 is the bar, and only A4M-tight-120 (no large state) is tested (T-A, T-B requested); 30 runs; §8.6 pass rules with calm workloads (B1 under 30 min) not judged. Defaults kept for T-C to T-G |
-| 5.2 Test workloads (`T`) | pending | |
+| 5.2 Test workloads (`T`) | done | 9 workloads `T-nat`, `T-shift`, `T-over` × seeds 1–3 from weeks 13–23 without `N`; warm start, 12 h lead-in, five measured days, 24 h lead-out. Measured jobs: nat 16.2k–19.4k, shift 32.8k–36.7k, over 15.6k–19.4k (whole workloads 21.1k–42.2k); measured memory load 0.89–0.95. `T-shift` thinned day by day, segments `day<d>:<key>…`; bursts numbered across its days. D workloads rebuild byte-identically. `results/workloads/T_days.csv`, `T_bursts.csv`; 244 tests pass |
 | 5.3 Medium-only policy (A4M) | pending | |
 | 5.4 Pilot | pending | |
 | 5.5 Test runs | pending | |
@@ -173,3 +173,4 @@ lengths or dates beyond the change log.
 | 2026-11-28 | `78ca6b7` | 4.5: stage 1 target level; `L*` = tight (requested) |
 | 2026-11-28 | `90ca780` | 4.6: stage 2 stabilization period; `T_stable` = 120 min (requested) |
 | 2026-11-28 | `006d1ce` | 4.7: setup analysis; Phase 4 complete |
+| 2026-11-28 | `cda62fe` | 5.1: five-day test spec (SPEC §10) and Phase 5 tasks |
