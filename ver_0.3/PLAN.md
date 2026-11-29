@@ -411,8 +411,8 @@ slice run on `D-alt` is exact.
   state over the measured 48 h.
 - Run B1, C0, A4-tight-60, A4-middle-60 and A4-loose-60 on the 12 evaluated workloads (60 runs), one
   batch per workload.
-- Run the 16 repeat runs (B1 and A4-middle-60 on seed 1 of each pattern). C0's runs are
-  postponed (requested): it is a reference only.
+- Run the 16 repeat runs (B1 and A4-middle-60 on seed 1 of each pattern). C0 is not run
+  (requested; first postponed, then left out): it is a reference only.
 - Every run passes its checks, is rerun once, or is excluded and listed (SPEC §8.4).
 - Compute the noise bands, the paired ratios against B1, the guards, and each level's score.
   Choose `L*` by the SPEC §9.6 rule.
@@ -423,12 +423,12 @@ slice run on `D-alt` is exact.
 `results/phase4/selection.json` are committed with `L*` recorded in `PROGRESS.md`.
 
 ### 4.6 Stage 2: stabilization period
-- Run A4-`L*`-`T` (`L*` = tight, task 4.5) for `T` ∈ {0, 30, 120, 240, 480} on the 12 workloads (60 runs), and the
-  12 postponed C0 runs.
+- Run A4-`L*`-`T` (`L*` = tight, task 4.5) for `T` ∈ {0, 30, 120, 240, 480} on the 12 workloads (60 runs).
+  C0 is not run (requested).
 - Same checks as 4.5.
 - Choose `T_stable` by the SPEC §9.6 rule, with the A4-`L*`-60 runs from stage 1 included.
 
-**Done when:** all 72 runs are accounted for, and `metrics.csv` and `selection.json` are
+**Done when:** all 60 runs are accounted for, and `metrics.csv` and `selection.json` are
 updated and committed with `T_stable` recorded in `PROGRESS.md`.
 
 ### 4.7 Analysis of the setup

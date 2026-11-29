@@ -187,6 +187,13 @@ def test_setup_stage1_choice_is_tight():
     assert SETUP["stages"][1]["chosen"] == "A4-tight-60"     # L*, task 4.5 (requested)
 
 
+def test_setup_stage2_choice_is_120_min():
+    st = SETUP["stages"][2]
+    assert st["chosen"] == "A4-tight-120" and st["chosen"] in st["adaptive"]   # task 4.6
+    assert SETUP["policies"][st["chosen"]]["overrides"] == {"target_level": "tight",
+                                                            "stable_s": 7200}
+
+
 def test_select_needs_every_workload():
     from evaluation.select import score_stage
     t = setup_table({"A4-tight-60": 0.5})

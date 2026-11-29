@@ -349,3 +349,17 @@ def test_setup_config_is_consistent():
     assert set(cfg["repeats"]["policies"]) <= set(st["policies"])
     jobs = batch_jobs(cfg, cfg["workloads"], st["policies"], "matrix", True)
     assert len(jobs) == 76 and len(set(jobs)) == 76              # SPEC §9.5, stage 1
+    st2 = cfg["stages"][2]
+    assert set(st2["policies"]) <= set(cfg["policies"]) and set(st2["adaptive"]) <= set(cfg["policies"])
+    assert st["chosen"] in st2["adaptive"]                       # L*-60 comes from stage 1
+    periods = {}
+    for pol in st2["adaptive"]:
+        ov = cfg["policies"][pol]["overrides"]
+        assert ov["target_level"] == "tight"                     # L*
+        periods[pol] = ov["stable_s"]
+        assert pol == f"A4-tight-{ov['stable_s'] // 60}"
+    assert sorted(periods.values()) == [0, 1800, 3600, 7200, 14400, 28800]     # S-E
+    assert sorted(st2["levels"], key=st2["levels"].get) == sorted(periods, key=periods.get)
+    assert "C0" not in st2["policies"]                           # not run (requested)
+    jobs2 = batch_jobs(cfg, cfg["workloads"], st2["policies"], "matrix", False)
+    assert len(jobs2) == 60 and not set(jobs2) & set(jobs)       # no run repeated

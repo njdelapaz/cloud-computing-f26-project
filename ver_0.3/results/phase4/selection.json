@@ -905,5 +905,1704 @@
     ]
    }
   }
+ },
+ "stage2": {
+  "stage": 2,
+  "reference": "B1",
+  "primary": "wait_mean_min",
+  "noise_bands": {
+   "D-nat": {
+    "workload": "D-nat-s1",
+    "band": 0.6863957068167337,
+    "sets": {
+     "B1": {
+      "runs": 3,
+      "values": [
+       35.605,
+       45.119,
+       26.648
+      ],
+      "relative_range": 0.5160950531565639
+     },
+     "A4-middle-60": {
+      "runs": 3,
+      "values": [
+       49.737,
+       25.357,
+       55.159
+      ],
+      "relative_range": 0.6863957068167337
+     }
+    }
+   },
+   "D-acct": {
+    "workload": "D-acct-s1",
+    "band": 0.2832706571988408,
+    "sets": {
+     "B1": {
+      "runs": 3,
+      "values": [
+       119.472,
+       106.181,
+       140.781
+      ],
+      "relative_range": 0.2832706571988408
+     },
+     "A4-middle-60": {
+      "runs": 3,
+      "values": [
+       118.375,
+       103.439,
+       108.072
+      ],
+      "relative_range": 0.13582874083774402
+     }
+    }
+   },
+   "D-alt": {
+    "workload": "D-alt-s1",
+    "band": 0.233202776059919,
+    "sets": {
+     "B1": {
+      "runs": 3,
+      "values": [
+       123.453,
+       97.999,
+       105.99
+      ],
+      "relative_range": 0.233202776059919
+     },
+     "A4-middle-60": {
+      "runs": 3,
+      "values": [
+       89.729,
+       97.583,
+       85.406
+      ],
+      "relative_range": 0.1339549035835197
+     }
+    }
+   },
+   "D-over": {
+    "workload": "D-over-s1",
+    "band": 0.22375249854851512,
+    "sets": {
+     "B1": {
+      "runs": 3,
+      "values": [
+       162.206,
+       166.397,
+       171.443
+      ],
+      "relative_range": 0.0554169016450488
+     },
+     "A4-middle-60": {
+      "runs": 3,
+      "values": [
+       130.814,
+       155.977,
+       164.471
+      ],
+      "relative_range": 0.22375249854851512
+     }
+    }
+   }
+  },
+  "mean_band": 0.3566554096560021,
+  "ranking": [
+   {
+    "policy": "A4-tight-120",
+    "score": 0.8543418144255873,
+    "guard_failures": 14
+   },
+   {
+    "policy": "A4-tight-60",
+    "score": 0.8670684816757889,
+    "guard_failures": 18
+   },
+   {
+    "policy": "A4-tight-30",
+    "score": 0.8692921806382782,
+    "guard_failures": 14
+   },
+   {
+    "policy": "A4-tight-240",
+    "score": 0.9328568227616164,
+    "guard_failures": 13
+   },
+   {
+    "policy": "A4-tight-0",
+    "score": 0.9686405222309695,
+    "guard_failures": 16
+   },
+   {
+    "policy": "A4-tight-480",
+    "score": 1.0034206051949004,
+    "guard_failures": 17
+   }
+  ],
+  "ties_with_lowest": [
+   "A4-tight-120",
+   "A4-tight-60",
+   "A4-tight-30",
+   "A4-tight-240",
+   "A4-tight-0",
+   "A4-tight-480"
+  ],
+  "choice": "A4-tight-240",
+  "chosen": "A4-tight-120",
+  "overridden": true,
+  "override_reason": "Requested 2026-11-28 over the rule's 240 min. 120 has the lowest score (0.85) and the most wins beyond noise (3 workloads, worse on none; 240: 1). The rule's tie-break turned on one guard failure (13 vs 14), within noise. 240 boosts about half as often: medium waits x0.85 against x0.75, large x1.24 against x1.33.",
+  "all_complete": true,
+  "settings": {
+   "A4-tight-0": {
+    "complete": true,
+    "workloads": 12,
+    "score": 0.9686405222309695,
+    "guard_failures": 16,
+    "by_pattern": {
+     "D-nat": {
+      "ratio_geomean": 1.0197648252330747,
+      "seeds_beating_beyond_noise": 0,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 3.1666666666666665,
+      "spells_per_day_large": 1.1666666666666667,
+      "active_share_mean": 0.18287046666666665,
+      "guard_failures": 2,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     },
+     "D-acct": {
+      "ratio_geomean": 0.8816643945322234,
+      "seeds_beating_beyond_noise": 0,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 9.5,
+      "spells_per_day_large": 2.0,
+      "active_share_mean": 0.4780092333333333,
+      "guard_failures": 7,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     },
+     "D-alt": {
+      "ratio_geomean": 1.0788629229699955,
+      "seeds_beating_beyond_noise": 0,
+      "seeds_worse_beyond_noise": 1,
+      "spells_per_day_medium": 2.1666666666666665,
+      "spells_per_day_large": 1.3333333333333333,
+      "active_share_mean": 0.1446759,
+      "guard_failures": 4,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     },
+     "D-over": {
+      "ratio_geomean": 0.9075716795741366,
+      "seeds_beating_beyond_noise": 0,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 6.5,
+      "spells_per_day_large": 1.3333333333333333,
+      "active_share_mean": 0.32754633333333333,
+      "guard_failures": 3,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     }
+    },
+    "per_workload": [
+     {
+      "workload": "D-nat-s1",
+      "complete": true,
+      "ratio": 0.8086651724777136,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 8.0,
+      "spells_large": 3.0,
+      "active_share": 0.229167
+     },
+     {
+      "workload": "D-acct-s1",
+      "complete": true,
+      "ratio": 0.8133738449176376,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": false,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 23.0,
+      "spells_large": 8.0,
+      "active_share": 0.645833
+     },
+     {
+      "workload": "D-alt-s1",
+      "complete": true,
+      "ratio": 1.3156504904700574,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": true,
+      "guards": {
+       "class_small": false,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": false,
+       "jain": true
+      },
+      "spells_medium": 12.0,
+      "spells_large": 0.0,
+      "active_share": 0.246528
+     },
+     {
+      "workload": "D-over-s1",
+      "complete": true,
+      "ratio": 0.8046311480463115,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 18.0,
+      "spells_large": 3.0,
+      "active_share": 0.454861
+     },
+     {
+      "workload": "D-nat-s2",
+      "complete": true,
+      "ratio": 1.0319256866814972,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 11.0,
+      "spells_large": 2.0,
+      "active_share": 0.28125
+     },
+     {
+      "workload": "D-acct-s2",
+      "complete": true,
+      "ratio": 0.9386343219880944,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": false,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 34.0,
+      "spells_large": 2.0,
+      "active_share": 0.746528
+     },
+     {
+      "workload": "D-alt-s2",
+      "complete": true,
+      "ratio": 1.0157429481330271,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 1.0,
+      "spells_large": 1.0,
+      "active_share": 0.0416667
+     },
+     {
+      "workload": "D-over-s2",
+      "complete": true,
+      "ratio": 0.8454876910167468,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 18.0,
+      "spells_large": 1.0,
+      "active_share": 0.399306
+     },
+     {
+      "workload": "D-nat-s3",
+      "complete": true,
+      "ratio": 1.2708167221389124,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": false,
+       "class_medium": false,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 0.0,
+      "spells_large": 2.0,
+      "active_share": 0.0381944
+     },
+     {
+      "workload": "D-acct-s3",
+      "complete": true,
+      "ratio": 0.8976835643581453,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 0.0,
+      "spells_large": 2.0,
+      "active_share": 0.0416667
+     },
+     {
+      "workload": "D-alt-s3",
+      "complete": true,
+      "ratio": 0.9396680409439864,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": false,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 0.0,
+      "spells_large": 7.0,
+      "active_share": 0.145833
+     },
+     {
+      "workload": "D-over-s3",
+      "complete": true,
+      "ratio": 1.0988506678004766,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": false,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 3.0,
+      "spells_large": 4.0,
+      "active_share": 0.128472
+     }
+    ]
+   },
+   "A4-tight-30": {
+    "complete": true,
+    "workloads": 12,
+    "score": 0.8692921806382782,
+    "guard_failures": 14,
+    "by_pattern": {
+     "D-nat": {
+      "ratio_geomean": 0.8662810688733785,
+      "seeds_beating_beyond_noise": 0,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 3.6666666666666665,
+      "spells_per_day_large": 1.5,
+      "active_share_mean": 0.21180548,
+      "guard_failures": 3,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     },
+     "D-acct": {
+      "ratio_geomean": 0.9153970341127112,
+      "seeds_beating_beyond_noise": 0,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 8.333333333333334,
+      "spells_per_day_large": 1.0,
+      "active_share_mean": 0.3935184333333333,
+      "guard_failures": 6,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     },
+     "D-alt": {
+      "ratio_geomean": 0.9043779607847848,
+      "seeds_beating_beyond_noise": 0,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 2.0,
+      "spells_per_day_large": 2.5,
+      "active_share_mean": 0.19212943333333332,
+      "guard_failures": 2,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     },
+     "D-over": {
+      "ratio_geomean": 0.7962414785775161,
+      "seeds_beating_beyond_noise": 1,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 6.166666666666667,
+      "spells_per_day_large": 1.8333333333333333,
+      "active_share_mean": 0.32986099999999996,
+      "guard_failures": 3,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     }
+    },
+    "per_workload": [
+     {
+      "workload": "D-nat-s1",
+      "complete": true,
+      "ratio": 0.6335866713851581,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 8.0,
+      "spells_large": 7.0,
+      "active_share": 0.3125
+     },
+     {
+      "workload": "D-acct-s1",
+      "complete": true,
+      "ratio": 0.8727819070577206,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": false,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 23.0,
+      "spells_large": 4.0,
+      "active_share": 0.5625
+     },
+     {
+      "workload": "D-alt-s1",
+      "complete": true,
+      "ratio": 0.7964658615019481,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 8.0,
+      "spells_large": 8.0,
+      "active_share": 0.347222
+     },
+     {
+      "workload": "D-over-s1",
+      "complete": true,
+      "ratio": 0.6353340813533409,
+      "beats_beyond_noise": true,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 17.0,
+      "spells_large": 5.0,
+      "active_share": 0.444444
+     },
+     {
+      "workload": "D-nat-s2",
+      "complete": true,
+      "ratio": 0.8684407296058777,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 14.0,
+      "spells_large": 1.0,
+      "active_share": 0.315972
+     },
+     {
+      "workload": "D-acct-s2",
+      "complete": true,
+      "ratio": 0.8740779120088565,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 27.0,
+      "spells_large": 1.0,
+      "active_share": 0.597222
+     },
+     {
+      "workload": "D-alt-s2",
+      "complete": true,
+      "ratio": 0.9889709197271944,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 4.0,
+      "spells_large": 0.0,
+      "active_share": 0.0833333
+     },
+     {
+      "workload": "D-over-s2",
+      "complete": true,
+      "ratio": 0.8771967664543274,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 19.0,
+      "spells_large": 1.0,
+      "active_share": 0.427083
+     },
+     {
+      "workload": "D-nat-s3",
+      "complete": true,
+      "ratio": 1.1814905575265475,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": false,
+       "class_medium": false,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 0.0,
+      "spells_large": 1.0,
+      "active_share": 0.00694444
+     },
+     {
+      "workload": "D-acct-s3",
+      "complete": true,
+      "ratio": 1.0054781155973045,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 0.0,
+      "spells_large": 1.0,
+      "active_share": 0.0208333
+     },
+     {
+      "workload": "D-alt-s3",
+      "complete": true,
+      "ratio": 0.9390727182257605,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": false,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 0.0,
+      "spells_large": 7.0,
+      "active_share": 0.145833
+     },
+     {
+      "workload": "D-over-s3",
+      "complete": true,
+      "ratio": 0.9058060510349389,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 1.0,
+      "spells_large": 5.0,
+      "active_share": 0.118056
+     }
+    ]
+   },
+   "A4-tight-60": {
+    "complete": true,
+    "workloads": 12,
+    "score": 0.8670684816757889,
+    "guard_failures": 18,
+    "by_pattern": {
+     "D-nat": {
+      "ratio_geomean": 0.9152922828349465,
+      "seeds_beating_beyond_noise": 0,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 3.1666666666666665,
+      "spells_per_day_large": 1.6666666666666667,
+      "active_share_mean": 0.20370389999999997,
+      "guard_failures": 3,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     },
+     "D-acct": {
+      "ratio_geomean": 0.8106782581859965,
+      "seeds_beating_beyond_noise": 1,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 5.666666666666667,
+      "spells_per_day_large": 1.5,
+      "active_share_mean": 0.298611,
+      "guard_failures": 6,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     },
+     "D-alt": {
+      "ratio_geomean": 0.9139343505224363,
+      "seeds_beating_beyond_noise": 0,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 2.1666666666666665,
+      "spells_per_day_large": 1.8333333333333333,
+      "active_share_mean": 0.16666666666666666,
+      "guard_failures": 4,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     },
+     "D-over": {
+      "ratio_geomean": 0.833470574445153,
+      "seeds_beating_beyond_noise": 1,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 5.833333333333333,
+      "spells_per_day_large": 1.0,
+      "active_share_mean": 0.28009233333333333,
+      "guard_failures": 5,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     }
+    },
+    "per_workload": [
+     {
+      "workload": "D-nat-s1",
+      "complete": true,
+      "ratio": 0.7346213691489302,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 6.0,
+      "spells_large": 7.0,
+      "active_share": 0.277778
+     },
+     {
+      "workload": "D-acct-s1",
+      "complete": true,
+      "ratio": 0.5701377728672827,
+      "beats_beyond_noise": true,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 13.0,
+      "spells_large": 8.0,
+      "active_share": 0.4375
+     },
+     {
+      "workload": "D-alt-s1",
+      "complete": true,
+      "ratio": 0.8146663102557248,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": false,
+       "jain": true
+      },
+      "spells_medium": 7.0,
+      "spells_large": 7.0,
+      "active_share": 0.28125
+     },
+     {
+      "workload": "D-over-s1",
+      "complete": true,
+      "ratio": 0.5949471659494717,
+      "beats_beyond_noise": true,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 15.0,
+      "spells_large": 1.0,
+      "active_share": 0.329861
+     },
+     {
+      "workload": "D-nat-s2",
+      "complete": true,
+      "ratio": 0.856967338998669,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 12.0,
+      "spells_large": 2.0,
+      "active_share": 0.291667
+     },
+     {
+      "workload": "D-acct-s2",
+      "complete": true,
+      "ratio": 0.8974194582465139,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 21.0,
+      "spells_large": 1.0,
+      "active_share": 0.458333
+     },
+     {
+      "workload": "D-alt-s2",
+      "complete": true,
+      "ratio": 0.8831234874687576,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 5.0,
+      "spells_large": 0.0,
+      "active_share": 0.114583
+     },
+     {
+      "workload": "D-over-s2",
+      "complete": true,
+      "ratio": 0.8459190668100647,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 17.0,
+      "spells_large": 1.0,
+      "active_share": 0.378472
+     },
+     {
+      "workload": "D-nat-s3",
+      "complete": true,
+      "ratio": 1.218012021018495,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": false,
+       "class_medium": false,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 1.0,
+      "spells_large": 1.0,
+      "active_share": 0.0416667
+     },
+     {
+      "workload": "D-acct-s3",
+      "complete": true,
+      "ratio": 1.041286601712073,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 0.0,
+      "spells_large": 0.0,
+      "active_share": 0.0
+     },
+     {
+      "workload": "D-alt-s3",
+      "complete": true,
+      "ratio": 1.0610694483935172,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": false,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 1.0,
+      "spells_large": 4.0,
+      "active_share": 0.104167
+     },
+     {
+      "workload": "D-over-s3",
+      "complete": true,
+      "ratio": 1.1504390138554257,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": false,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 3.0,
+      "spells_large": 4.0,
+      "active_share": 0.131944
+     }
+    ]
+   },
+   "A4-tight-120": {
+    "complete": true,
+    "workloads": 12,
+    "score": 0.8543418144255873,
+    "guard_failures": 14,
+    "by_pattern": {
+     "D-nat": {
+      "ratio_geomean": 1.004558921898389,
+      "seeds_beating_beyond_noise": 0,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 2.5,
+      "spells_per_day_large": 1.0,
+      "active_share_mean": 0.14583323333333334,
+      "guard_failures": 3,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     },
+     "D-acct": {
+      "ratio_geomean": 0.7704178259887114,
+      "seeds_beating_beyond_noise": 1,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 3.8333333333333335,
+      "spells_per_day_large": 1.1666666666666667,
+      "active_share_mean": 0.2118057666666667,
+      "guard_failures": 6,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     },
+     "D-alt": {
+      "ratio_geomean": 0.8451142449511555,
+      "seeds_beating_beyond_noise": 1,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 1.8333333333333333,
+      "spells_per_day_large": 1.3333333333333333,
+      "active_share_mean": 0.13194466666666668,
+      "guard_failures": 2,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     },
+     "D-over": {
+      "ratio_geomean": 0.8145345131193644,
+      "seeds_beating_beyond_noise": 1,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 4.666666666666667,
+      "spells_per_day_large": 0.5,
+      "active_share_mean": 0.21180540000000003,
+      "guard_failures": 3,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     }
+    },
+    "per_workload": [
+     {
+      "workload": "D-nat-s1",
+      "complete": true,
+      "ratio": 0.8219977193958085,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 4.0,
+      "spells_large": 5.0,
+      "active_share": 0.1875
+     },
+     {
+      "workload": "D-acct-s1",
+      "complete": true,
+      "ratio": 0.4850600977634927,
+      "beats_beyond_noise": true,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 9.0,
+      "spells_large": 5.0,
+      "active_share": 0.291667
+     },
+     {
+      "workload": "D-alt-s1",
+      "complete": true,
+      "ratio": 0.6140677018784476,
+      "beats_beyond_noise": true,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 7.0,
+      "spells_large": 4.0,
+      "active_share": 0.229167
+     },
+     {
+      "workload": "D-over-s1",
+      "complete": true,
+      "ratio": 0.5625377606253776,
+      "beats_beyond_noise": true,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 11.0,
+      "spells_large": 1.0,
+      "active_share": 0.256944
+     },
+     {
+      "workload": "D-nat-s2",
+      "complete": true,
+      "ratio": 1.1300064223684578,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": false,
+       "jain": true
+      },
+      "spells_medium": 10.0,
+      "spells_large": 0.0,
+      "active_share": 0.208333
+     },
+     {
+      "workload": "D-acct-s2",
+      "complete": true,
+      "ratio": 0.9128512693969293,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 14.0,
+      "spells_large": 1.0,
+      "active_share": 0.322917
+     },
+     {
+      "workload": "D-alt-s2",
+      "complete": true,
+      "ratio": 0.9512671901091727,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 3.0,
+      "spells_large": 0.0,
+      "active_share": 0.0625
+     },
+     {
+      "workload": "D-over-s2",
+      "complete": true,
+      "ratio": 0.9825381442567926,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 15.0,
+      "spells_large": 0.0,
+      "active_share": 0.3125
+     },
+     {
+      "workload": "D-nat-s3",
+      "complete": true,
+      "ratio": 1.091376808943833,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 1.0,
+      "spells_large": 1.0,
+      "active_share": 0.0416667
+     },
+     {
+      "workload": "D-acct-s3",
+      "complete": true,
+      "ratio": 1.0327219198010784,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 0.0,
+      "spells_large": 1.0,
+      "active_share": 0.0208333
+     },
+     {
+      "workload": "D-alt-s3",
+      "complete": true,
+      "ratio": 1.0333025305658232,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": false,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 1.0,
+      "spells_large": 4.0,
+      "active_share": 0.104167
+     },
+     {
+      "workload": "D-over-s3",
+      "complete": true,
+      "ratio": 0.9777489826081676,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 2.0,
+      "spells_large": 2.0,
+      "active_share": 0.0659722
+     }
+    ]
+   },
+   "A4-tight-240": {
+    "complete": true,
+    "workloads": 12,
+    "score": 0.9328568227616164,
+    "guard_failures": 13,
+    "by_pattern": {
+     "D-nat": {
+      "ratio_geomean": 0.8461171819837298,
+      "seeds_beating_beyond_noise": 0,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 2.0,
+      "spells_per_day_large": 0.8333333333333334,
+      "active_share_mean": 0.11805556666666667,
+      "guard_failures": 2,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     },
+     "D-acct": {
+      "ratio_geomean": 0.9697255868872224,
+      "seeds_beating_beyond_noise": 0,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 2.6666666666666665,
+      "spells_per_day_large": 0.5,
+      "active_share_mean": 0.13194443333333333,
+      "guard_failures": 5,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     },
+     "D-alt": {
+      "ratio_geomean": 1.0477651883236005,
+      "seeds_beating_beyond_noise": 0,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 1.3333333333333333,
+      "spells_per_day_large": 0.3333333333333333,
+      "active_share_mean": 0.07407419999999999,
+      "guard_failures": 2,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     },
+     "D-over": {
+      "ratio_geomean": 0.8808797668564571,
+      "seeds_beating_beyond_noise": 1,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 3.0,
+      "spells_per_day_large": 0.16666666666666666,
+      "active_share_mean": 0.13194633333333333,
+      "guard_failures": 4,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     }
+    },
+    "per_workload": [
+     {
+      "workload": "D-nat-s1",
+      "complete": true,
+      "ratio": 0.670171831729608,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 3.0,
+      "spells_large": 3.0,
+      "active_share": 0.125
+     },
+     {
+      "workload": "D-acct-s1",
+      "complete": true,
+      "ratio": 1.0591268246953263,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": false,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 8.0,
+      "spells_large": 1.0,
+      "active_share": 0.1875
+     },
+     {
+      "workload": "D-alt-s1",
+      "complete": true,
+      "ratio": 1.1032538698938057,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": false,
+       "jain": true
+      },
+      "spells_medium": 5.0,
+      "spells_large": 0.0,
+      "active_share": 0.104167
+     },
+     {
+      "workload": "D-over-s1",
+      "complete": true,
+      "ratio": 0.7450094324500943,
+      "beats_beyond_noise": true,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 7.0,
+      "spells_large": 0.0,
+      "active_share": 0.145833
+     },
+     {
+      "workload": "D-nat-s2",
+      "complete": true,
+      "ratio": 0.8436913415924371,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 9.0,
+      "spells_large": 0.0,
+      "active_share": 0.1875
+     },
+     {
+      "workload": "D-acct-s2",
+      "complete": true,
+      "ratio": 0.9411839255694674,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 8.0,
+      "spells_large": 1.0,
+      "active_share": 0.1875
+     },
+     {
+      "workload": "D-alt-s2",
+      "complete": true,
+      "ratio": 1.0406828075465167,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 3.0,
+      "spells_large": 0.0,
+      "active_share": 0.0590278
+     },
+     {
+      "workload": "D-over-s2",
+      "complete": true,
+      "ratio": 0.8205210783212982,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 9.0,
+      "spells_large": 0.0,
+      "active_share": 0.187506
+     },
+     {
+      "workload": "D-nat-s3",
+      "complete": true,
+      "ratio": 1.0713263352961975,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": false,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 0.0,
+      "spells_large": 2.0,
+      "active_share": 0.0416667
+     },
+     {
+      "workload": "D-acct-s3",
+      "complete": true,
+      "ratio": 0.9147956606762817,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 0.0,
+      "spells_large": 1.0,
+      "active_share": 0.0208333
+     },
+     {
+      "workload": "D-alt-s3",
+      "complete": true,
+      "ratio": 1.0018392806369065,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 0.0,
+      "spells_large": 2.0,
+      "active_share": 0.0590278
+     },
+     {
+      "workload": "D-over-s3",
+      "complete": true,
+      "ratio": 1.118145681062002,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": false,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 2.0,
+      "spells_large": 1.0,
+      "active_share": 0.0625
+     }
+    ]
+   },
+   "A4-tight-480": {
+    "complete": true,
+    "workloads": 12,
+    "score": 1.0034206051949004,
+    "guard_failures": 17,
+    "by_pattern": {
+     "D-nat": {
+      "ratio_geomean": 1.1560604599245963,
+      "seeds_beating_beyond_noise": 0,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 1.6666666666666667,
+      "spells_per_day_large": 0.3333333333333333,
+      "active_share_mean": 0.08333356666666665,
+      "guard_failures": 5,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     },
+     "D-acct": {
+      "ratio_geomean": 1.0561676702191876,
+      "seeds_beating_beyond_noise": 0,
+      "seeds_worse_beyond_noise": 1,
+      "spells_per_day_medium": 1.5,
+      "spells_per_day_large": 0.5,
+      "active_share_mean": 0.08333343333333333,
+      "guard_failures": 5,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     },
+     "D-alt": {
+      "ratio_geomean": 1.0300586001138008,
+      "seeds_beating_beyond_noise": 1,
+      "seeds_worse_beyond_noise": 1,
+      "spells_per_day_medium": 1.1666666666666667,
+      "spells_per_day_large": 0.16666666666666666,
+      "active_share_mean": 0.05555556666666667,
+      "guard_failures": 5,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     },
+     "D-over": {
+      "ratio_geomean": 0.8060402158195634,
+      "seeds_beating_beyond_noise": 1,
+      "seeds_worse_beyond_noise": 0,
+      "spells_per_day_medium": 1.8333333333333333,
+      "spells_per_day_large": 0.16666666666666666,
+      "active_share_mean": 0.08333356666666665,
+      "guard_failures": 2,
+      "flag_never_fires": false,
+      "flag_mostly_active": false
+     }
+    },
+    "per_workload": [
+     {
+      "workload": "D-nat-s1",
+      "complete": true,
+      "ratio": 1.238281008633716,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": false,
+       "class_large": true,
+       "utilization": false,
+       "jain": true
+      },
+      "spells_medium": 5.0,
+      "spells_large": 0.0,
+      "active_share": 0.104167
+     },
+     {
+      "workload": "D-acct-s1",
+      "complete": true,
+      "ratio": 0.8848684210526316,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 3.0,
+      "spells_large": 2.0,
+      "active_share": 0.104167
+     },
+     {
+      "workload": "D-alt-s1",
+      "complete": true,
+      "ratio": 0.7605647493378047,
+      "beats_beyond_noise": true,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 4.0,
+      "spells_large": 0.0,
+      "active_share": 0.0833333
+     },
+     {
+      "workload": "D-over-s1",
+      "complete": true,
+      "ratio": 0.6459563764595638,
+      "beats_beyond_noise": true,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 5.0,
+      "spells_large": 0.0,
+      "active_share": 0.104167
+     },
+     {
+      "workload": "D-nat-s2",
+      "complete": true,
+      "ratio": 0.876150674348688,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 5.0,
+      "spells_large": 0.0,
+      "active_share": 0.104167
+     },
+     {
+      "workload": "D-acct-s2",
+      "complete": true,
+      "ratio": 1.0199122548708985,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 6.0,
+      "spells_large": 0.0,
+      "active_share": 0.125
+     },
+     {
+      "workload": "D-alt-s2",
+      "complete": true,
+      "ratio": 0.8838339939480717,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 2.0,
+      "spells_large": 0.0,
+      "active_share": 0.0416667
+     },
+     {
+      "workload": "D-over-s2",
+      "complete": true,
+      "ratio": 0.9099192795433326,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": false,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 5.0,
+      "spells_large": 0.0,
+      "active_share": 0.104167
+     },
+     {
+      "workload": "D-nat-s3",
+      "complete": true,
+      "ratio": 1.4241103105226585,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": false,
+       "class_large": false,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 0.0,
+      "spells_large": 2.0,
+      "active_share": 0.0416667
+     },
+     {
+      "workload": "D-acct-s3",
+      "complete": true,
+      "ratio": 1.3054405587764246,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": true,
+      "guards": {
+       "class_small": false,
+       "class_medium": false,
+       "class_large": false,
+       "utilization": true,
+       "jain": false
+      },
+      "spells_medium": 0.0,
+      "spells_large": 1.0,
+      "active_share": 0.0208333
+     },
+     {
+      "workload": "D-alt-s3",
+      "complete": true,
+      "ratio": 1.6258441143019617,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": true,
+      "guards": {
+       "class_small": false,
+       "class_medium": false,
+       "class_large": false,
+       "utilization": false,
+       "jain": true
+      },
+      "spells_medium": 1.0,
+      "spells_large": 1.0,
+      "active_share": 0.0416667
+     },
+     {
+      "workload": "D-over-s3",
+      "complete": true,
+      "ratio": 0.890972039440384,
+      "beats_beyond_noise": false,
+      "worse_beyond_noise": false,
+      "guards": {
+       "class_small": true,
+       "class_medium": true,
+       "class_large": true,
+       "utilization": true,
+       "jain": true
+      },
+      "spells_medium": 1.0,
+      "spells_large": 1.0,
+      "active_share": 0.0416667
+     }
+    ]
+   }
+  }
  }
 }

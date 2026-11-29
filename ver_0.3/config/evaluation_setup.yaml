@@ -19,6 +19,17 @@ policies:
                  overrides: {target_level: middle, stable_s: 3600}}
   A4-loose-60: {kind: adaptive, priority: B1, triggers: triggers_A4.yaml,
                 overrides: {target_level: loose, stable_s: 3600}}
+  # Stage 2: L* = tight with the other stabilization periods (S-E); 60 min is stage 1's run.
+  A4-tight-0: {kind: adaptive, priority: B1, triggers: triggers_A4.yaml,
+               overrides: {target_level: tight, stable_s: 0}}
+  A4-tight-30: {kind: adaptive, priority: B1, triggers: triggers_A4.yaml,
+                overrides: {target_level: tight, stable_s: 1800}}
+  A4-tight-120: {kind: adaptive, priority: B1, triggers: triggers_A4.yaml,
+                 overrides: {target_level: tight, stable_s: 7200}}
+  A4-tight-240: {kind: adaptive, priority: B1, triggers: triggers_A4.yaml,
+                 overrides: {target_level: tight, stable_s: 14400}}
+  A4-tight-480: {kind: adaptive, priority: B1, triggers: triggers_A4.yaml,
+                 overrides: {target_level: tight, stable_s: 28800}}
 
 # Stage 1 picks the target level among these A4 settings; stage 2 (task 4.6) adds the
 # stabilization periods at the chosen level.
@@ -38,6 +49,23 @@ stages:
       2 times a day, never for large, with no spell on 5 of 12 workloads, so stage 2's
       stabilization periods would barely differ. Guard failures (13 vs 18) are mostly noise:
       the 25% class limit is under the noise band, and runs that never fired fail guards too.
+  2:
+    # The batch: the five new periods (60 runs). C0 is not run (requested 2026-11-28). The
+    # choice also takes A4-tight-60 from stage 1, and the stage 1 noise bands (no new repeats).
+    policies: [A4-tight-0, A4-tight-30, A4-tight-120, A4-tight-240, A4-tight-480]
+    adaptive: [A4-tight-0, A4-tight-30, A4-tight-60, A4-tight-120, A4-tight-240, A4-tight-480]
+    tie_break: longer_period       # SPEC §9.6: then the longer T_stable
+    levels: {A4-tight-0: 0, A4-tight-30: 1, A4-tight-60: 2, A4-tight-120: 3,
+             A4-tight-240: 4, A4-tight-480: 5}
+    # T_stable (task 4.6). The rule picked 240 min: all six tied within the 0.36 mean noise
+    # band and 240 had the fewest guard failures (13; 30 and 120 had 14). 120 min was chosen
+    # instead (requested 2026-11-28), SPEC §9.6.
+    chosen: A4-tight-120
+    chosen_reason: >-
+      Requested 2026-11-28 over the rule's 240 min. 120 has the lowest score (0.85) and the
+      most wins beyond noise (3 workloads, worse on none; 240: 1). The rule's tie-break turned
+      on one guard failure (13 vs 14), within noise. 240 boosts about half as often: medium
+      waits x0.85 against x0.75, large x1.24 against x1.33.
 
 # Four patterns x three seeds: 12 workloads. D-lglong (large-long heavy), D-flood
 # (small-short flood) and D-mem (memory-heavy medium) are not evaluated (dropped on request,

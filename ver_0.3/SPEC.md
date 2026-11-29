@@ -1272,7 +1272,7 @@ evaluated patterns, `D-alt` is the largest (about 31k).
 | Id | Kind | Setting |
 |---|---|---|
 | B1 | static | The baseline, and the bar (S-A) |
-| C0 | static | Reference only. It was the best fixed setting in Phase 3, so it is reported, but it is not the bar. |
+| C0 | static | Reference only: the best fixed setting in Phase 3, but not the bar. **Not run** in the setup (requested 2026-11-28); only the `D-lglong-s1` pilot has a C0 run. |
 | A4-`L`-`T` | adaptive | §9.3 with target level `L` (tight, middle, loose) and `T_stable = T` minutes (S-E) |
 
 The runs come in two stages, because the best stabilization period can depend on how often
@@ -1280,13 +1280,14 @@ the trigger fires:
 
 | Stage | Runs | Count |
 |---|---|---|
-| 1: targets | B1, C0, A4-tight-60, A4-middle-60 and A4-loose-60 on the 12 workloads | 60 |
+| 1: targets | B1, A4-tight-60, A4-middle-60 and A4-loose-60 on the 12 workloads | 48 |
 | | Repeats: B1 and A4-middle-60 on seed 1 of each pattern, two more runs each | 16 |
 | | Choose the target level `L*` (§9.6) | |
 | 2: stabilization | A4-`L*`-`T` for `T` ∈ {0, 30, 120, 240, 480}; 60 comes from stage 1 | 60 |
-| Total | | 136 runs (238 before `D-lglong`, `D-flood` and `D-mem` were dropped) |
+| Total | | 124 runs (238 planned, before `D-lglong`, `D-flood` and `D-mem` were dropped and C0 was left out) |
 
-`L*` = tight (task 4.5, §9.6 stage 1 result), so stage 2 runs A4-tight-`T`.
+`L*` = tight (task 4.5, §9.6 stage 1 result), so stage 2 runs A4-tight-`T`. `T_stable` =
+120 min (task 4.6, §9.6 stage 2 result): the chosen setting is A4-tight-120.
 
 Batches, checks and reruns follow §8.4, run by `sim/batch.py` from
 `config/evaluation_setup.yaml`.
@@ -1296,15 +1297,18 @@ Batches, checks and reruns follow §8.4, run by `sim/batch.py` from
   repeat runs were made in a later batch, and all six came out higher.
 - **Parallel runs:** twelve at a time (requested 2026-11-28; ten planned), with workloads
   in seed order, so the heavy `alt` shares the host with light patterns.
-- **C0 postponed** (requested 2026-11-28): C0 is a reference and takes no part in choosing a
-  setting, so its runs are moved out of stage 1, to run after it or alongside stage 2.
-  Stage 1 itself is then 48 main runs plus the 16 repeat runs.
+- **C0 not run** (requested 2026-11-28): C0 is a reference and takes no part in choosing a
+  setting. Its runs were first moved out of stage 1 to run with stage 2, then left out of
+  stage 2 too. Stage 2's first start, with C0, was stopped about 8 minutes in and restarted
+  without it.
 - **Pilot** (2026-11-28): the 9 stage 1 runs on `D-lglong-s1`, including C0, all passed. They
   are kept but left out of the metrics since that pattern was dropped. The 7 runs effectively
   under B1 throughout, the B1 runs and the A4 runs that never fired, gave mean waits of
   123–375 min: a noise band of 0.72 on its 180 measured jobs.
 - **Stage 1 run** (2026-11-28): all 64 runs passed at the first attempt, twelve at a time.
   Real time per run: acct 56–67 min, nat 62–108, over 62–96, alt 80–142.
+- **Stage 2 run** (2026-11-28): all 60 runs passed at the first attempt, twelve at a time,
+  in 7 h 17 min. Real time per run: acct 57–66 min, nat 62–106, over 62–96, alt 80–146.
 
 ### 9.6 Metrics and choice of the stabilization period
 
@@ -1379,8 +1383,10 @@ The mean band is 0.36, wider than the gaps between the levels:
     `D-acct-s1` 0.57 and `D-over-s1` 0.60. It is worse beyond noise nowhere.
   - On seeds 1–2, where it fired 5–22 times in the two days, it was below B1 on all eight
     workloads. On seed 3 it fired 0–7 times, and every level was above B1 on at least 3 of
-    the 4 seed-3 workloads, including runs with no spell. That points to low single B1 runs
-    there, not to the boost.
+    the 4 seed-3 workloads, including runs with no spell. Seed 3's queues barely form: B1's
+    mean waits there are 4–15 min, against 36–645 min on seeds 1–2, so a few minutes'
+    difference gives ratios of 1.2–2.0. Those ratios are noise on small waits, not an
+    effect of the boost.
   - Loose fires about twice a day, never for large, and has no spell on 5 of the 12
     workloads. Stage 2's stabilization periods only matter after a spell, so at loose they
     would barely differ.
@@ -1393,6 +1399,36 @@ The mean band is 0.36, wider than the gaps between the levels:
   600 s. Task 2.4 only showed that the hook switched off matches the unpatched image. On the
   seed-1 repeats, A4-middle-60 averaged below B1 on 3 of 4 patterns, so there is no sign the
   hook alone raises waits, but no run has measured it.
+
+**Stage 2 result (task 4.6, 2026-11-28).** `T_stable` = **120 min**, chosen on request over
+the rule's choice, 240 min. All 12 workloads; the 60 min runs are stage 1's; the noise
+bands are stage 1's (mean 0.36). Class columns are geometric means of the class's mean-wait
+ratio to B1 over the 12 workloads.
+
+| `T_stable` | Score | Seeds 1–2 | Seed 3 | Beyond noise | Time favored | Small | Medium | Large | Guard failures (of 60) |
+|---|---|---|---|---|---|---|---|---|---|
+| 0 | 0.97 | 0.93 | 1.04 | better on 0, worse on 1 | 14–48% | ×1.25 | ×0.66 | ×1.39 | 16 |
+| 30 | 0.87 | 0.81 | 1.00 | better on 1, worse on 0 | 19–39% | ×0.98 | ×0.69 | ×1.40 | 14 |
+| 60 | 0.87 | **0.76** | 1.12 | better on 2, worse on 0 | 17–30% | ×1.00 | ×0.76 | ×1.48 | 18 |
+| 120 | **0.85** | 0.78 | 1.03 | better on 3, worse on 0 | 13–21% | ×0.86 | ×0.75 | ×1.33 | 14 |
+| 240 | 0.93 | 0.89 | 1.02 | better on 1, worse on 0 | 7–13% | ×0.97 | ×0.85 | ×1.24 | 13 |
+| 480 | 1.00 | 0.89 | 1.28 | better on 2, worse on 2 | 6–8% | ×0.99 | ×1.08 | ×1.25 | 17 |
+
+- **The rule:** all six scores lie within 0.18 of the lowest, inside the 0.36 band, so all
+  six tie. 240 min has the fewest guard failures, so the rule picks it. No period is
+  flagged; the closest is `T_stable = 0` on `acct`, favored 48% of the measured days.
+- **Why 120 min instead:**
+  - It has the lowest score, and beats B1 beyond noise on the most workloads: `D-acct-s1`
+    0.49, `D-alt-s1` 0.61 and `D-over-s1` 0.56. It is worse beyond noise nowhere.
+  - The tie-break turned on a single guard failure (13 against 14), within noise.
+- **The trade-off:** a longer period means fewer spells. 240 min favors a class about half
+  as often as 120. It helps medium jobs less (×0.85 against ×0.75) and costs large jobs a
+  little less (×1.24 against ×1.33).
+- **Both ends do worse.** With `T_stable = 0` spells run back to back and small jobs wait a
+  quarter longer (×1.25). At 480 min the boost is rare enough that medium jobs gain nothing
+  overall (×1.08).
+- **Seed 3 is noise again:** every period is near 1.0 there. 480's 1.28 comes mostly from
+  `D-alt-s3` (1.63 on an 11 min B1 wait).
 
 **Setup result.** Phase 4 reports, for the chosen setting and for all eight A4 settings:
 - whether it beats B1 beyond noise, by pattern;
@@ -1428,10 +1464,10 @@ day. S-D then changed after task 4.2: two measured days and a lead-out, then a w
 
 | # | Question | Default |
 |---|---|---|
-| S-A | The bar: B1 (the baseline A4 returns to), or the better of B1 and C0 as in §8.2 | B1. C0 is run and reported as a reference. |
+| S-A | The bar: B1 (the baseline A4 returns to), or the better of B1 and C0 as in §8.2 | B1. C0 was to be run as a reference; it is not run in the setup (requested 2026-11-28). |
 | S-B | Trigger signal from the queue | **Answered 2026-11-27:** the median wait of each class's waiting jobs against a target per class (§9.3) |
 | S-C | Strength of the favored states: strict (favored class always first), soft (about one typical fair-share gap, about 2,000 points), or in between | **Answered 2026-11-27:** in between. `PriorityWeightQOS = 5000`, with only the favored class's QOS raised (§9.2) |
 | S-D | Warm start, lead-in, measured length and lead-out | **Answered 2026-11-27:** 12 h lead-in (default kept); two measured days and a 24 h lead-out, both requested after task 4.2 first built one-day workloads; a warm start, requested after the 4.3 check found the cluster still filling, and judged across seeds against a 7-day lead-in after its single-run check failed (§9.4) |
-| S-E | Favored spell and the stabilization periods tried | `T_active` 60 min for both states; `T_stable` ∈ {0, 30, 60, 120, 240, 480} min |
-| S-F | How the target level and `T_stable` are chosen, and the source split | In each stage, the lowest geometric-mean ratio of mean wait to B1 over the 12 evaluated setup workloads; ties broken by guards, then the looser level or longer period. Setup from weeks 1–12, tests from weeks 13–23. Stage 1 (2026-11-28): the rule picked loose; tight was chosen on request (§9.6). |
+| S-E | Favored spell and the stabilization periods tried | `T_active` 60 min for both states; `T_stable` ∈ {0, 30, 60, 120, 240, 480} min. Stage 2 (2026-11-28): 120 min chosen on request over the rule's 240 (§9.6). |
+| S-F | How the target level and `T_stable` are chosen, and the source split | In each stage, the lowest geometric-mean ratio of mean wait to B1 over the 12 evaluated setup workloads; ties broken by guards, then the looser level or longer period. Setup from weeks 1–12, tests from weeks 13–23. Stage 1 (2026-11-28): the rule picked loose; tight was chosen on request. Stage 2: the rule picked 240 min; 120 min was chosen on request (§9.6). |
 | S-G | Target statistic, class gate and levels | **Answered 2026-11-27:** median wait of the class's waiting jobs. Class gate: a share of the queue, not a count (requested): 10% (confirmed), with the whole-queue gate of 20 kept. The three levels kept (medium / large): 2 / 6 h, 4 / 12 h, 8 / 24 h |
