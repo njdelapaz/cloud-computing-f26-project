@@ -1,0 +1,52 @@
+# Phase 5 five-day tests (SPEC §10): what sim/batch.py runs and evaluation/metrics.py measures.
+# The setup's config/evaluation_setup.yaml is unchanged.
+#   .venv/bin/python -m sim.batch --config config/evaluation_test.yaml --workloads all \
+#       --with-repeats
+
+# Simulated start of every T workload: Sunday 2024-07-07 12:00 UTC, as for D, so the five
+# measured days run Monday 2024-07-08 to Friday (the workloads start at noon with the warm
+# start, SPEC §10.2).
+time_start:
+  T: 1720353600
+
+# B1 is the bar (T-B, requested: plain B1, no hook-on control). Only the medium-only A4 is
+# tested (T-A, requested): A4-tight-120 (SPEC §9.6) without its large state. C0 is not run.
+policies:
+  B1: {kind: static, priority: B1}
+  A4M-tight-120: {kind: adaptive, priority: B1, triggers: triggers_A4.yaml,
+                  overrides: {target_level: tight, stable_s: 7200, candidates: [medium],
+                              state_config: {base: B1, medium: B1M}}}
+
+# Three kinds x three seeds, listed seed by seed so a parallel batch mixes the heavy T-shift
+# with lighter kinds.
+workloads: [T-nat-s1, T-shift-s1, T-over-s1, T-nat-s2, T-shift-s2, T-over-s2, T-nat-s3, T-shift-s3, T-over-s3]
+
+# Noise band (T-G, SPEC §10.5): the bar and the tested setting run three times on seed 1 of
+# every kind, as the matrix run and two more, in the same batch.
+repeats:
+  policies: [B1, A4M-tight-120]
+  workloads: [T-nat-s1, T-shift-s1, T-over-s1]
+  roles: [repeat, repeat2]
+
+run_root: results/phase5/runs
+log: results/phase5/batches.jsonl
+metrics_out: results/phase5/metrics.csv
+dtstart: 60
+run_timeout_h: 24            # real time; the pilot (task 5.4) measures five-day runs
+start_gap_s: 20              # seconds between container starts (avoids a startup race)
+summary_window_h: 156        # controller.summarize: the submission span (12 h + 5 days + 24 h)
+
+metrics:
+  bsld_tau_s: 600
+  jain_min_jobs: 20
+  measured_only: true        # jobs of the measured days only (not warm start, lead-in, lead-out)
+  window: measured           # cluster state over the measured 120 h (manifest measured_window_s)
+  sample_s: 300
+primary: wait_mean_min
+reference: B1                # the bar (T-B)
+guards:                      # against B1 on the same workload (SPEC §10.6, §8.6)
+  class_wait_ratio: 1.25
+  utilization_drop: 0.01
+  jain_drop: 0.05
+calm_limit_min: 30           # T-E: a workload where B1's mean wait is under this is not judged
+min_judged_seeds: 2          # T-E: a kind needs at least this many judged seeds

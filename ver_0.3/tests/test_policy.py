@@ -347,3 +347,51 @@ def test_a4_spell_statistics():
     assert g["started_at_first_chance"] == g["spells"] - 1
     assert g["median_wait_at_trigger_min"] == 300.0
     assert set(s["time_share_by_phase"]) == {"armed", "active-medium", "stabilizing"}
+
+
+# --------------------------------------------------------------------------- A4M (SPEC §10.3)
+
+def a4m_params():
+    """A4M-tight-120 as config/evaluation_test.yaml resolves it."""
+    import yaml
+    from pathlib import Path
+    from sim.prepare_run import load_triggers, resolve_triggers
+    root = Path(__file__).resolve().parents[1]
+    pol = yaml.safe_load((root / "config/evaluation_test.yaml").read_text())["policies"]["A4M-tight-120"]
+    trig = resolve_triggers(load_triggers(root / "config" / pol["triggers"]), pol["overrides"])
+    return Params.from_dict(trig), trig
+
+
+def test_a4m_resolves_to_medium_only():
+    p, trig = a4m_params()
+    assert p.candidates == ["medium"] and p.targets_s == {"medium": 2 * H}
+    assert p.state_config == {"base": "B1", "medium": "B1M"}
+    assert p.stable_s == 2 * H and p.active_for("medium") == H
+
+
+def test_a4m_never_favors_large():
+    import random
+    p, _ = a4m_params()
+    # large far past any target and most of the queue: no spell while medium is below target
+    big_large = {"small": 20, "medium": 15, "large": 65}
+    ds, _ = a4_ticks([(big_large, waits(medium=H, large=48 * H))] * 6, params=p)
+    assert not any(d.switch for d in ds)
+    # medium past its target: a medium spell, whatever large does
+    ds, _ = a4_ticks([(big_large, waits(medium=3 * H, large=48 * H))] * 2, params=p)
+    assert ds[1].switch and ds[1].state == "medium"
+    # random queues over a long run: every state is base or medium
+    rng = random.Random(5)
+    seq = []
+    for _ in range(2000):
+        n = {c: rng.randint(0, 120) for c in ("small", "medium", "large")}
+        seq.append((n, waits(medium=rng.uniform(0, 6 * H), large=rng.uniform(0, 72 * H))))
+    ds, _ = a4_ticks(seq, params=p)
+    assert {d.state for d in ds} <= {"base", "medium"} and any(d.state == "medium" for d in ds)
+
+
+def test_resolve_triggers_keeps_both_targets_for_full_a4():
+    from pathlib import Path
+    from sim.prepare_run import load_triggers, resolve_triggers
+    root = Path(__file__).resolve().parents[1]
+    trig = resolve_triggers(load_triggers(root / "config/triggers_A4.yaml"), {"target_level": "tight"})
+    assert trig["targets_s"] == {"medium": 2 * H, "large": 6 * H}

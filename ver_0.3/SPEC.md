@@ -1601,6 +1601,20 @@ workloads are byte-identical to the ones the setup ran.
 A4-tight-120 with its large state is not run (T-A), and neither is C0 (requested
 2026-11-28; T-C).
 
+**Built (task 5.3, 2026-11-28).** A4M-tight-120 is an override of `config/triggers_A4.yaml`
+in `config/evaluation_test.yaml`: `candidates: [medium]`, `state_config: {base: B1, medium:
+B1M}`, the tight level and `stable_s` 7200. `sim/prepare_run.py` gives a run the level's
+targets for its own candidates only, so A4M gets the medium target (2 h) alone and the full
+A4 still gets both. Slice check (`sim/phase5_checks.py`, `results/phase5/a4m_slice_check.json`),
+the first 36 h of `T-shift-s1` under A4M: passed.
+- 1,117 ticks logged on both sides, no command failure, 4 switches asked and applied, replay
+  exact, run check clean.
+- Only base and medium states. Two 60-minute medium spells, both in the lead-in, at 5.25 h
+  and 8.75 h; the medium median wait was 135 and 195 min at the triggers and 121 and 168 min
+  at the returns.
+- No spell on the natural day or the first half of the one-account day: medium waits stayed
+  under 2 h there. Over the 36 h, 6% of ticks were favored, 11% stabilizing, 83% armed.
+
 ### 10.4 Runs
 
 | Runs | Count |
@@ -1658,6 +1672,7 @@ read as a ratio of 1.2–2.0.
   `results/workloads/T_days.csv`, `T_bursts.csv`.
 - `config/evaluation_test.yaml`: workloads, policies (A4M as an override of
   `config/triggers_A4.yaml`), repeats, metric and guard settings, the calm-workload limit.
+- `sim/phase5_checks.py` → `results/phase5/a4m_slice_check.json` (task 5.3).
 - `results/phase5/`: `metrics.csv`, `comparison.json` (the answer), `favored.json`, figures;
   raw runs under `results/phase5/runs/` (gitignored).
 - `REPORT.md`: Phases 4 and 5 added.

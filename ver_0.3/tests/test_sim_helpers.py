@@ -363,3 +363,45 @@ def test_setup_config_is_consistent():
     assert "C0" not in st2["policies"]                           # not run (requested)
     jobs2 = batch_jobs(cfg, cfg["workloads"], st2["policies"], "matrix", False)
     assert len(jobs2) == 60 and not set(jobs2) & set(jobs)       # no run repeated
+
+
+def test_test_config_is_consistent():
+    """config/evaluation_test.yaml (SPEC §10.3-10.6)."""
+    import datetime as dt
+    import json
+    import shutil
+    import yaml
+    from sim.batch import batch_jobs
+    from sim.prepare_run import load_triggers, resolve_triggers
+    from controller.policy import Params
+    cfg = yaml.safe_load((ROOT / "config/evaluation_test.yaml").read_text())
+    t = yaml.safe_load((ROOT / "config/scenarios.yaml").read_text())["day"]["T"]
+    kinds = [f"T-{k}" for k in t["patterns"]]
+    assert sorted(cfg["workloads"]) == sorted(f"{k}-s{s}" for k in kinds for s in (1, 2, 3))
+    assert cfg["reference"] == "B1" and set(cfg["policies"]) == {"B1", "A4M-tight-120"}
+    assert cfg["calm_limit_min"] == 30 and cfg["min_judged_seeds"] == 2
+    assert cfg["summary_window_h"] == t["leadin_hours"] + 24 * t["measured_days"] + t["leadout_hours"]
+    start = dt.datetime.fromtimestamp(cfg["time_start"]["T"], dt.timezone.utc)
+    assert start.weekday() == 6 and start.hour == 24 - t["leadin_hours"]     # Sunday noon
+    assert cfg["run_root"].startswith("results/phase5/")
+    pol = cfg["policies"]["A4M-tight-120"]
+    trig = resolve_triggers(load_triggers(ROOT / "config" / pol["triggers"]), pol["overrides"])
+    Params.from_dict(trig)
+    assert trig["candidates"] == ["medium"] and set(trig["targets_s"]) == {"medium"}
+    assert trig["stable_s"] == 7200 and trig["target_level"] == "tight"
+    jobs = batch_jobs(cfg, cfg["workloads"], list(cfg["policies"]), "matrix", True)
+    assert len(jobs) == 30 and len(set(jobs)) == 30                  # SPEC §10.4
+    assert sum(r != "matrix" for *_, r in jobs) == 12
+    # prepare_run writes a medium-only params.json; the static-key guard sees B1 and B1M only
+    run = Path("results/_test/a4m")
+    try:
+        out = prepare_run(run, ROOT / "sim/smoke/events.txt", ROOT / "sim/smoke/accounts.txt",
+                          ROOT / "config/priority/B1.conf", policy="adaptive",
+                          triggers=ROOT / "config" / pol["triggers"],
+                          trigger_overrides=pol["overrides"])
+        params = json.loads((out / "policy/params.json").read_text())
+        assert params["candidates"] == ["medium"] and set(params["state_config"]) == {"base", "medium"}
+        assert params["targets_s"] == {"medium": 7200}
+        assert {"B1", "B1M"} <= {p.stem for p in (out / "policy/configs").glob("*.conf")}
+    finally:
+        shutil.rmtree(ROOT / "results/_test", ignore_errors=True)

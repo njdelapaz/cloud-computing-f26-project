@@ -124,13 +124,16 @@ PARAM_KEYS = ("n_min", "p_enter", "p_exit", "persist_ticks", "dwell_s", "state_c
 
 
 def resolve_triggers(trig: dict, overrides: dict | None = None) -> dict:
-    """Apply per-run overrides, then turn A4's target_level into targets_s (SPEC §9.3)."""
+    """Apply per-run overrides, then turn A4's target_level into targets_s (SPEC §9.3): the
+    level's targets for the run's candidates (A4M, SPEC §10.3, has medium only)."""
     trig = {**trig, **(overrides or {})}
     if "target_level" in trig:
         levels = trig.get("target_levels", {})
         if trig["target_level"] not in levels:
             raise ValueError(f"target_level {trig['target_level']!r} not in {sorted(levels)}")
-        trig["targets_s"] = levels[trig["target_level"]]
+        level = levels[trig["target_level"]]
+        cands = trig.get("candidates", list(level))
+        trig["targets_s"] = {c: v for c, v in level.items() if c in cands}
     return trig
 
 
