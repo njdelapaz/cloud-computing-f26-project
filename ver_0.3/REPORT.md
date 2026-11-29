@@ -9,8 +9,8 @@ The workloads and experiments of the earlier design are left out. §1 describes 
 the system the revised strategy still uses. All paths are relative to `ver_0.3/`, and the
 codes are explained in §9.
 
-**Status, 2026-11-29.** The setup is complete. In the tests, all 30 runs have finished and
-passed their checks. Their analysis, and so the answer, is next.
+**Status, 2026-11-29.** The setup is complete. The tests are run and analysed, and the
+answer is **no** (SPEC §10.6). This report gets the full test results in task 5.7.
 
 ## Summary
 
@@ -35,12 +35,15 @@ B1 and holds it for a stabilization period before it can boost again.
 - **A spell rarely clears the backlog.** Under a standing queue the policy cycles every
   190 minutes.
 
-**Tests (Phase 5, runs done).** The medium-only variant, **A4M-tight-120**, is tested against
-plain B1 on nine five-day workloads from April to June: 30 runs. It passes on a workload kind
-only if it beats B1 beyond noise on every judged seed with the guards holding. The pilot on
-one workload (`T-shift-s1`) found a noise band of 0.43 there. On that workload, medium jobs
-waited about half as long as under B1, but overall mean wait was higher on average (55
-against 48 min).
+**Tests (Phase 5): the answer is no.** The medium-only variant, **A4M-tight-120**, was tested
+against plain B1 on nine five-day workloads from April to June: 30 runs. It had to beat B1
+beyond noise on every judged seed of `T-shift` and `T-over`, with the guards holding.
+- **It beat B1 beyond noise on no workload,** and a guard failed on 7 of 9. Mean wait was
+  lower on two `T-shift` seeds (×0.59 and ×0.83, inside that kind's 0.43 band) and higher
+  everywhere else.
+- **Medium jobs gained more than in the setup, the others paid more.** Medium jobs waiting
+  when a medium spell began waited ×0.48 of their B1 waits; the other jobs waiting then
+  waited ×1.30, losing more job-hours than the medium jobs saved.
 
 ## 1. The system
 
@@ -236,7 +239,7 @@ only the medium-only variant (T-A), and use plain B1 as the bar (T-B).
 | 5.3 Medium-only policy | done | `config/evaluation_test.yaml`. Slice check passed (§1). |
 | 5.4 Pilot | done | B1 and A4M on `T-shift-s1` with their repeats (6 runs, at once): all passed; 100–114 min, under 1.9 GB and half a core each. Batch size twelve. |
 | 5.5 Test runs | done | All 30 passed at the first attempt (`results/phase5/metrics.csv`). `T-nat` 83–95 min, `T-over` 87–103 min, `T-shift` 100–149 min each. Every A4M run had only medium spells (6–20 each). |
-| 5.6 Analysis | pending | the answer by SPEC §10.6, targeted jobs, figures |
+| 5.6 Analysis | done | Answer **no**: effective on neither `T-shift` nor `T-over`; `T-nat` not judged (one judged seed). Medium jobs waiting when a spell began ×0.48 of their B1 waits, the other jobs ×1.30 (SPEC §10.6, `results/phase5/`) |
 | 5.7 Report | pending | this report, completed with the test results |
 
 ### 4.3 First look: the pilot workload

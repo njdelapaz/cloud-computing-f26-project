@@ -3,6 +3,8 @@
 Usage: .venv/bin/python -m evaluation.favored                       Phase 3 (task 3.6)
        .venv/bin/python -m evaluation.favored --config config/evaluation_setup.yaml
                                                                     Phase 4 (task 4.7)
+       .venv/bin/python -m evaluation.favored --config config/evaluation_test.yaml
+                                                                    Phase 5 (task 5.6)
 
 For every adaptive matrix run, each job's wait [submit, start) is split over the policy's
 states (from controller.jsonl; a state holds from the tick that set it to the next switch).
@@ -29,6 +31,9 @@ Per group: jobs, mean wait under A4 and under B1, job-hours saved and lost again
 how many jobs waited less or more. Also, per run, the spells started on the measured days:
 per day by state, the class's median wait (w_c) at the trigger and at the return, and the
 share of the measured days in each phase. Writes results/phase4/favored.json.
+
+Phase 5 (SPEC §10.5) uses the same method on the test config, for the run's own candidates
+(A4M: medium only), with the spell statistics also per kind. Writes results/phase5/favored.json.
 """
 from __future__ import annotations
 
@@ -138,13 +143,14 @@ def group_stats(g: pd.DataFrame) -> dict:
             "better": int((d > 0).sum()), "worse": int((d < 0).sum())}
 
 
-def a4_groups(j: pd.DataFrame, log: list[dict], spells: list[dict]) -> list[dict]:
+def a4_groups(j: pd.DataFrame, log: list[dict], spells: list[dict],
+              candidates=CANDIDATES) -> list[dict]:
     """The Phase 4 groups of one run (module docstring). `j`: measured jobs with wait_s,
     b1_wait_s, Submit, Start and qos (size class)."""
     sub, st = j["Submit"].to_numpy(float), j["Start"].to_numpy(float)
     ex = exposure(log, sub, st, PHASES, phase_labels(log), "armed")
     rows = []
-    for c in CANDIDATES:
+    for c in [c for c in CANDIDATES if c in candidates]:
         mostly = ex[f"active-{c}"].to_numpy() >= 0.5
         at = waiting_at_start(spells, c, sub, st)
         own = (j["qos"] == c).to_numpy()
@@ -169,7 +175,7 @@ def a4_run_spells(log: list[dict], spells: list[dict], lo: float, hi: float,
         t1 = log[k + 1]["t_sim"] if k + 1 < len(log) else t0
         share[labels[k]] = share.get(labels[k], 0.0) + max(0.0, min(t1, hi) - max(t0, lo))
     out = {f"time_share_{ph}": share[ph] / (hi - lo) for ph in PHASES}
-    for c in CANDIDATES:
+    for c in [c for c in CANDIDATES if c in targets_s]:
         g = [s for s in spells if s["state"] == c and lo <= s["t_start"] < hi]
         trig = [s["wait_at_trigger_s"] for s in g if s.get("wait_at_trigger_s") is not None]
         ret = [s["wait_at_return_s"] for s in g if s.get("wait_at_return_s") is not None]
@@ -221,7 +227,7 @@ def analyse_a4(cfg: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
             log = [json.loads(l) for l in (ROOT / run / "policy" / "controller.jsonl").read_text().splitlines()]
             spells = a4_spells(log, log[-1]["t_sim"], trig["persist_ticks"])["spells"]
             key = {"workload": wl, "pattern": wl.rsplit("-s", 1)[0], "policy": pol}
-            rows += [{**key, **r} for r in a4_groups(j, log, spells)]
+            rows += [{**key, **r} for r in a4_groups(j, log, spells, trig["candidates"])]
             spell_rows.append({**key, **a4_run_spells(log, spells, lo, hi, trig["targets_s"])})
     return pd.DataFrame(rows), pd.DataFrame(spell_rows)
 
@@ -250,6 +256,8 @@ def summarize_spells(sp: pd.DataFrame) -> dict:
         for ph in PHASES:
             r[f"time_share_{ph}"] = float(g[f"time_share_{ph}"].mean())
         for c in CANDIDATES:
+            if f"spells_{c}" not in g.columns or g[f"spells_{c}"].isna().all():
+                continue
             n = int(g[f"spells_{c}"].sum())
             trig = [w for v in g[f"wait_at_trigger_min_{c}"] for w in v]
             ret = [w for v in g[f"wait_at_return_min_{c}"] for w in v]
@@ -277,6 +285,7 @@ def main_a4(cfg: dict) -> None:
         "summary": summ.round(4).to_dict("records"),
         "by_pattern": by_pat.round(4).to_dict("records"),
         "spells": summarize_spells(spells),
+        "spells_by_pattern": {pat: summarize_spells(g) for pat, g in spells.groupby("pattern", sort=False)},
         "per_run": per_run.round(4).to_dict("records"),
         "spells_per_run": spells.round(4).to_dict("records")}, indent=1, default=float) + "\n")
     pd.set_option("display.width", 200)
@@ -290,7 +299,7 @@ def main() -> None:
     p.add_argument("--config", type=Path, default=EVAL)
     a = p.parse_args()
     cfg = yaml.safe_load((ROOT / a.config).read_text())
-    if "stages" in cfg:                      # Phase 4 setup (config/evaluation_setup.yaml)
+    if cfg.get("reference") == "B1":         # Phases 4-5: A4 against B1 (setup and test configs)
         main_a4(cfg)
         return
     per_run = analyse(cfg)

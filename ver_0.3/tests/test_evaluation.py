@@ -288,3 +288,99 @@ def test_summarize_a4_weights_by_jobs():
                        for n, w, b in ((1, 4.0, 2.0), (3, 0.0, 2.0))])
     s = summarize_a4(df, ["policy"]).iloc[0]
     assert s["jobs"] == 4 and s["wait_h"] == pytest.approx(1.0) and s["ratio"] == pytest.approx(0.5)
+
+
+# --- Phase 5: the five-day tests against B1 (SPEC §10.6, task 5.6) ---
+
+def phase5_cfg():
+    from evaluation.verdict import CFG as TEST_CFG
+    return yaml.safe_load(TEST_CFG.read_text())
+
+
+def phase5_table(factor: dict, b1_wait: float = 100.0, noise: float = 0.02, calm: tuple = (),
+               large_factor: float = 1.0) -> pd.DataFrame:
+    """B1 waits b1_wait (calm workloads 20 min); A4M = B1 * factor[kind]. Seed-1 repeats of
+    both policies at 1 +/- noise."""
+    cfg = phase5_cfg()
+    rows = []
+    for wl in cfg["workloads"]:
+        kind = wl.rsplit("-s", 1)[0]
+        for pol in cfg["policies"]:
+            b = 20.0 if wl in calm else b1_wait
+            base = b if pol == "B1" else b * factor[kind]
+            row = {"workload": wl, "scenario": kind, "seed": int(wl[-1]), "policy": pol,
+                   "role": "matrix", "ok": True, "image_id": "img", "wait_mean_min": base,
+                   "util": 0.8, "jain_bsld": 0.3}
+            for q in ("small", "medium", "large"):
+                row[f"wait_mean_min_{q}"] = base * (large_factor if q == "large" and pol != "B1" else 1)
+            for d in range(5):
+                row[f"wait_mean_min_day{d}"] = base
+            rows.append(row)
+    for wl in cfg["repeats"]["workloads"]:
+        for pol in cfg["repeats"]["policies"]:
+            m = next(r for r in rows if r["workload"] == wl and r["policy"] == pol)
+            for role, k in (("repeat", 1 + noise), ("repeat2", 1 - noise)):
+                rows.append({**m, "role": role, "wait_mean_min": m["wait_mean_min"] * k})
+    return pd.DataFrame(rows)
+
+
+def _verdict(df):
+    from evaluation.verdict import compare as verdict_compare
+    return verdict_compare(df, phase5_cfg())["policies"]["A4M-tight-120"]
+
+
+def test_verdict_yes_when_effective_on_shift_and_over():
+    r = _verdict(phase5_table({"T-nat": 1.0, "T-shift": 0.6, "T-over": 0.6}))
+    assert r["verdict"]["T-shift"]["effective"] and r["verdict"]["T-over"]["effective"]
+    assert r["verdict"]["T-nat"]["status"] == "within noise" and r["answer"] == "yes"
+
+
+def test_verdict_partly_and_no():
+    assert _verdict(phase5_table({"T-nat": 1.0, "T-shift": 0.6, "T-over": 1.0}))["answer"] == "partly"
+    r = _verdict(phase5_table({"T-nat": 1.0, "T-shift": 0.97, "T-over": 0.97}, noise=0.05))
+    assert r["verdict"]["T-shift"]["status"] == "within noise" and r["answer"] == "no"
+
+
+def test_verdict_guard_blocks_starving_large_jobs():
+    r = _verdict(phase5_table({"T-nat": 1.0, "T-shift": 0.6, "T-over": 0.6}, large_factor=2.5))
+    assert not r["verdict"]["T-shift"]["effective"] and r["answer"] == "no"
+    assert r["verdict"]["T-over"]["seeds_failing_guards"]
+
+
+def test_verdict_calm_workloads_are_not_judged():
+    r = _verdict(phase5_table({"T-nat": 1.0, "T-shift": 0.6, "T-over": 0.6},
+                            calm=("T-nat-s1", "T-nat-s2")))
+    nat = r["verdict"]["T-nat"]
+    assert nat["judged_seeds"] == [3] and nat["status"] == "not judged" and nat["not_worse"] is None
+    assert r["answer"] == "undetermined"
+    p = next(x for x in r["pairs"] if x["workload"] == "T-nat-s1")
+    assert not p["judged"]
+
+
+def test_verdict_on_the_test_results():
+    from evaluation.verdict import ROOT as VROOT
+    cfg = phase5_cfg()
+    path = VROOT / cfg["metrics_out"]
+    if not path.exists():
+        pytest.skip("results/phase5/metrics.csv not built")
+    r = _verdict(pd.read_csv(path))
+    assert r["answer"] == "no"
+    assert r["verdict"]["T-nat"]["judged_seeds"] == [3]
+    assert not r["verdict"]["T-shift"]["effective"] and not r["verdict"]["T-over"]["effective"]
+    assert r["calm_by_seed1_mean"]["answer"] == "no"
+
+
+def test_a4m_analysis_handles_medium_only():
+    from controller.summarize import a4_spells
+    from evaluation.favored import a4_groups, a4_run_spells, summarize_spells
+    log = a4_log()
+    spells = [s for s in a4_spells(log, log[-1]["t_sim"], 2)["spells"] if s["state"] == "medium"]
+    j = pd.DataFrame({"Submit": [150.0, 150.0], "Start": [290.0, 600.0],
+                      "qos": ["medium", "small"], "b1_wait_s": [500.0, 100.0]})
+    j["wait_s"] = j["Start"] - j["Submit"]
+    rows = a4_groups(j, log, spells, ["medium"])
+    assert {r["phase"] for r in rows} == {"active-medium", "stabilizing", "armed"}
+    r = a4_run_spells(log, spells, 100, 600, {"medium": 7200})
+    assert "spells_large" not in r and r["spells_medium"] == 1
+    s = summarize_spells(pd.DataFrame([{"policy": "P", **r}]))["P"]
+    assert s["spells_medium"] == 1 and "spells_large" not in s

@@ -1681,6 +1681,50 @@ read as a ratio of 1.2–2.0.
 - the targeted jobs (§10.5), against B1;
 - large jobs' waits, the cost the setup found.
 
+**Result (task 5.6; `results/phase5/comparison.json`, `favored.json`, `fig_*.png`). The answer
+is no:** A4M-tight-120 is effective on neither `T-shift` nor `T-over`.
+
+| Workload | B1 mean wait (min) | A4M (min) | A4M / B1 | Judged | Guards failing |
+|---|---|---|---|---|---|
+| `T-nat-s1` | 14.6 | 23.4 | 1.60 | calm | small, Jain |
+| `T-nat-s2` | 23.5 | 54.9 | 2.34 | calm | small, large, utilization, Jain |
+| `T-nat-s3` | 56.5 | 64.5 | 1.14 | yes | large, Jain |
+| `T-shift-s1` | 46.7 | 60.1 | 1.29 | yes | small |
+| `T-shift-s2` | 63.7 | 37.3 | 0.59 | yes | none |
+| `T-shift-s3` | 280.3 | 232.5 | 0.83 | yes | none |
+| `T-over-s1` | 110.8 | 118.2 | 1.07 | yes | large |
+| `T-over-s2` | 101.2 | 117.5 | 1.16 | yes | small, large, Jain |
+| `T-over-s3` | 92.3 | 107.3 | 1.16 | yes | small |
+
+- **Noise bands:** `T-nat` 1.01, `T-shift` 0.43, `T-over` 0.09. `T-nat`'s comes from B1's
+  seed-1 runs (14.6, 46.4 and 52.8 min).
+- **`T-shift`: not effective.** A4M is below B1 on seeds 2 and 3, but by less than the band
+  (0.59 is 41% below against a band of 43%), and above it on seed 1, where small jobs' guard
+  fails.
+- **`T-over`: not effective.** A4M is above B1 on all three seeds, beyond the band on seeds 2
+  and 3, and a class guard fails on every seed.
+- **`T-nat`: not judged.** B1's matrix runs on seeds 1 and 2 are calm, which leaves one
+  judged seed. Read on the mean of B1's three seed-1 runs (38 min) instead, seed 1 is judged
+  and `T-nat` fails its guards on both judged seeds; the answer is no either way.
+- **Also reported.** Geometric-mean ratio to B1: `T-nat` 1.62, `T-shift` 0.85, `T-over`
+  1.13. By size class (geometric means over the three seeds), small ×2.14 / ×0.86 / ×1.25,
+  medium ×0.76 / ×0.41 / ×0.49, large ×1.56 / ×1.07 / ×1.39 (`T-nat` / `T-shift` / `T-over`).
+  No seed beats B1 beyond noise. Guards fail on 7 of 9 workloads: small on 5, large on 4,
+  Jain on 4, utilization on 1.
+- **Targeted jobs** (jobs waiting when a medium spell began, against the same jobs under B1):
+  medium ×0.48 (2,493 jobs, 14,300 job-hours net saved; the setup ×0.70); the other jobs
+  ×1.30 (11,828 jobs, 24,100 net lost; the setup ×1.05). By kind, medium / others: `T-nat`
+  ×0.69 / ×1.83, `T-shift` ×0.39 / ×0.72, `T-over` ×0.45 / ×1.58. The share-of-wait grouping
+  puts medium jobs at ×0.06.
+- **Adaptation:** 80 medium spells on the measured days, 1.8 a day (`T-nat` 2.3, `T-shift`
+  0.9, `T-over` 2.1); medium favored 7% of the time, stabilizing 14%, armed 78%. The median
+  medium wait was 156 min at the trigger and 205 min at the return; 22% of spells ended below
+  target, and 34% began at the first chance.
+- **`T-shift` day by day** (A4M / B1, seeds 1 / 2 / 3): Monday nat ×0.97 / ×0.89 / ×0.89,
+  Tuesday acct ×6.75 / ×0.08 / ×1.04, Wednesday alt ×1.10 / ×0.68 / ×0.85, Thursday over
+  ×0.62 / ×0.83 / ×0.75, Friday nat ×0.23 / ×0.31 / ×0.56. The one-account day swings either
+  way; on the last two days A4M is below B1 on every seed.
+
 ### 10.7 Outputs
 
 - `config/scenarios.yaml`: a `T` section; `workloads/build.py` builds it;
@@ -1690,6 +1734,9 @@ read as a ratio of 1.2–2.0.
 - `sim/phase5_checks.py` → `results/phase5/a4m_slice_check.json` (task 5.3).
 - `results/phase5/`: `metrics.csv`, `comparison.json` (the answer), `favored.json`, figures;
   raw runs under `results/phase5/runs/` (gitignored).
+- `evaluation/verdict.py` → `comparison.json`; `evaluation/favored.py --config
+  config/evaluation_test.yaml` → `favored.json`; `evaluation/figures_test.py` → `fig_mean_wait.png`,
+  `fig_ratios.png`, `fig_targeted.png`, `fig_shift_days.png` (task 5.6).
 - `REPORT.md`: Phases 4 and 5 added.
 
 ### 10.8 Open questions
