@@ -11,8 +11,8 @@ All paths are relative to `ver_0.3/`. The workload, policy and class codes are e
 §9.
 
 **Status, 2026-11-28.** Phases 1–4 are complete. In Phase 5, the test workloads and the
-tested policy are built and checked, and the pilot runs (task 5.4) are running. The test
-results, and so the answer for the revised strategy, are not in yet.
+tested policy are built and checked, and the six pilot runs (task 5.4) passed. The other 24
+runs are next. The test results, and so the answer for the revised strategy, are not in yet.
 
 ## Summary
 
@@ -55,7 +55,7 @@ stabilization period. The setup chose **A4-tight-120**: tight targets (medium 2 
 against plain B1 on nine five-day workloads from April to June, months the setup never saw.
 That is 30 runs. It passes on a workload kind only if it beats B1 beyond noise on every
 judged seed with the guards holding. The workloads are built, the policy passed its slice
-check, and the six pilot runs started on 2026-11-28 at 21:55.
+check, and the six pilot runs passed.
 
 ## 1. What was built
 
@@ -387,7 +387,7 @@ only the medium-only variant (T-A), and use plain B1 as the bar (T-B).
 | 5.1 Spec | done | SPEC §10, PLAN 5.2–5.7 |
 | 5.2 Test workloads | done | 9 workloads. Measured jobs: `T-nat` 16.2k–19.4k, `T-shift` 32.8k–36.7k (over half on its flood day), `T-over` 15.6k–19.4k. Measured memory load 0.89–0.95. D workloads still rebuild byte-identically. |
 | 5.3 Medium-only policy | done | `config/evaluation_test.yaml`. Slice check, first 36 h of `T-shift-s1`: 1,117 ticks on both sides, 4 switches applied, replay exact, only medium spells (2). |
-| 5.4 Pilot | running | B1 and A4M on `T-shift-s1` with their repeats (6 runs), started 2026-11-28 21:55; they measure run time and memory and set the batch size |
+| 5.4 Pilot | done | B1 and A4M on `T-shift-s1` with their repeats (6 runs, at once): all passed; 100–114 min, under 1.9 GB and half a core each. Batch size twelve. One-workload noise band 0.43 |
 | 5.5 Test runs | pending | the other 24 runs |
 | 5.6 Analysis | pending | the answer by SPEC §10.6, targeted jobs, figures |
 | 5.7 Report | pending | this report, completed with the test results |
@@ -479,11 +479,12 @@ Phase 5 (tests; `config/evaluation_test.yaml`):
 ```
 .venv/bin/python -m workloads.build T --seeds 1 2 3
 .venv/bin/python -m sim.phase5_checks --hours 36            # A4M slice check
-.venv/bin/python -m sim.batch --config config/evaluation_test.yaml --workloads all --with-repeats
+.venv/bin/python -m sim.batch --config config/evaluation_test.yaml --workloads all --with-repeats --parallel 12
 ```
 
 Run sizes: a one-week `X` run takes about 3 hours and 4 GB. A two-day `D` run takes 1–2.5
-hours and up to 1.5 GB, and twelve ran at once. The Phase 5 pilot measures five-day runs.
+hours and up to 1.5 GB, and twelve ran at once. A five-day `T-shift` run takes 100–114 min and
+under 1.9 GB; twelve run at once.
 
 ## 8. Where things are
 

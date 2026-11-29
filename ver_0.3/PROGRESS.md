@@ -3,7 +3,7 @@
 Status tracker for [PLAN.md](PLAN.md). It records status, decisions and results only; no task
 lengths or dates beyond the change log.
 
-**Current phase:** 5, five-day tests (workloads and A4M ready; next task 5.4, the pilot). Phase 4 complete (setup setting A4-tight-120). Phase 3 complete (3.7 skipped on request); answer to SPEC §1: no ([REPORT.md](REPORT.md))
+**Current phase:** 5, five-day tests (pilot passed; next task 5.5, the other 24 runs). Phase 4 complete (setup setting A4-tight-120). Phase 3 complete (3.7 skipped on request); answer to SPEC §1: no ([REPORT.md](REPORT.md))
 
 ## Phase tracker
 
@@ -40,7 +40,7 @@ lengths or dates beyond the change log.
 | 5.1 Specify the five-day tests | done | SPEC §10 and PLAN 5.2–5.7 approved 2026-11-28. Test workloads `T-nat`, `T-shift`, `T-over` × 3 seeds (five measured days, weeks 13–23 without `N`, warm start); B1 is the bar, and only A4M-tight-120 (no large state) is tested (T-A, T-B requested); 30 runs; §8.6 pass rules with calm workloads (B1 under 30 min) not judged. Defaults kept for T-C to T-G |
 | 5.2 Test workloads (`T`) | done | 9 workloads `T-nat`, `T-shift`, `T-over` × seeds 1–3 from weeks 13–23 without `N`; warm start, 12 h lead-in, five measured days, 24 h lead-out. Measured jobs: nat 16.2k–19.4k, shift 32.8k–36.7k, over 15.6k–19.4k (whole workloads 21.1k–42.2k); measured memory load 0.89–0.95. `T-shift` thinned day by day, segments `day<d>:<key>…`; bursts numbered across its days. D workloads rebuild byte-identically. `results/workloads/T_days.csv`, `T_bursts.csv`; 244 tests pass |
 | 5.3 Medium-only policy (A4M) | done | `config/evaluation_test.yaml`: B1 and A4M-tight-120 (`candidates: [medium]`, states B1 and B1M, tight 2 h target, 120 min stabilization), 9 workloads, repeats on seed 1; the batch lists 30 runs. `sim/prepare_run.py` gives a run its own candidates' targets only. Slice check, first 36 h of `T-shift-s1` (`results/phase5/a4m_slice_check.json`): passed, 1,117 ticks on both sides, 4 switches applied, replay exact, only medium spells (2, both in the lead-in). 248 tests pass |
-| 5.4 Pilot | pending | |
+| 5.4 Pilot | done | The six `T-shift-s1` runs (B1 and A4M-tight-120 with their repeats) ran at once and all passed at the first attempt; the A4M runs passed the adaptive checks with 8, 12 and 13 medium spells and no large state. Per run: 100–114 min real time, 1.82–1.86 GB peak memory, 251–254 MB disk, under half a core (`results/phase5/batches.jsonl`). Batch size: twelve at once, as in Phase 4. Pilot (one workload): mean wait B1 45–53 min, A4M 41–65 min, so `T-shift`'s noise band is 0.43; medium jobs 41–64 min under A4M against 95–118 under B1 |
 | 5.5 Test runs | pending | |
 | 5.6 Analysis of the tests | pending | |
 | 5.7 Report | pending | `REPORT.md` brought up to date on request (2026-11-28): Phases 1–4, Phase 5's design and progress, lessons, limitations, reproduction and a glossary of codes. It is completed with the test results after 5.6 |
@@ -129,6 +129,7 @@ lengths or dates beyond the change log.
 | Large spells (finding, task 4.7) | Kept as specified; reported | Large jobs waiting when a large spell began waited longer than under B1 at every setting (×1.18–1.66): the more frequent medium spells cost them more than their own spells give back. |
 | Phase 5 tests A4M-tight-120 only (T-A, requested 2026-11-28) | The setup's choice without its large state; A4-tight-120 itself is not run | Large spells never helped large jobs in the setup (×1.18–1.66 for the large jobs waiting when one began). |
 | Phase 5 bar is plain B1, no hook-on control (T-B, requested 2026-11-28) | B1 runs without the policy hook, A4M with it; the hook's own effect stays unmeasured and is reported as a limitation | Proposed instead: B1 with the hook ticking and never switching as the bar. |
+| Test runs twelve at a time (task 5.4) | The 24 runs after the pilot run twelve at once, the workloads in seed order | Each five-day run peaks under 1.9 GB and half a core, so twelve use about 22 GB of 62 GB and under 5 of 32 cores; Phase 4 ran twelve at once with no failures. |
 | Week boundaries | Monday 00:00 UTC | The source cluster is on Europe/Paris time, so weeks start at 01:00 or 02:00 local; the monthly files are cut at local midnight. |
 
 ## Change log
@@ -176,3 +177,4 @@ lengths or dates beyond the change log.
 | 2026-11-28 | `cda62fe` | 5.1: five-day test spec (SPEC §10) and Phase 5 tasks |
 | 2026-11-28 | `8a94c9e` | 5.2: five-day test workloads T |
 | 2026-11-28 | `f0770a2` | 5.3: medium-only A4 (A4M) and the test config |
+| 2026-11-28 | `1971b6e` | REPORT.md: the experiment to date (Phases 1–5), with a glossary |

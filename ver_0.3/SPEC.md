@@ -1627,6 +1627,16 @@ the first 36 h of `T-shift-s1` under A4M: passed.
   batch.
 - **Pilot:** the runs of `T-shift-s1` go first. They measure real time and memory per run and
   set how many run at once. Pilot runs that pass count as matrix runs.
+- **Pilot run** (2026-11-28): the six runs of `T-shift-s1` ran at once and all passed at the
+  first attempt. The three A4M runs passed the adaptive checks, with 8, 12 and 13 medium
+  spells and no tick in the large state. Per run: 100–114 min real time, 1.82–1.86 GB peak
+  memory, 251–254 MB disk, and under half a core (mean CPU 29–40%). `T-shift` has about
+  twice the measured jobs of `T-nat` and `T-over`, so these are the heaviest runs. Mean wait
+  on this one workload, before the §10.6 analysis: B1 45–53 min (relative range 0.17), A4M
+  41–65 min (0.43), so `T-shift`'s noise band is 0.43. Medium jobs waited 41–64 min under A4M
+  against 95–118 min under B1.
+- **Parallel runs:** twelve at a time, as in Phase 4. At `T-shift`'s peak that is about
+  22 GB of the host's 62 GB and under 5 of its 32 cores.
 - **Checks and reruns:** §8.4, as in Phase 4. A4M runs must also pass the adaptive checks:
   every tick logged on both sides, every switch applied, replay exact, and no large spell.
 
