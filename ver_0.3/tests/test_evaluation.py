@@ -200,3 +200,91 @@ def test_select_needs_every_workload():
     t = t[~((t["workload"] == "D-alt-s2") & (t["policy"] == "A4-tight-60"))]
     r = score_stage(t, SETUP, 1)
     assert not r["settings"]["A4-tight-60"]["complete"] and r["choice"] != "A4-tight-60"
+
+
+# --------------------------------------------------------------------------- Phase 4 favored
+
+def a4_log():
+    """Ticks every 100 s: armed, medium spell (2 ticks), stabilizing (2), armed, large (1)."""
+    rows = [("base", "armed", False), ("medium", "active", True), ("medium", "active", False),
+            ("base", "stabilizing", True), ("base", "stabilizing", False), ("base", "armed", False),
+            ("large", "active", True), ("base", "stabilizing", True)]
+    return [{"t_sim": 100 * (k + 1), "state": st, "phase": ph, "switch": sw,
+             "phase_before": "armed", "median_wait_s": {"medium": 7200 + k, "large": 21600 + k}}
+            for k, (st, ph, sw) in enumerate(rows)]
+
+
+def test_phase_labels_and_exposure_over_phases():
+    import numpy as np
+    from evaluation.favored import PHASES, exposure, phase_labels
+    log = a4_log()
+    assert phase_labels(log) == ["armed", "active-medium", "active-medium", "stabilizing",
+                                 "stabilizing", "armed", "active-large", "stabilizing"]
+    ex = exposure(log, np.array([150.0, 50.0]), np.array([350.0, 50.0]), PHASES,
+                  phase_labels(log), "armed")
+    # job 0 waits 150-350: armed until the 200 s tick, then the medium spell (200-400)
+    assert ex.loc[0, "armed"] == pytest.approx(0.25)
+    assert ex.loc[0, "active-medium"] == pytest.approx(0.75)
+    assert ex.loc[1, "armed"] == 1.0                     # no wait, submitted before tick 1
+
+
+def test_waiting_at_start_and_group_stats():
+    import numpy as np
+    import pandas as pd
+    from evaluation.favored import group_stats, waiting_at_start
+    spells = [{"state": "medium", "t_start": 200}, {"state": "large", "t_start": 700}]
+    sub, st = np.array([100.0, 200.0, 150.0, 600.0]), np.array([300.0, 400.0, 199.0, 800.0])
+    assert waiting_at_start(spells, "medium", sub, st).tolist() == [True, False, False, False]
+    assert waiting_at_start(spells, "large", sub, st).tolist() == [False, False, False, True]
+    g = pd.DataFrame({"wait_s": [3600.0, 7200.0, 0.0], "b1_wait_s": [7200.0, 3600.0, 0.0]})
+    r = group_stats(g)
+    assert r["jobs"] == 3 and r["better"] == 1 and r["worse"] == 1
+    assert r["saved_h"] == pytest.approx(1.0) and r["lost_h"] == pytest.approx(1.0)
+    assert r["wait_h"] == pytest.approx(1.0) and r["b1_wait_h"] == pytest.approx(1.0)
+
+
+def test_a4_groups_split_targeted_and_others():
+    import pandas as pd
+    from controller.summarize import a4_spells
+    from evaluation.favored import a4_groups
+    log = a4_log()
+    spells = a4_spells(log, log[-1]["t_sim"], 2)["spells"]
+    j = pd.DataFrame({"Submit": [150.0, 150.0, 650.0, 450.0],
+                      "Start": [290.0, 600.0, 760.0, 500.0],
+                      "qos": ["medium", "small", "large", "small"],
+                      "b1_wait_s": [500.0, 100.0, 50.0, 50.0]})
+    j["wait_s"] = j["Start"] - j["Submit"]
+    rows = {(r["phase"], r["grouping"], r["group"]): r for r in a4_groups(j, log, spells)}
+    t = rows[("active-medium", "waiting_at_start", "targeted")]
+    assert t["jobs"] == 1 and t["better"] == 1                  # waited 140 s against 500
+    o = rows[("active-medium", "waiting_at_start", "others")]
+    assert o["jobs"] == 1 and o["worse"] == 1                   # the small job, 450 s vs 100
+    assert rows[("active-medium", "mostly_in_phase", "targeted")]["jobs"] == 1
+    assert rows[("active-large", "waiting_at_start", "targeted")]["jobs"] == 1
+    assert rows[("stabilizing", "mostly_in_phase", "all")]["jobs"] == 1    # 450-500
+    assert rows[("active-large", "mostly_in_phase", "targeted")]["jobs"] == 1  # 60 of 110 s
+    assert rows[("armed", "mostly_in_phase", "all")]["jobs"] == 0
+
+
+def test_a4_run_spells_counts_the_window_only():
+    from controller.summarize import a4_spells
+    from evaluation.favored import a4_run_spells
+    log = a4_log()
+    spells = a4_spells(log, log[-1]["t_sim"], 2)["spells"]
+    r = a4_run_spells(log, spells, 100, 600, {"medium": 7200, "large": 21600})
+    assert r["spells_medium"] == 1 and r["spells_large"] == 0       # large starts at 700
+    assert r["time_share_active-medium"] == pytest.approx(0.4)      # 200-400 of 100-600
+    assert r["time_share_stabilizing"] == pytest.approx(0.4)
+    assert r["wait_at_trigger_min_medium"] == [round(7201 / 60, 1)]
+    assert r["return_below_target_medium"] == 0
+
+
+def test_summarize_a4_weights_by_jobs():
+    import pandas as pd
+    from evaluation.favored import summarize_a4
+    df = pd.DataFrame([{"policy": "P", "phase": "armed", "grouping": "mostly_in_phase",
+                        "group": "all", "jobs": n, "wait_h": w, "b1_wait_h": b, "saved_h": 0.0,
+                        "lost_h": 0.0, "better": 0, "worse": 0}
+                       for n, w, b in ((1, 4.0, 2.0), (3, 0.0, 2.0))])
+    s = summarize_a4(df, ["policy"]).iloc[0]
+    assert s["jobs"] == 4 and s["wait_h"] == pytest.approx(1.0) and s["ratio"] == pytest.approx(0.5)

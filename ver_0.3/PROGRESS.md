@@ -3,7 +3,7 @@
 Status tracker for [PLAN.md](PLAN.md). It records status, decisions and results only; no task
 lengths or dates beyond the change log.
 
-**Current phase:** 4, revised strategy (stages 1–2 done: A4-tight-120; next task 4.7). Phase 3 complete (3.7 skipped on request); answer to SPEC §1: no ([REPORT.md](REPORT.md))
+**Current phase:** 4 complete (setup setting A4-tight-120); next: specify the five-day tests (SPEC §9.8) as Phase 5. Phase 3 complete (3.7 skipped on request); answer to SPEC §1: no ([REPORT.md](REPORT.md))
 
 ## Phase tracker
 
@@ -36,7 +36,7 @@ lengths or dates beyond the change log.
 | 4.4 Return-to-baseline policy (A4) | done | `signal: wait_target` in `controller/policy.py` (A1–A3 unchanged; their tests pass); tick, replay and summarize handle the median waits, phases and spells; `config/triggers_A4.yaml` with the three target levels; per-run overrides of `target_level` and `stable_s` in `prepare_run`. 15 new tests; 208 pass. Slice check, first 36 h of D-alt-s1 with tight targets (`results/phase4/a4_slice_check.json`): 1,073 ticks on both sides, 4 switches asked and applied, replay exact, run check clean; two 60-min medium spells, the second at the first chance |
 | 4.5 Stage 1: target level | done | 64 runs (B1 and A4-tight/middle/loose-60 on 12 workloads, 16 repeats), all pass at the first attempt (`results/phase4/metrics.csv`, `selection.json`). Noise bands: nat 0.69, acct 0.28, alt 0.23, over 0.22 (mean 0.36). Scores against B1: tight 0.87, middle 1.02, loose 1.07; all three tie within the band, and the rule's tie-break (fewest guard failures: 13 vs 18 vs 18) picks loose. **`L*` = tight**, chosen on request: the lowest score and the only level beating B1 beyond noise (2 workloads, worse on none); loose fires about twice a day, never for large. No level flagged. Tight fails the large-class guard on 8 of 12 workloads (SPEC §9.6). 214 tests pass |
 | 4.6 Stage 2: stabilization period | done | 60 runs (A4-tight with `T_stable` 0, 30, 120, 240, 480 min on the 12 workloads; C0 not run, requested), all pass at the first attempt; 124 runs in `results/phase4/metrics.csv`. Scores against B1 (with stage 1's A4-tight-60): 0 → 0.97, 30 → 0.87, 60 → 0.87, 120 → 0.85, 240 → 0.93, 480 → 1.00; all six tie within the 0.36 band, and the rule's tie-break (fewest guard failures: 240 has 13, 30 and 120 have 14) picks 240. **`T_stable` = 120 min**, chosen on request: the lowest score and the most wins beyond noise (3 workloads, worse on none). At 120: small waits ×0.86, medium ×0.75, large ×1.33 of B1's; favored 13–21% of the measured days. No period flagged (SPEC §9.6). 215 tests pass |
-| 4.7 Analysis of the setup | pending | |
+| 4.7 Analysis of the setup | done | `evaluation/favored.py --config config/evaluation_setup.yaml` → `results/phase4/favored.json`; `evaluation/figures_setup.py` → `fig_scores.png`, `fig_ratios.png`, `fig_targeted.png`, `fig_timeline.png`. At A4-tight-120, medium jobs waiting when a medium spell began waited ×0.70 of their B1 waits (4,265 jobs, 26,200 job-hours saved net); other jobs then ×1.05; large jobs waiting when a large spell began ×1.27 (every setting ×1.18–1.66). A spell rarely brings its class under target (medium: 7% of spells; 75% start again at the first chance). Stabilizing jobs ×0.82. Setup result in SPEC §9.6. 220 tests pass |
 
 ## Pinned third-party sources
 
@@ -118,6 +118,8 @@ lengths or dates beyond the change log.
 | Hook on in A4 runs only (finding, task 4.5) | Not checked yet; reported in SPEC §9.6 | B1 runs without the policy hook, A4 runs with it ticking every 600 s. Task 2.4 only compared the hook switched off with the unpatched image. On the seed-1 repeats A4-middle-60 averaged below B1 on 3 of 4 patterns, so there is no sign of a bias, but no run measures it. |
 | `T_stable` = 120 min (requested 2026-11-28, over the rule) | The chosen setup setting is A4-tight-120. The rule's pick, 240 min, is kept in `selection.json` next to the choice | All six periods tied within the noise band, and the tie-break turned on one guard failure (13 vs 14). 120 has the lowest score and 3 wins beyond noise (240: 1). 240 favors a class about half as often: medium waits ×0.85 against ×0.75, large ×1.24 against ×1.33. |
 | Calm seed 3 (finding, task 4.6) | Kept: seed 3 stays in the score | Under B1, seed 3's mean waits are 4–15 min (seeds 1–2: 36–645 min), so a few minutes' difference gives ratios of 1.2–2.0. Every setting in both stages sits near or above 1 there, including runs that never fired; the geometric mean weighs those ratios like the others, which pulls every score toward 1. |
+| Jobs waiting when a spell began (task 4.7) | Added to the analysis next to SPEC §9.6's groups, and used for the setup result | The §9.6 groups take jobs whose wait was mostly in a phase, which selects on the outcome (medium at A4-tight-120: ×0.07 by that grouping against ×0.70 for the jobs waiting when the spell began). |
+| Large spells (finding, task 4.7) | Kept as specified; reported | Large jobs waiting when a large spell began waited longer than under B1 at every setting (×1.18–1.66): the more frequent medium spells cost them more than their own spells give back. |
 | Week boundaries | Monday 00:00 UTC | The source cluster is on Europe/Paris time, so weeks start at 01:00 or 02:00 local; the monthly files are cut at local midnight. |
 
 ## Change log
@@ -160,3 +162,4 @@ lengths or dates beyond the change log.
 | 2026-11-27 | `08da9fc` | 4.2–4.3: warm start for the setup workloads; B1M and B1L checked |
 | 2026-11-28 | `b69c4e2` | 4.4: return-to-baseline policy A4 (wait targets) |
 | 2026-11-28 | `78ca6b7` | 4.5: stage 1 target level; `L*` = tight (requested) |
+| 2026-11-28 | `90ca780` | 4.6: stage 2 stabilization period; `T_stable` = 120 min (requested) |

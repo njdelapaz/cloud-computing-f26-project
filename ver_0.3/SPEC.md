@@ -1323,8 +1323,13 @@ workload, paired by job name. Three groups:
 - **Others:** the other classes during `active-c`, which is the cost.
 - **Stabilizing:** all jobs during `stabilizing`. It shows whether the return to B1 settles
   the queue, or the favored spell's backlog lands there.
+- **Waiting when a spell began** (added in task 4.7): class `c` jobs, and the others, that
+  were already waiting when a `c` spell began. They are chosen by the queue before the spell,
+  not by how they fared. The groups above select on the outcome: a job the boost started
+  quickly spent most of its short wait in the spell, while one that still waited long did
+  not, so those groups flatter the boost.
 
-The net effect of each favored spell is also given, in job-hours saved and lost.
+The net effect is also given, in job-hours saved and lost against B1, per group.
 
 **Adaptation.** Reported for each setting:
 - spells per day, by state;
@@ -1430,23 +1435,75 @@ ratio to B1 over the 12 workloads.
 - **Seed 3 is noise again:** every period is near 1.0 there. 480's 1.28 comes mostly from
   `D-alt-s3` (1.63 on an 11 min B1 wait).
 
-**Setup result.** Phase 4 reports, for the chosen setting and for all eight A4 settings:
-- whether it beats B1 beyond noise, by pattern;
-- whether the targeted jobs wait less while their state is active, by pattern and state;
-- the guards.
+**Setup result (task 4.7, 2026-11-28).** The chosen setting is A4-tight-120: tight
+targets, a 60-minute spell, then 120 minutes on B1. Its scores, beats beyond noise and
+guards are in the stage results above and in `fig_scores.png` and `fig_ratios.png`. This part
+covers what the spells do (`results/phase4/favored.json`, `fig_targeted.png`,
+`fig_timeline.png`), on the 12 workloads' measured days, against the same jobs under B1.
+
+Jobs waiting when a spell began, mean wait against the same jobs under B1:
+
+| Setting | Medium jobs, medium spell | Others, medium spell | Large jobs, large spell | Others, large spell |
+|---|---|---|---|---|
+| tight 0 | 0.58 | 1.17 | 1.66 | 1.06 |
+| tight 30 | 0.63 | 1.00 | 1.47 | 0.94 |
+| tight 60 | 0.62 | 0.91 | 1.45 | 0.92 |
+| **tight 120** | **0.70** | **1.05** | **1.27** | **0.83** |
+| tight 240 | 0.84 | 0.97 | 1.35 | 1.32 |
+| tight 480 | 0.91 | 0.91 | 1.18 | 0.97 |
+| middle 60 | 0.73 | 1.00 | 1.52 | 1.10 |
+| loose 60 | 0.78 | 1.06 | no large spell | |
+
+For A4-tight-120:
+- **Medium spells help the jobs they target.** 4,265 medium jobs were waiting when a medium
+  spell began. They waited 14.0 h on average against 20.2 h under B1 (×0.70): 3,330 waited
+  less, 931 more, 26,200 job-hours saved net. Every setting cuts these waits (×0.58–0.91),
+  most at short stabilization periods.
+- **Other jobs pay part of it.** The 16,719 other jobs waiting when a medium spell began
+  waited ×1.05 (12,100 job-hours lost net), so medium spells net about 14,100 job-hours.
+- **Large spells do not help large jobs.** The 385 large jobs waiting when a large spell
+  began waited 30.4 h against 24.0 h (×1.27; 138 less, 246 more), and the same holds at every
+  setting (×1.18–1.66). Large jobs lose more to the frequent medium spells (3.2 a day against
+  1.0 large) than their own 60-minute spells give back. A large job also needs many nodes at
+  once, which a short spell seldom frees.
+- **A spell does not bring its class back under target.** The median wait of waiting medium
+  jobs was 342 min at the trigger (target 120) and 327 min at the return. It was lower at the
+  return after 49% of spells, and under the target after 7%. 75% of medium spells began at
+  the first armed tick after a stabilization period, so the trigger was still holding.
+  Under a standing queue the policy runs a cycle: 60 minutes favored, 120 on B1, and 10
+  more to trigger again (190 minutes; 19 of 25 cycles on `D-over-s1`). Over all settings, 4–13% of medium spells end under target and 70–80%
+  start at the first chance.
+- **Stabilizing:** jobs whose wait was mostly in a stabilization period waited ×0.82 of their
+  B1 waits (51,660 jobs), so there is no sign that a spell's backlog lands there. This
+  grouping, by share of wait, also leans toward short waits. Jobs mostly in armed time:
+  ×1.05.
+- **Time:** on the measured days, medium was favored 13% of the time and large 4%; 35% was
+  stabilizing and 48% armed.
+- **Floods hold the trigger off.** In `D-alt`'s small-short flood blocks, medium waits stay at
+  2–4 times the target with no spell, because medium jobs are under 10% of the queue.
+- **The share-of-wait grouping overstates the gain.** Medium jobs whose wait was mostly in a
+  medium spell show ×0.07 at 120 (×0.07–0.60 over the settings).
+
+In short: the medium boost does what it is meant to for the jobs it targets, partly at other
+jobs' cost; the large boost does not. Over all jobs, mean wait is below B1's on seeds 1–2
+(×0.78) but within the noise band, and large jobs wait ×1.33. Not settled: whether the hook
+alone shifts waits (stage 1 result), and seed 3's calm days.
 
 This is a setup result, tuned on these workloads. The test is §9.8.
 
 ### 9.7 Outputs
 
-- `config/scenarios.yaml`: a `day` section for `D`; `workloads/build.py` builds it.
+- `config/scenarios.yaml`: a `D` section; `workloads/build.py` builds it.
 - `config/weights.yaml` → `config/priority/B1M.*`, `B1L.*`.
 - `config/triggers_A4.yaml`: state map, candidates, class gate, the three target levels,
   `T_active`, `T_stable`. No percentile tables.
 - `config/evaluation_setup.yaml`: workloads, policies, repeats, metric and guard settings.
   `config/evaluation.yaml` stays as it is, so Phase 3 can still be reproduced.
-- `results/phase4/`: `metrics.csv`, `selection.json` (scores and the choice in each stage),
-  `favored.json`, figures; raw runs under `results/phase4/runs/` (gitignored).
+- `results/phase4/`: `metrics.csv`, `selection.json` (scores, the rule's choice and the chosen
+  setting in each stage), `favored.json` (`evaluation/favored.py --config
+  config/evaluation_setup.yaml`), and `fig_scores.png`, `fig_ratios.png`, `fig_targeted.png`,
+  `fig_timeline.png` (`evaluation/figures_setup.py`); raw runs under `results/phase4/runs/`
+  (gitignored).
 
 ### 9.8 Five-day tests (later)
 

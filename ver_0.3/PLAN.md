@@ -436,7 +436,9 @@ updated and committed with `T_stable` recorded in `PROGRESS.md`.
   with B1, and write `results/phase4/favored.json`:
   - targeted jobs while their state is active;
   - other jobs while it is active;
-  - jobs during the stabilization period.
+  - jobs during the stabilization period;
+  - jobs already waiting when a spell began, targeted and others (added in the task: the
+    groups above select on the outcome).
 - Report `w_c` at each trigger and at the end of its spell.
 - Figures:
   - score against target level and against `T_stable`;
