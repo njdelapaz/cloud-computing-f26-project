@@ -3,7 +3,7 @@
 Status tracker for [PLAN.md](PLAN.md). It records status, decisions and results only; no task
 lengths or dates beyond the change log.
 
-**Current phase:** 5, five-day tests (answer: no; next task 5.7, the report). Phase 4 complete (setup setting A4-tight-120). Phase 3 complete (3.7 skipped on request); answer to SPEC §1: no (SPEC §8.6)
+**Current phase:** none open. Phase 5 complete: the answer for the revised strategy is no (SPEC §10.6, [REPORT.md](REPORT.md)). Phase 4 complete (setup setting A4-tight-120). Phase 3 complete (3.7 skipped on request); answer to SPEC §1: no (SPEC §8.6)
 
 ## Phase tracker
 
@@ -43,7 +43,7 @@ lengths or dates beyond the change log.
 | 5.4 Pilot | done | The six `T-shift-s1` runs (B1 and A4M-tight-120 with their repeats) ran at once and all passed at the first attempt; the A4M runs passed the adaptive checks with 8, 12 and 13 medium spells and no large state. Per run: 100–114 min real time, 1.82–1.86 GB peak memory, 251–254 MB disk, under half a core (`results/phase5/batches.jsonl`). Batch size: twelve at once, as in Phase 4. Pilot (one workload): mean wait B1 45–53 min, A4M 41–65 min, so `T-shift`'s noise band is 0.43; medium jobs 41–64 min under A4M against 95–118 under B1 |
 | 5.5 Test runs | done | All 30 runs pass at the first attempt, none excluded (`results/phase5/metrics.csv`, `batches.jsonl`). Per run: `T-nat` 83–95 min, `T-over` 87–103 min, `T-shift` 100–149 min; peak memory 1.1–2.0 GB; disk 148–272 MB. All 15 A4M runs pass the adaptive checks: 6–20 medium spells each, every switch applied, replay exact, no large state |
 | 5.6 Analysis of the tests | done | **Answer: no** (SPEC §10.6): A4M-tight-120 is effective on neither `T-shift` nor `T-over` (`results/phase5/comparison.json`, `evaluation/verdict.py`). Ratios to B1: `T-nat` 1.60 / 2.34 / 1.14 (seeds 1–2 calm, so not judged), `T-shift` 1.29 / 0.59 / 0.83 (band 0.43), `T-over` 1.07 / 1.16 / 1.16 (band 0.09); no seed beats B1 beyond noise; guards fail on 7 of 9 workloads (small 5, large 4, Jain 4, utilization 1). Medium jobs waiting when a medium spell began ×0.48 of their B1 waits (setup ×0.70), the other jobs then ×1.30 (setup ×1.05), a net loss of about 9,800 job-hours (`favored.json`). 1.8 medium spells a day. Figures `fig_mean_wait`, `fig_ratios`, `fig_targeted`, `fig_shift_days`. 254 tests pass |
-| 5.7 Report | pending | `REPORT.md` brought up to date on request (2026-11-28), then refocused on the revised strategy on request (2026-11-29): the system parts still in use, the setup (Phase 4), the tests' design, progress and pilot, lessons, limitations, reproduction and a glossary. It is completed with the test results after 5.6 |
+| 5.7 Report | done | `REPORT.md` covers the revised strategy only (refocused on request, 2026-11-29): the system parts still in use, the strategy, the setup and its choice, the tests (runs, the answer no, who gained and who paid, the medium spells, `T-shift` day by day), lessons, limitations, reproduction and a glossary. New in the report: the test months' medium jobs are fewer and mostly long (63–66% with limits over 24 h, against 43–63% in the setup), a possible reason the others paid more (not tested); `T-shift`'s gain fell mostly on jobs that waited while A4M ran B1 (×0.86) |
 
 ## Pinned third-party sources
 
@@ -183,3 +183,4 @@ lengths or dates beyond the change log.
 | 2026-11-28 | `6d4843c` | 5.4: pilot on T-shift-s1; twelve runs at a time |
 | 2026-11-29 | `00cee46` | REPORT.md: refocus on the revised strategy (Phases 4–5) |
 | 2026-11-29 | `0798c76` | 5.5: the 30 test runs, all passing |
+| 2026-11-29 | `b974f5e` | 5.6: analysis of the tests; the answer is no |

@@ -9,8 +9,8 @@ The workloads and experiments of the earlier design are left out. §1 describes 
 the system the revised strategy still uses. All paths are relative to `ver_0.3/`, and the
 codes are explained in §9.
 
-**Status, 2026-11-29.** The setup is complete. The tests are run and analysed, and the
-answer is **no** (SPEC §10.6). This report gets the full test results in task 5.7.
+**Status, 2026-11-29.** Complete. The setup chose a setting, the tests judged it on new
+months, and the answer for the revised strategy is **no** (§4.3, SPEC §10.6).
 
 ## Summary
 
@@ -40,10 +40,14 @@ against plain B1 on nine five-day workloads from April to June: 30 runs. It had 
 beyond noise on every judged seed of `T-shift` and `T-over`, with the guards holding.
 - **It beat B1 beyond noise on no workload,** and a guard failed on 7 of 9. Mean wait was
   lower on two `T-shift` seeds (×0.59 and ×0.83, inside that kind's 0.43 band) and higher
-  everywhere else.
+  everywhere else. `T-nat` was not judged: two of its seeds were calm.
 - **Medium jobs gained more than in the setup, the others paid more.** Medium jobs waiting
   when a medium spell began waited ×0.48 of their B1 waits; the other jobs waiting then
-  waited ×1.30, losing more job-hours than the medium jobs saved.
+  waited ×1.30, losing more job-hours than the medium jobs saved. Large jobs waited longer
+  on 8 of 9 workloads, although A4M never boosts them, and small jobs on 6.
+- **The setup's edge did not carry over.** It was inside the noise band on January to March
+  (×0.85); on April to June the geometric mean is ×1.16 over all nine workloads and ×1.00
+  over the seven judged ones.
 
 ## 1. The system
 
@@ -221,87 +225,187 @@ only the medium-only variant (T-A), and use plain B1 as the bar (T-B).
 
 | Item | Setting |
 |---|---|
-| Question | Does the setup's choice beat B1 beyond noise on new months? Do the medium jobs it targets wait less? What do large jobs pay? |
+| Question | Does the setup's choice beat B1 beyond noise on new months? Do the medium jobs it targets wait less? What do the other jobs, large jobs above all, pay? |
 | Workloads | `T-nat` (five natural days), `T-shift` (one pattern a day: nat, acct, alt, over, nat) and `T-over` (60 bursts over five days) × seeds 1–3, from weeks 13–19 and 21–23 (April to June). Warm start, 12 h lead-in, five measured days (Monday to Friday), 24 h lead-out. Measured jobs: `T-nat` 16.2k–19.4k, `T-shift` 32.8k–36.7k (over half on its flood day), `T-over` 15.6k–19.4k |
-| Policies | B1, the bar, without the policy hook; A4M-tight-120, the setup's choice with the large state removed |
-| Runs | 2 policies × 9 workloads + 12 repeats (both policies, three runs on seed 1 of each kind) = 30; after the pilot, twelve at a time |
+| Policies | B1, the bar, without the policy hook; A4M-tight-120, the setup's choice with the large state removed, since large boosts never helped large jobs in the setup |
+| Runs | 2 policies × 9 workloads + 12 repeats (both policies, three runs on seed 1 of each kind) = 30 |
 | Noise band | Per kind, the larger relative range of mean wait over the three seed-1 runs of B1 and of A4M |
-| Pass rule | Effective on a kind if, on every judged seed (at least two), mean wait is below B1's by more than the noise band and the guards of §3.2 hold. A workload where B1's mean wait is under 30 minutes is reported but not judged (T-E) |
+| Pass rule | Effective on a kind if, on every judged seed (at least two), mean wait is below B1's by more than the noise band and the guards of §3.2 hold. A workload where B1's mean wait is under 30 minutes is calm: reported but not judged (T-E) |
 | Answer | **Yes:** effective on `T-shift` and `T-over`, and on `T-nat` within the noise band of B1 or better. **Partly:** effective on only one of `T-shift` and `T-over`, or on both but worse than B1 on `T-nat`. **No:** otherwise |
-| Also reported | Per-kind geometric-mean ratio, the targeted jobs, large jobs' waits, each `T-shift` day on its own |
+| Also reported | Per-kind geometric-mean ratio, the size classes, the targeted jobs, each `T-shift` day on its own |
 
-### 4.2 Progress
+### 4.2 Runs
 
-| Task | Status | Result |
-|---|---|---|
-| 5.1 Spec | done | SPEC §10, PLAN 5.2–5.7 |
-| 5.2 Test workloads | done | 9 workloads, measured memory load 0.89–0.95. The `D` workloads still rebuild byte-identically. |
-| 5.3 Medium-only policy | done | `config/evaluation_test.yaml`. Slice check passed (§1). |
-| 5.4 Pilot | done | B1 and A4M on `T-shift-s1` with their repeats (6 runs, at once): all passed; 100–114 min, under 1.9 GB and half a core each. Batch size twelve. |
-| 5.5 Test runs | done | All 30 passed at the first attempt (`results/phase5/metrics.csv`). `T-nat` 83–95 min, `T-over` 87–103 min, `T-shift` 100–149 min each. Every A4M run had only medium spells (6–20 each). |
-| 5.6 Analysis | done | Answer **no**: effective on neither `T-shift` nor `T-over`; `T-nat` not judged (one judged seed). Medium jobs waiting when a spell began ×0.48 of their B1 waits, the other jobs ×1.30 (SPEC §10.6, `results/phase5/`) |
-| 5.7 Report | pending | this report, completed with the test results |
+All 30 runs passed their checks at the first attempt; none was rerun or excluded.
+- **Pilot:** the six `T-shift-s1` runs went first, at once, to measure time and memory. Then
+  the other 24 ran twelve at a time.
+- **Size:** 83–149 min real time per run (`T-nat` 83–95, `T-over` 87–103, `T-shift` 100–149)
+  and up to 2.0 GB of memory.
+- **A4M checks:** all 15 A4M runs logged every tick on both sides, applied every switch, and
+  replayed exactly. Each had only medium spells, 6–20 per run.
 
-### 4.3 First look: the pilot workload
+### 4.3 The answer: no
 
-Only `T-shift-s1`, before the analysis of task 5.6:
+`results/phase5/comparison.json`, by `evaluation/verdict.py`:
 
-| `T-shift-s1`, three runs each | B1 | A4M-tight-120 |
-|---|---|---|
-| Mean wait (min) | 45–53 | 41–65 |
-| Relative range | 0.17 | 0.43 |
-| Medium jobs' mean wait (min) | 95–118 | 41–64 |
-| Medium spells | — | 8, 12, 13 |
+| Workload | B1 mean wait (min) | A4M (min) | A4M / B1 | Judged | Guards failing |
+|---|---|---|---|---|---|
+| `T-nat-s1` | 14.6 | 23.4 | 1.60 | calm | small, Jain |
+| `T-nat-s2` | 23.5 | 54.9 | 2.34 | calm | small, large, utilization, Jain |
+| `T-nat-s3` | 56.5 | 64.5 | 1.14 | yes | large, Jain |
+| `T-shift-s1` | 46.7 | 60.1 | 1.29 | yes | small |
+| `T-shift-s2` | 63.7 | 37.3 | **0.59** | yes | none |
+| `T-shift-s3` | 280.3 | 232.5 | **0.83** | yes | none |
+| `T-over-s1` | 110.8 | 118.2 | 1.07 | yes | large |
+| `T-over-s2` | 101.2 | 117.5 | 1.16 | yes | small, large, Jain |
+| `T-over-s3` | 92.3 | 107.3 | 1.16 | yes | small |
 
-- **Noise is wide on this kind.** The noise band for `T-shift` is 0.43, so A4M must cut mean
-  wait by more than 43% on each judged seed to count as effective there. The spread comes
-  from single days: across A4M's three runs, mean wait on the one-account day ranged from 20
-  to 186 min, and on the last day from 33 to 143 min.
-- **Medium jobs gain, as in the setup.** They waited about half as long as under B1.
-- **Small jobs pay on the main pair.** In the matrix runs, small jobs waited 62 min under A4M
-  against 45 under B1. That is more than 25% higher, so this pair fails a guard, and overall
-  mean wait is 60 min against 47.
+| Kind | Noise band | Geometric-mean ratio | Verdict |
+|---|---|---|---|
+| `T-nat` | 1.01 | 1.62 | not judged: one judged seed |
+| `T-shift` | 0.43 | 0.85 | not effective |
+| `T-over` | 0.09 | 1.13 | not effective |
 
-**What to expect.** In the setup, the chosen setting beat B1 beyond noise on 3 of 12
-workloads. Large jobs waited ×1.33, which would fail the large-class guard. Removing the
-large state does not remove that cost, since medium spells push large jobs back too. A "no"
-or "partly" under the strict rule is likely and would be a valid result. The targeted-job
-and large-job figures will show what the policy does either way.
+- **`T-shift`:** A4M waited less than B1 on seeds 2 and 3, but by less than the band: ×0.59
+  is 41% below, against a band of 43%. On seed 1 it waited more, and small jobs' guard
+  failed.
+- **`T-over`:** A4M waited more on all three seeds, beyond the band on seeds 2 and 3, and a
+  class guard failed on every seed.
+- **`T-nat`:** B1's matrix runs on seeds 1 and 2 are calm, which leaves one judged seed.
+  B1's three seed-1 runs waited 14.6, 46.4 and 52.8 min, so the calm call itself is noisy.
+  Read on their mean (38 min) instead, seed 1 is judged and `T-nat` fails its guards on both
+  judged seeds. The answer is no either way.
 
-## 5. What has been learned so far
+A4M is effective on neither `T-shift` nor `T-over`, so the answer is **no**. No workload beats
+B1 beyond noise, and a guard fails on 7 of 9.
 
-1. **The mean is set by the majority.** Small jobs are 71–91% of the jobs, so anything that
-   delays them outweighs what it does for medium and large jobs. Among the stabilization
-   periods, the best score went with the only clear gain for small jobs (×0.86 at 120 min).
+![Mean wait, B1 against A4M-tight-120](results/phase5/fig_mean_wait.png)
+
+### 4.4 Who gained and who paid
+
+| Geometric mean over 3 seeds, A4M / B1 | `T-nat` | `T-shift` | `T-over` | Setup (12 workloads) |
+|---|---|---|---|---|
+| All jobs | 1.62 | 0.85 | 1.13 | 0.85 |
+| Small | 2.14 | 0.86 | 1.25 | 0.86 |
+| Medium | 0.76 | **0.41** | **0.49** | 0.75 |
+| Large | 1.56 | 1.07 | 1.39 | 1.33 |
+
+- **Medium jobs gained** on 8 of 9 workloads, to 0.26–0.91 of their B1 waits.
+- **Large jobs paid** on 8 of 9, up to ×1.96 (`T-over-s1`), as in the setup, although A4M
+  never boosts large jobs. The large-class guard failed on 4 workloads.
+- **Small jobs paid** on 6 of 9, up to ×3.53 (`T-nat-s2`). In the setup they gained (×0.86).
+  Since small jobs are most of the jobs, this is what sets the mean: the small guard failed
+  on 5 workloads.
+- **Fairness and utilization:** Jain's index fell by more than 0.05 on 4 workloads: the
+  three `T-nat` workloads and `T-over-s2`. Utilization fell by more than a point only on `T-nat-s2`.
+
+![Ratio of mean wait to B1, every workload and size class](results/phase5/fig_ratios.png)
+
+### 4.5 What the medium spells did
+
+`results/phase5/favored.json`, the jobs already waiting when a medium spell began, against the
+same jobs under B1 (as in §3.5):
+
+| Kind | Medium jobs | Their ratio | Net job-hours | Other jobs | Their ratio | Net job-hours |
+|---|---|---|---|---|---|---|
+| `T-nat` | 916 | 0.69 | +1,600 | 3,659 | 1.83 | −12,100 |
+| `T-shift` | 391 | 0.39 | +2,900 | 2,014 | 0.72 | +8,700 |
+| `T-over` | 1,186 | 0.45 | +9,900 | 6,155 | 1.58 | −20,700 |
+| **All 9** | 2,493 | **0.48** | +14,300 | 11,828 | **1.30** | −24,100 |
+| Setup (A4-tight-120) | 4,265 | 0.70 | +26,200 | 16,719 | 1.05 | −12,100 |
+
+- **The boost works better for medium jobs than in the setup:** ×0.48 against ×0.70.
+- **The other jobs pay far more:** ×1.30 against ×1.05. Over the nine workloads the spells
+  lost about 9,800 job-hours net, where the setup's gained about 14,100.
+- **The test months' medium jobs are different.** Medium jobs are 4–10% of the jobs, against
+  6–22% in the setup. 63–66% of them have limits over 24 h, against 43–63%, and 8–10% are
+  short, against 28–42%. A boost that starts long medium jobs keeps their cores and memory
+  for a day or more, so it plausibly delays the others for longer. This was not tested
+  directly.
+- **`T-shift`'s gain is mostly outside the spells.** The jobs that waited mostly while A4M
+  was armed, running plain B1, waited ×0.86 of their B1 waits (about 31,000 job-hours). That
+  is either the queue the spells left behind or run-to-run noise, and with a band of 0.43
+  the runs cannot tell them apart.
+- **Spells were rarer than in the setup:** 80 on the measured days, 1.8 a day (`T-nat` 2.3,
+  `T-shift` 0.9, `T-over` 2.1). Medium was favored 7% of the time (setup 13%), stabilizing
+  14%, armed 78%.
+- **Spells still seldom clear the backlog.** The median medium wait was 156 min at the
+  trigger (target 120) and 205 min at the return. 22% of spells ended below target, and 34%
+  began at the first chance after stabilizing.
+- **The share-of-wait grouping flatters the spell again:** it puts medium jobs at ×0.06.
+
+![Targeted jobs during medium spells](results/phase5/fig_targeted.png)
+
+### 4.6 `T-shift` day by day
+
+| A4M / B1, jobs submitted that day | Seed 1 | Seed 2 | Seed 3 |
+|---|---|---|---|
+| Monday, nat | 0.97 | 0.89 | 0.89 |
+| Tuesday, acct (one account, half the load) | 6.75 | 0.08 | 1.04 |
+| Wednesday, alt (flood and large blocks) | 1.10 | 0.68 | 0.85 |
+| Thursday, over (bursts) | 0.62 | 0.83 | 0.75 |
+| Friday, nat | 0.23 | 0.31 | 0.56 |
+
+- **The one-account day swings either way.** Its ratio runs from 0.08 to 6.75 across seeds,
+  and across seed 1's three A4M runs its mean wait ran from 20 to 186 min.
+- **On Thursday and Friday A4M waited less on every seed.** The gain is largest on the last
+  day, after four days of spells, which fits a carried-over queue more than the day's own
+  pattern.
+
+![T-shift day by day](results/phase5/fig_shift_days.png)
+
+### 4.7 Test conclusion
+
+On new months, the setup's choice does not beat B1. It helps the medium jobs it targets
+even more than in the setup, but the other jobs pay more than the medium jobs gain, small
+and large jobs alike. The setup's edge over B1 (×0.85) was inside its noise band, and it did
+not carry over: here the geometric mean over the nine workloads is ×1.16 (×1.00 over the
+seven judged ones), with `T-shift` the only kind below B1, inside its band.
+
+## 5. What has been learned
+
+1. **The answer for the revised strategy is no.** A4M-tight-120 beat B1 beyond noise on no
+   test workload, and the guards failed on 7 of 9. The setting was chosen within noise on two
+   days of January to March, and its edge did not survive five days of April to June.
 2. **Boosting medium jobs works for them.** Medium jobs already waiting when a medium spell
-   began waited 0.58–0.91 of their B1 waits at every setting. With a short, fixed spell and B1
-   underneath, the cost to other jobs is small (×1.05 at the chosen setting).
-3. **Boosting large jobs does not.** A short boost seldom gets a large job started. Under B1,
-   large jobs lose more to the medium spells than they gain from their own.
-4. **Short spells do not clear backlogs.** The trigger is usually still holding when the
-   stabilization period ends, so the policy cycles rather than corrects.
-5. **Measuring the effect needs care.** Run-to-run noise is 0.22–0.69 of the mean wait on
-   two-day workloads, and 0.43 on the pilot's five-day workload. Calm workloads
-   turn minutes into large ratios. And picking the jobs by how much of their wait fell in a
-   spell flatters the spell: it puts medium jobs at ×0.07 of their B1 waits, where the jobs
-   waiting when the spell began show ×0.70.
+   began waited 0.58–0.91 of their B1 waits at every setup setting, and 0.39–0.69 in every
+   test kind.
+3. **What the others pay depends on the jobs.** In the setup the other jobs waiting then
+   waited ×1.05; in the tests ×1.30, where the medium jobs were fewer and mostly long.
+4. **Boosting large jobs does not help them, and medium boosts cost them.** A short boost
+   seldom gets a large job started. Even with no large state, large jobs waited longer on 8
+   of 9 test workloads.
+5. **The mean is set by the majority.** Small jobs are 71–91% of the jobs. The setup's best
+   setting was the one where small jobs also gained (×0.86); in the tests they lost on 6 of
+   9 workloads, and so did the mean.
+6. **Short spells do not clear backlogs.** In the setup 7% of medium spells ended below
+   target, in the tests 22%. The policy mostly cycles rather than corrects.
+7. **Measuring the effect needs care.** Noise bands run from 0.22 to 0.69 on two-day
+   workloads and from 0.09 to 1.01 on five-day ones. Calm workloads turn minutes into large
+   ratios, and whether a workload counts as calm can itself depend on the run. Picking jobs
+   by how much of their wait fell in a spell flatters the spell (×0.06–0.07 against
+   ×0.48–0.70 for the jobs waiting when it began).
 
 ## 6. Limitations
 
-- **Simulator noise.** Repeats of the same run differ by 22–69% on two-day workloads and by
-  43% on the pilot's five-day workload. Paired comparisons and noise bands account for it, but a
-  single run per seed still carries it.
+- **Simulator noise.** Repeats of the same run differ by 22–69% on two-day workloads and
+  9–101% on five-day ones. Paired comparisons and noise bands account for it, but a single
+  run per seed still carries it, and on `T-nat` the band is wider than any effect.
 - **Known simulator issues,** reported per run and allowed by the checks: completions and
   submissions a few seconds late at busy instants, and rare lost finish events or early
   finishes (`sim/README.md`).
 - **The policy hook was not controlled.** B1 runs without the hook and every adaptive run
   with it, ticking every 10 minutes. Only the hook switched off was checked against the
-  unpatched simulator. In the setup's repeats there is no sign it raises waits. The tests keep
-  plain B1 as the bar by request, so this stays unmeasured.
-- **Two setup choices overrode the fixed rule.** Tight over loose, and 120 over 240 min. In
-  both cases every setting was within the noise band, and the rule's tie-break turned on
-  guard failures, which were mostly noise. Both overrides are recorded next to the rule's
-  pick in `results/phase4/selection.json`. The tests check the result on new months.
+  unpatched simulator. The tests kept plain B1 as the bar by request, so the hook's own
+  effect, if any, is part of A4M's results.
+- **Two setup choices overrode the fixed rule:** tight over loose, and 120 over 240 min. In
+  both cases every setting was within the noise band. Both overrides are recorded next to the
+  rule's pick in `results/phase4/selection.json`.
+- **One setting tested.** Only A4M-tight-120 ran in the tests (T-A). A looser target or a
+  longer stabilization period fires less and might cost the other jobs less; that was not
+  tested.
+- **The calm rule reads one run.** `T-nat` lost a judged seed because B1's matrix run was
+  calm while its repeats were not. Read the other way, the answer is the same.
 - **Setup tuned on 12 workloads,** one of whose three seeds had little queue.
 - **The warm start is an approximation.** It carries the same share of memory into the
   measured days as a 7-day lead-in (0.208 against 0.209 over 8 seeds), but a simulated
@@ -344,6 +448,10 @@ Tests (Phase 5; `config/evaluation_test.yaml`):
 .venv/bin/python -m workloads.build T --seeds 1 2 3
 .venv/bin/python -m sim.phase5_checks --hours 36            # A4M slice check
 .venv/bin/python -m sim.batch --config config/evaluation_test.yaml --workloads all --with-repeats --parallel 12
+.venv/bin/python -m evaluation.metrics --config config/evaluation_test.yaml --collect
+.venv/bin/python -m evaluation.verdict                      # comparison.json: the answer
+.venv/bin/python -m evaluation.favored --config config/evaluation_test.yaml
+.venv/bin/python -m evaluation.figures_test                 # results/phase5/fig_*.png
 ```
 
 Run sizes: a two-day `D` run takes 1–2.5 hours and up to 1.5 GB. A five-day `T` run takes
@@ -355,7 +463,7 @@ Run sizes: a two-day `D` run takes 1–2.5 hours and up to 1.5 GB. A five-day `T
 |---|---|
 | Specification, plan, status, decisions and findings | `SPEC.md` (revised strategy: §9; tests: §10), `PLAN.md`, `PROGRESS.md` |
 | Setup metrics, choice of setting, spell analysis, figures, checks | `results/phase4/metrics.csv`, `selection.json`, `favored.json`, `fig_*.png`, `*_check.json` |
-| Test checks and runs | `results/phase5/` |
+| Test metrics, answer, spell analysis, figures, checks | `results/phase5/metrics.csv`, `comparison.json`, `favored.json`, `fig_*.png`, `a4m_slice_check.json` |
 | Workload summaries | `results/workloads/` (`summary.csv`, `D_days.csv`, `D_bursts.csv`, `T_days.csv`, `T_bursts.csv`) |
 | Run logs (every attempt) | `results/phase4/batches.jsonl`, `results/phase5/batches.jsonl` |
 | Simulator notes and known issues | `sim/README.md` |
@@ -393,6 +501,9 @@ Run sizes: a two-day `D` run takes 1–2.5 hours and up to 1.5 GB. A five-day `T
 | `sm-`, `med-`, `lg-` with `short`, `med`, `long` | The 9 job classes. Size is the larger of a job's CPU and memory share of a node: small up to 1/16 (2 cores, 8 GB), medium up to 1/4 (8 cores, 32 GB), large above. Time limit: short up to 4 h, medium up to 24 h, long up to 7 days. `lg-long` is a large job with a limit over 24 h. |
 | `armed`, `active`, `stabilizing` | A4's phases: waiting for a trigger; a 60-minute spell in B1M or B1L; the hold on B1 after it. |
 | `T_stable` | The stabilization period after each spell, in minutes. |
+| noise band | Per pattern or kind, the larger relative range (max − min) / mean of mean wait over three runs of the same workload and policy. A difference inside it is not counted. |
+| guards | Per workload against B1: no size class's mean wait more than 25% higher, utilization at most 1 point lower, Jain's index over accounts at most 0.05 lower. |
+| judged, calm | In the tests, a workload is judged when B1's matrix run has a mean wait of 30 min or more; below that it is calm, reported but not judged. |
 | `w_c` | The median wait of class *c*'s waiting jobs: what the trigger compares with the target. |
 | S-A … S-G, T-A … T-G | The design questions for the setup (SPEC §9.9) and the tests (SPEC §10.8), with their answers. |
 | matrix, repeat, repeat2, pilot | Run roles: a workload's main run under a policy; the two extra runs of the same, for the noise band; the first runs, made to check time and memory. |

@@ -1737,7 +1737,7 @@ is no:** A4M-tight-120 is effective on neither `T-shift` nor `T-over`.
 - `evaluation/verdict.py` → `comparison.json`; `evaluation/favored.py --config
   config/evaluation_test.yaml` → `favored.json`; `evaluation/figures_test.py` → `fig_mean_wait.png`,
   `fig_ratios.png`, `fig_targeted.png`, `fig_shift_days.png` (task 5.6).
-- `REPORT.md`: Phases 4 and 5 added.
+- `REPORT.md`: the revised strategy, its setup and its tests (task 5.7).
 
 ### 10.8 Open questions
 
