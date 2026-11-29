@@ -3,7 +3,7 @@
 Status tracker for [PLAN.md](PLAN.md). It records status, decisions and results only; no task
 lengths or dates beyond the change log.
 
-**Current phase:** 5, five-day tests (pilot passed; task 5.5 running, 18 of 30 runs done). Phase 4 complete (setup setting A4-tight-120). Phase 3 complete (3.7 skipped on request); answer to SPEC §1: no (SPEC §8.6)
+**Current phase:** 5, five-day tests (all 30 runs done; next task 5.6, the analysis). Phase 4 complete (setup setting A4-tight-120). Phase 3 complete (3.7 skipped on request); answer to SPEC §1: no (SPEC §8.6)
 
 ## Phase tracker
 
@@ -41,7 +41,7 @@ lengths or dates beyond the change log.
 | 5.2 Test workloads (`T`) | done | 9 workloads `T-nat`, `T-shift`, `T-over` × seeds 1–3 from weeks 13–23 without `N`; warm start, 12 h lead-in, five measured days, 24 h lead-out. Measured jobs: nat 16.2k–19.4k, shift 32.8k–36.7k, over 15.6k–19.4k (whole workloads 21.1k–42.2k); measured memory load 0.89–0.95. `T-shift` thinned day by day, segments `day<d>:<key>…`; bursts numbered across its days. D workloads rebuild byte-identically. `results/workloads/T_days.csv`, `T_bursts.csv`; 244 tests pass |
 | 5.3 Medium-only policy (A4M) | done | `config/evaluation_test.yaml`: B1 and A4M-tight-120 (`candidates: [medium]`, states B1 and B1M, tight 2 h target, 120 min stabilization), 9 workloads, repeats on seed 1; the batch lists 30 runs. `sim/prepare_run.py` gives a run its own candidates' targets only. Slice check, first 36 h of `T-shift-s1` (`results/phase5/a4m_slice_check.json`): passed, 1,117 ticks on both sides, 4 switches applied, replay exact, only medium spells (2, both in the lead-in). 248 tests pass |
 | 5.4 Pilot | done | The six `T-shift-s1` runs (B1 and A4M-tight-120 with their repeats) ran at once and all passed at the first attempt; the A4M runs passed the adaptive checks with 8, 12 and 13 medium spells and no large state. Per run: 100–114 min real time, 1.82–1.86 GB peak memory, 251–254 MB disk, under half a core (`results/phase5/batches.jsonl`). Batch size: twelve at once, as in Phase 4. Pilot (one workload): mean wait B1 45–53 min, A4M 41–65 min, so `T-shift`'s noise band is 0.43; medium jobs 41–64 min under A4M against 95–118 under B1 |
-| 5.5 Test runs | running | 18 of 30 runs done, all passed at the first attempt (every seed-1 run with its repeats; `T-nat` 83–89 min, `T-over` 95–103 min each); the 12 seed-2 and seed-3 runs are running |
+| 5.5 Test runs | done | All 30 runs pass at the first attempt, none excluded (`results/phase5/metrics.csv`, `batches.jsonl`). Per run: `T-nat` 83–95 min, `T-over` 87–103 min, `T-shift` 100–149 min; peak memory 1.1–2.0 GB; disk 148–272 MB. All 15 A4M runs pass the adaptive checks: 6–20 medium spells each, every switch applied, replay exact, no large state |
 | 5.6 Analysis of the tests | pending | |
 | 5.7 Report | pending | `REPORT.md` brought up to date on request (2026-11-28), then refocused on the revised strategy on request (2026-11-29): the system parts still in use, the setup (Phase 4), the tests' design, progress and pilot, lessons, limitations, reproduction and a glossary. It is completed with the test results after 5.6 |
 
@@ -180,3 +180,4 @@ lengths or dates beyond the change log.
 | 2026-11-28 | `f0770a2` | 5.3: medium-only A4 (A4M) and the test config |
 | 2026-11-28 | `1971b6e` | REPORT.md: the experiment to date (Phases 1–5), with a glossary |
 | 2026-11-28 | `6d4843c` | 5.4: pilot on T-shift-s1; twelve runs at a time |
+| 2026-11-29 | `00cee46` | REPORT.md: refocus on the revised strategy (Phases 4–5) |

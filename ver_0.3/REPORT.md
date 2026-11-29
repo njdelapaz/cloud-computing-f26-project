@@ -9,9 +9,8 @@ The workloads and experiments of the earlier design are left out. §1 describes 
 the system the revised strategy still uses. All paths are relative to `ver_0.3/`, and the
 codes are explained in §9.
 
-**Status, 2026-11-29.** The setup is complete. In the tests, the workloads, the tested policy
-and the pilot are done. 18 of the 30 test runs have finished, all passing their checks, and
-the last 12 are running. The test results, and so the answer, are not in yet.
+**Status, 2026-11-29.** The setup is complete. In the tests, all 30 runs have finished and
+passed their checks. Their analysis, and so the answer, is next.
 
 ## Summary
 
@@ -36,7 +35,7 @@ B1 and holds it for a stabilization period before it can boost again.
 - **A spell rarely clears the backlog.** Under a standing queue the policy cycles every
   190 minutes.
 
-**Tests (Phase 5, running).** The medium-only variant, **A4M-tight-120**, is tested against
+**Tests (Phase 5, runs done).** The medium-only variant, **A4M-tight-120**, is tested against
 plain B1 on nine five-day workloads from April to June: 30 runs. It passes on a workload kind
 only if it beats B1 beyond noise on every judged seed with the guards holding. The pilot on
 one workload (`T-shift-s1`) found a noise band of 0.43 there. On that workload, medium jobs
@@ -236,7 +235,7 @@ only the medium-only variant (T-A), and use plain B1 as the bar (T-B).
 | 5.2 Test workloads | done | 9 workloads, measured memory load 0.89–0.95. The `D` workloads still rebuild byte-identically. |
 | 5.3 Medium-only policy | done | `config/evaluation_test.yaml`. Slice check passed (§1). |
 | 5.4 Pilot | done | B1 and A4M on `T-shift-s1` with their repeats (6 runs, at once): all passed; 100–114 min, under 1.9 GB and half a core each. Batch size twelve. |
-| 5.5 Test runs | running | 18 of 30 done, all passed at the first attempt: every seed-1 run with its repeats (`T-nat` 83–89 min, `T-over` 95–103 min each). The 12 seed-2 and seed-3 runs are running. |
+| 5.5 Test runs | done | All 30 passed at the first attempt (`results/phase5/metrics.csv`). `T-nat` 83–95 min, `T-over` 87–103 min, `T-shift` 100–149 min each. Every A4M run had only medium spells (6–20 each). |
 | 5.6 Analysis | pending | the answer by SPEC §10.6, targeted jobs, figures |
 | 5.7 Report | pending | this report, completed with the test results |
 
@@ -345,7 +344,7 @@ Tests (Phase 5; `config/evaluation_test.yaml`):
 ```
 
 Run sizes: a two-day `D` run takes 1–2.5 hours and up to 1.5 GB. A five-day `T` run takes
-83–114 min and under 1.9 GB. Twelve run at once.
+83–149 min and up to 2.0 GB. Twelve run at once.
 
 ## 8. Where things are
 

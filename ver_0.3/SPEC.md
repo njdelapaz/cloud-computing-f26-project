@@ -1637,6 +1637,11 @@ the first 36 h of `T-shift-s1` under A4M: passed.
   against 95–118 min under B1.
 - **Parallel runs:** twelve at a time, as in Phase 4. At `T-shift`'s peak that is about
   22 GB of the host's 62 GB and under 5 of its 32 cores.
+- **Test runs** (2026-11-29): all 30 runs passed at the first attempt; the 24 after the pilot
+  ran twelve at a time in 4 h 8 min. Real time per run: `T-nat` 83–95 min, `T-over` 87–103,
+  `T-shift` 100–149 (`T-shift-s3`, the largest, 143–149). Peak memory 1.1–2.0 GB, disk
+  148–272 MB. All 15 A4M runs passed the adaptive checks, with 6–20 medium spells each and no
+  tick in the large state. Metrics: `results/phase5/metrics.csv`.
 - **Checks and reruns:** §8.4, as in Phase 4. A4M runs must also pass the adaptive checks:
   every tick logged on both sides, every switch applied, replay exact, and no large spell.
 
