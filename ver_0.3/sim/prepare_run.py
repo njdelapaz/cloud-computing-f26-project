@@ -122,7 +122,8 @@ def load_triggers(path: Path) -> dict:
 
 PARAM_KEYS = ("n_min", "p_enter", "p_exit", "persist_ticks", "dwell_s", "state_config",
               "quantiles", "signal", "window_s", "n_min_arrivals",
-              "candidates", "targets_s", "min_share", "active_s", "stable_s")
+              "candidates", "targets_s", "min_share", "active_s", "stable_s",
+              "promote_after_s", "top_priority")
 
 
 def resolve_triggers(trig: dict, overrides: dict | None = None) -> dict:
@@ -259,6 +260,14 @@ def prepare_run(run_dir: Path, events: Path, accounts: Path, priority: Path,
                                  triggers, trigger_overrides)
         with open(etc / "sim.conf", "a") as f:
             f.write("\n".join(lines) + "\n")
+        params_path = run_dir / "policy" / "params.json"
+        params = json.loads(params_path.read_text()) if params_path.exists() else {}
+        if params.get("signal") == "starvation":
+            # SR (SPEC §11.6): only jobs at or above the promoted priority reserve, and only
+            # they stop the main scheduler; the same number the policy promotes to.
+            with open(etc / "slurm.conf", "a") as f:
+                f.write("\n# Selective reservations (SPEC §11.6): only promoted jobs reserve\n"
+                        f"SchedulerParameters=bf_min_prio_reserve={int(params['top_priority'])}\n")
     return run_dir
 
 

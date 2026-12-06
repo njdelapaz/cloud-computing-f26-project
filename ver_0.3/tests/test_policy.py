@@ -1,6 +1,6 @@
 """Tests for the queue-state policy (SPEC §6.4), the tick command and replay (SPEC §7)."""
 import json
-from dataclasses import replace
+from dataclasses import asdict, replace
 
 import pytest
 
@@ -395,3 +395,81 @@ def test_resolve_triggers_keeps_both_targets_for_full_a4():
     root = Path(__file__).resolve().parents[1]
     trig = resolve_triggers(load_triggers(root / "config/triggers_A4.yaml"), {"target_level": "tight"})
     assert trig["targets_s"] == {"medium": 2 * H, "large": 6 * H}
+
+
+# --- SR: selective reservations (SPEC §11.6, task 6.3) ---
+
+SR = Params.from_dict({"n_min": 1, "persist_ticks": 1, "state_config": {"base": "B1"},
+                       "initial_state": "base", "signal": "starvation",
+                       "promote_after_s": 14400, "top_priority": 1_000_000})
+
+
+def test_sr_promotes_at_the_threshold_and_not_before():
+    d, m = decide(0, {"small": 2}, Memory(state="base"), SR,
+                  over_threshold={"11": 14399, "12": 14400})
+    assert d.promoted_new == ["12"] and d.priorities == {"12": 1_000_240}
+    assert not d.switch and d.config == "B1" and d.state == "base"
+    assert m.promoted == {"12": 0}
+
+
+def test_sr_orders_promoted_jobs_oldest_first_and_resets_each_tick():
+    d, m = decide(0, {}, Memory(state="base"), SR, over_threshold={"5": 20000, "6": 15000})
+    assert d.priorities["5"] > d.priorities["6"]
+    d, m = decide(600, {}, m, SR, over_threshold={"5": 20600, "6": 15600})
+    assert d.promoted_new == [] and d.priorities == {"5": 1_000_000 + 20600 // 60,
+                                                     "6": 1_000_000 + 15600 // 60}
+
+
+def test_sr_promoted_job_stays_until_it_leaves_the_queue():
+    _, m = decide(0, {}, Memory(state="base"), SR, over_threshold={"5": 20000, "6": 15000})
+    d, m = decide(600, {}, m, SR, over_threshold={"6": 15600})      # 5 started
+    assert d.left == ["5"] and m.promoted == {"6": 0} and "5" not in d.priorities
+    d, m = decide(1200, {}, m, SR, over_threshold={"6": 16200, "7": 14400})
+    assert d.promoted_new == ["7"] and m.promoted == {"6": 0, "7": 1200}
+
+
+def test_sr_params_need_one_state_and_positive_settings():
+    with pytest.raises(ValueError, match="starvation"):
+        Params.from_dict({**asdict(SR), "state_config": {"base": "B1", "medium": "B1M"}})
+    with pytest.raises(ValueError, match="positive"):
+        Params.from_dict({**asdict(SR), "promote_after_s": 0})
+    with pytest.raises(ValueError, match="waits"):
+        decide(0, {}, Memory(state="base"), SR)
+
+
+def test_sr_tick_writes_priorities_last_and_replays(tmp_path):
+    (tmp_path / "params.json").write_text(json.dumps(asdict(SR)))
+    jobs = lambda t: [{"id": 1001, "qos": "large", "waited_s": 3600 + t, "priority": 900,
+                       "planned_start": 0},
+                      {"id": 1002, "qos": "small", "waited_s": 14000 + t, "priority": 800,
+                       "planned_start": 0},
+                      {"id": 1003, "qos": "medium", "waited_s": 50000 + t, "priority": 1_000_833,
+                       "planned_start": 1_700_000_000}]
+    for t in (0, 600, 1200):
+        (tmp_path / "state.json").write_text(json.dumps({"t_sim": t, "config": "B1",
+                                                         "waiting": jobs(t)}))
+        out = tick_run(tmp_path)
+    text = (tmp_path / "decision.json").read_text()
+    assert text.index('"config"') < text.index('"priorities"')       # the hook reads config first
+    assert out["config"] is None and set(out["priorities"]) == {"1002", "1003"}
+    log = [json.loads(l) for l in (tmp_path / "controller.jsonl").read_text().splitlines()]
+    assert log[0]["promoted_new"] == ["1003"] and log[1]["promoted_new"] == ["1002"]
+    assert log[1]["jobs"]["1003"]["planned_start"] == 1_700_000_000
+    assert "1001" not in log[2]["over_threshold"]
+    assert replay(tmp_path) == []
+
+
+def test_sr_promotion_summary():
+    from controller.summarize import sr_promotions
+    log = [{"t_sim": 0, "priorities": {"5": 1}, "promoted_new": ["5"], "over_threshold": {"5": 1},
+            "jobs": {"5": {"qos": "large", "planned_start": 0}}},
+           {"t_sim": 600, "priorities": {"5": 1, "6": 1}, "promoted_new": ["6"],
+            "over_threshold": {"5": 1, "6": 1},
+            "jobs": {"5": {"qos": "large", "planned_start": 99}, "6": {"qos": "small", "planned_start": 0}}},
+           {"t_sim": 1200, "priorities": {}, "promoted_new": [], "over_threshold": {}, "jobs": {}}]
+    s = sr_promotions(log, [(1, 1, 0), (2, 1, 1), (0, 0, 0)])
+    assert s["promoted"] == 2 and s["by_class"] == {"large": 1, "small": 1}
+    assert s["promoted_waiting_at_a_later_tick"] == 1 and s["planned_start_share"] == 1.0
+    assert s["asked_matches_simulator"] and s["set_plus_skipped_matches"]
+    assert s["priorities_skipped"] == 1
+    assert not sr_promotions(log, [(1, 1, 0), (1, 1, 0), (0, 0, 0)])["asked_matches_simulator"]

@@ -11,7 +11,9 @@ For A4 (SPEC §9.3) it also reports the spells: per state, how many and how many
 time in each phase, the class's median wait at the trigger and at the return, and how many
 spells started at the first armed tick after a stabilization period (the trigger was still
 holding). A4 statistics cover the first --window-h hours of ticks (default 168, a week; 84
-for the setup workloads D).
+for the setup workloads D). For SR (SPEC §11.6) it checks that the simulator got every tick's
+priorities (set, or skipped because the job had started) and reports the promotions: how
+many, by class, and how many held a planned start (a backfill reservation) while waiting.
 Writes RUN_DIR/../<run name>_summary.json next to the run.
 """
 from __future__ import annotations
@@ -78,6 +80,34 @@ def a4_spells(log: list[dict], t_end: int, persist_ticks: int) -> dict:
             "time_share_by_phase": {k: round(v / total, 3) for k, v in sorted(phase_time.items())}}
 
 
+def sr_promotions(log: list[dict], sim_prio: list[tuple[int, int, int]]) -> dict:
+    """SR promotions (SPEC §11.6, §11.7) from the controller log and the simulator's
+    (asked, set, skipped) per tick."""
+    asked = [len(r.get("priorities", {})) for r in log]
+    first, cls, planned = {}, {}, set()
+    for r in log:
+        for k in r.get("promoted_new", []):
+            first[k] = r["t_sim"]
+            cls[k] = r.get("jobs", {}).get(k, {}).get("qos")
+        for k, v in r.get("jobs", {}).items():
+            if k in first and (v.get("planned_start") or 0) > 0:
+                planned.add(k)
+    # a job promoted at its last tick before starting may never be seen waiting again
+    seen_again = {k for r in log for k in r.get("over_threshold", {}) if k in first
+                  and r["t_sim"] > first[k]}
+    by_cls = pd.Series(cls, dtype=object).value_counts().to_dict() if cls else {}
+    return {"promoted": len(first), "by_class": {str(k): int(v) for k, v in by_cls.items()},
+            "promoted_waiting_at_a_later_tick": len(seen_again),
+            "of_those_with_a_planned_start": len(planned & seen_again),
+            "planned_start_share": (len(planned & seen_again) / len(seen_again)
+                                    if seen_again else None),
+            "priorities_asked": int(sum(asked)),
+            "priorities_set": int(sum(s for _, s, _ in sim_prio)),
+            "priorities_skipped": int(sum(k for _, _, k in sim_prio)),
+            "asked_matches_simulator": asked == [a for a, _, _ in sim_prio],
+            "set_plus_skipped_matches": all(a == s + k for a, s, k in sim_prio)}
+
+
 def summarize(run_dir: Path, window_h: float = 168) -> dict:
     from sim.check_run import KNOWN_ISSUES, check
     run = ROOT / run_dir
@@ -87,6 +117,8 @@ def summarize(run_dir: Path, window_h: float = 168) -> dict:
     sim_ticks = re.findall(r"policy: tick t=(\d+) config=(\S+) decision=(\S+) command_ms=([\d.]+)", ctld)
     applied = re.findall(r"policy: switch (\S+) -> (\S+) \(policy\)", ctld)
     failed = len(re.findall(r"policy: tick t=\d+ command failed", ctld))
+    sim_prio = [tuple(int(x) for x in m) for m in
+                re.findall(r"priorities asked=(\d+) set=(\d+) skipped=(\d+)", ctld)]
 
     asked = [(r["state_before"], r["state"], r["config"]) for r in log if r["switch"]]
     df = pd.DataFrame(log)
@@ -158,9 +190,13 @@ def summarize(run_dir: Path, window_h: float = 168) -> dict:
     res["window_h"] = window_h
     if a4:
         res["a4"] = a4_spells(log, t_end, params.persist_ticks)
+    sr_ok = True
+    if params.signal == "starvation":
+        res["sr"] = sr_promotions(log, sim_prio)
+        sr_ok = res["sr"]["asked_matches_simulator"] and res["sr"]["set_plus_skipped_matches"]
     res["ok"] = bool(res["ticks_controller"] == res["ticks_simulator"] and failed == 0 and
                      res["applied_matches_asked"] and not res["replay_mismatches"] and
-                     not problems)
+                     not problems and sr_ok)
     out = run.parent / f"{run.name}_summary.json"
     out.write_text(json.dumps(res, indent=2) + "\n")
     return res

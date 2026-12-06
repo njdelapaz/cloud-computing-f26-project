@@ -1,0 +1,25 @@
+{
+  "ticks_controller": 1310,
+  "ticks_simulator": 1310,
+  "command_failures": 0,
+  "replay_mismatches": 0,
+  "run_problems": [],
+  "known_simulator_issues": [],
+  "command_ms_median": 40.1,
+  "sr": {
+    "promoted": 88,
+    "by_class": {
+      "large": 78,
+      "medium": 10
+    },
+    "promoted_waiting_at_a_later_tick": 86,
+    "of_those_with_a_planned_start": 86,
+    "planned_start_share": 1.0,
+    "priorities_asked": 3388,
+    "priorities_set": 3388,
+    "priorities_skipped": 0,
+    "asked_matches_simulator": true,
+    "set_plus_skipped_matches": true
+  },
+  "ok": true
+}

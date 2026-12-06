@@ -172,3 +172,40 @@ def test_built_replay_workload(d):
     assert meas["submit_s"].between(lo, hi - 1).all()
     assert m["keep_rate"] == pytest.approx(replay.keep_rate(CFG))
     assert 0.5 < m["achieved"]["rho"] < 1.3          # measured days, at the configured rate
+
+
+# --------------------------------------------------------------------------- Phase 6 policies
+
+def test_sr_run_reserves_only_for_promoted_jobs():
+    from sim.prepare_run import prepare_run
+    run = Path("results/_test/sr")
+    try:
+        out = prepare_run(run, ROOT / "sim/smoke/events.txt", ROOT / "sim/smoke/accounts.txt",
+                          ROOT / "config/priority/B1.conf", policy="adaptive",
+                          triggers=ROOT / "config/triggers_SR.yaml", cluster="htc32")
+        conf = (out / "etc/slurm.conf").read_text().splitlines()
+        params = json.loads((out / "policy/params.json").read_text())
+        assert [l for l in conf if l.startswith("SchedulerParameters=")] == \
+            [f"SchedulerParameters=bf_min_prio_reserve={params['top_priority']}"]
+        assert params["signal"] == "starvation" and params["promote_after_s"] == 14400
+        assert params["top_priority"] > 13_000           # above any B1 priority
+    finally:
+        shutil.rmtree(ROOT / "results/_test")
+
+
+@pytest.mark.parametrize("name, weight, max_age", [("W1", 10000, "1-0"), ("W2", 10000, "0-8"),
+                                                   ("W3", 20000, "0-4")])
+def test_wait_time_weights_change_only_the_age_keys(name, weight, max_age):
+    pr = ROOT / "config/priority"
+    conf = (pr / f"{name}.conf").read_text().splitlines()
+    b1 = (pr / "B1.conf").read_text().splitlines()
+    assert f"PriorityWeightAge={weight}" in conf
+    assert [l for l in conf if l.startswith("Priority") and "Age" not in l] == \
+        [l for l in b1 if l.startswith("Priority") and "Age" not in l]
+    static = dict(l.split("=", 1) for l in (pr / f"{name}.static").read_text().splitlines()
+                  if l and not l.startswith("#"))
+    b1s = dict(l.split("=", 1) for l in (pr / "B1.static").read_text().splitlines()
+               if l and not l.startswith("#"))
+    assert static["PriorityMaxAge"] == max_age
+    assert {k: v for k, v in static.items() if k != "PriorityMaxAge"} == \
+        {k: v for k, v in b1s.items() if k != "PriorityMaxAge"}

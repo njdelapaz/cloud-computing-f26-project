@@ -1,14 +1,18 @@
 """Queue-state policies. Pure functions, standard library only: this runs inside the simulator
 container (Python 3.10, no third-party packages) as well as on the host for tests and replay.
 
-Two rules, chosen by Params.signal:
+Three rules, chosen by Params.signal:
   "waiting", "arrivals"  A1-A3 (SPEC §6.4, §8.3): pick a configuration from the class mix of
                          the waiting queue or of recent arrivals, with hysteresis.
   "wait_target"          A4 (SPEC §9.3): favor medium or large for a fixed spell when the
                          median wait of its waiting jobs reaches its target, then return to
                          the baseline and hold it for a stabilization period.
+  "starvation"           SR (SPEC §11.6): never switch; promote each waiting job that has
+                         waited promote_after_s to top_priority plus its minutes waited, so
+                         promoted jobs lead the queue oldest first and are the only ones the
+                         backfill scheduler reserves for (bf_min_prio_reserve = top_priority).
 The policy keeps a small memory between ticks (state, candidate streak, last switch time,
-and for A4 the phase and when it ends).
+for A4 the phase and when it ends, and for SR the promoted jobs).
 """
 from __future__ import annotations
 
@@ -18,7 +22,7 @@ from dataclasses import asdict, dataclass, field
 CLASSES = ("small", "medium", "large")
 # Tie-break order when two classes have the same percentile (or, for A4, the same ratio).
 TIE_ORDER = ("large", "medium", "small")
-SIGNALS = ("waiting", "arrivals", "wait_target")
+SIGNALS = ("waiting", "arrivals", "wait_target", "starvation")
 PHASES = ("armed", "active", "stabilizing")
 BASE = "base"                          # A4's baseline state
 
@@ -48,6 +52,9 @@ class Params:
     min_share: float = 0.10            # class gate: share of all waiting jobs
     active_s: int | dict[str, int] = 3600     # favored spell, one value or one per state
     stable_s: int = 3600               # stabilization period after each spell
+    # SR (signal "starvation", SPEC §11.6):
+    promote_after_s: int = 14400       # a waiting job is promoted once it has waited this long
+    top_priority: int = 1_000_000      # promoted priority = top_priority + minutes waited
 
     def __post_init__(self) -> None:
         if self.signal not in SIGNALS:
@@ -56,6 +63,13 @@ class Params:
             raise ValueError("n_min and n_min_arrivals must be at least 1")
         if self.signal == "wait_target":
             self._check_wait_target()
+            return
+        if self.signal == "starvation":
+            if set(self.state_config) != {BASE} or self.initial_state != BASE:
+                raise ValueError(f"starvation: state_config must be exactly {{{BASE!r}: ...}} "
+                                 f"and the run must start in {BASE!r}")
+            if self.promote_after_s <= 0 or self.top_priority <= 0:
+                raise ValueError("starvation: promote_after_s and top_priority must be positive")
             return
         if None in (self.p_enter, self.p_exit, self.dwell_s, self.quantiles):
             raise ValueError("signals 'waiting' and 'arrivals' need p_enter, p_exit, dwell_s "
@@ -107,6 +121,7 @@ class Memory:
     last_switch_t: int | None = None
     phase: str = "armed"               # A4 only: armed, active or stabilizing
     phase_end_t: int | None = None     # A4 only: when the active or stabilizing phase ends
+    promoted: dict[str, int] = field(default_factory=dict)   # SR only: job id -> t promoted
 
     @classmethod
     def from_dict(cls, d: dict | None) -> "Memory":
@@ -133,6 +148,11 @@ class Decision:
     phase_before: str = ""
     phase: str = ""
     phase_left_s: int | None = None
+    # SR only
+    over_threshold: dict[str, int] = field(default_factory=dict)   # job id -> waited_s
+    promoted_new: list[str] = field(default_factory=list)
+    left: list[str] = field(default_factory=list)                  # promoted, no longer waiting
+    priorities: dict[str, int] = field(default_factory=dict)       # job id -> priority to set
 
 
 def percentile_rank(share: float, quantiles: list[float]) -> int:
@@ -142,8 +162,8 @@ def percentile_rank(share: float, quantiles: list[float]) -> int:
 
 
 def decide(t_sim: int, counts: dict[str, int], memory: Memory, params: Params,
-           waiting: int | None = None, median_wait_s: dict | None = None
-           ) -> tuple[Decision, Memory]:
+           waiting: int | None = None, median_wait_s: dict | None = None,
+           over_threshold: dict | None = None) -> tuple[Decision, Memory]:
     """One tick. Returns the decision record and the updated memory.
 
     counts: jobs per size class in the signal: waiting jobs (signals "waiting" and
@@ -155,6 +175,10 @@ def decide(t_sim: int, counts: dict[str, int], memory: Memory, params: Params,
         if median_wait_s is None:
             raise ValueError("the wait_target signal needs the median wait per class")
         return decide_wait_target(t_sim, counts, median_wait_s, memory, params)
+    if params.signal == "starvation":
+        if over_threshold is None:
+            raise ValueError("the starvation signal needs the waiting jobs' waits")
+        return decide_starvation(t_sim, counts, over_threshold, memory, params)
     counts = {c: int(counts.get(c, 0)) for c in CLASSES}
     n = sum(counts.values())
     if params.signal == "arrivals":
@@ -303,4 +327,33 @@ def decide_wait_target(t_sim: int, counts: dict[str, int], median_wait_s: dict,
     d.candidate, d.streak = cand, mem.streak
     mem.candidate, mem.streak = None, 0
     d.reason, d.phase, d.phase_left_s = reason, mem.phase, spell
+    return d, mem
+
+
+def decide_starvation(t_sim: int, counts: dict[str, int], waited: dict, memory: Memory,
+                      params: Params) -> tuple[Decision, Memory]:
+    """One tick of SPEC §11.6 (SR).
+
+    waited: job id -> waited_s for waiting jobs; only those that have waited at least
+    promote_after_s matter, so the caller may pass just those. Every such job is promoted (it
+    stays so while it waits) and gets priority top_priority + whole minutes waited, re-set at
+    every tick so the oldest stays first. A promoted job no longer waiting (started) leaves
+    the promoted set. The configuration never changes.
+    """
+    counts = {c: int(counts.get(c, 0)) for c in CLASSES}
+    over = {str(k): int(v) for k, v in waited.items() if int(v) >= params.promote_after_s}
+    mem = Memory(**asdict(memory))
+    mem.promoted = dict(memory.promoted)
+    left = sorted((k for k in mem.promoted if k not in over), key=int)
+    for k in left:
+        del mem.promoted[k]
+    new = sorted((k for k in over if k not in mem.promoted), key=int)
+    for k in new:
+        mem.promoted[k] = t_sim
+    prios = {k: params.top_priority + v // 60 for k, v in sorted(over.items(), key=lambda x: int(x[0]))}
+    d = Decision(t_sim=t_sim, waiting=sum(counts.values()), counts=counts,
+                 state_before=mem.state, state=mem.state, config=params.state_config[mem.state],
+                 over_threshold=over, promoted_new=new, left=left, priorities=prios)
+    d.reason = (f"promoted {len(mem.promoted)} ({len(new)} new, {len(left)} left the queue); "
+                f"threshold {params.promote_after_s}s")
     return d, mem

@@ -9,12 +9,14 @@ POLICY_DIR holds:
   memory.json    policy memory between ticks (read and rewritten)
   arrivals_history.json  running submission totals of recent ticks (arrivals signal only)
 With the wait_target signal (A4), the median waited_s of each class's waiting jobs is taken
-from the snapshot as well.
+from the snapshot as well. With the starvation signal (SR, SPEC §11.6), the waits of the jobs
+that have waited at least promote_after_s are, and decision.json gets their priorities.
   decision.json  this tick's decision for the simulator (output)
   controller.jsonl  one record per tick (appended)
 
 decision.json: {"t_sim": ..., "config": "<id>" or null, "reason": "..."}; config is set only
-when the policy switches. Standard library only (runs under the container's Python 3.10).
+when the policy switches. SR adds "priorities": {"<job id>": <priority>, ...}, last, for the
+simulator to set directly. Standard library only (runs under the container's Python 3.10).
 """
 from __future__ import annotations
 
@@ -48,6 +50,19 @@ def median_waits_from_snapshot(state: dict) -> dict[str, float | None]:
         if q in waited:
             waited[q].append(float(job.get("waited_s", 0)))
     return {c: (statistics.median(v) if v else None) for c, v in waited.items()}
+
+
+def over_threshold_from_snapshot(state: dict, after_s: int) -> dict[str, dict]:
+    """The waiting jobs that have waited at least after_s: id -> waited_s, qos, priority and
+    planned start (0 when backfill has not reserved for the job)."""
+    out = {}
+    for job in state.get("waiting", []):
+        w = int(job.get("waited_s", 0))
+        if w >= after_s:
+            out[str(job["id"])] = {"waited_s": w, "qos": job.get("qos"),
+                                   "priority": job.get("priority"),
+                                   "planned_start": job.get("planned_start", 0)}
+    return out
 
 
 def arrivals_from_totals(history: list, t: int, submitted: dict, window_s: int
@@ -101,9 +116,19 @@ def run(policy_dir: Path) -> dict:
     elif params.signal == "wait_target":
         d, memory = decide(t, waiting, memory, params,
                            median_wait_s=median_waits_from_snapshot(state))
+    elif params.signal == "starvation":
+        jobs = over_threshold_from_snapshot(state, params.promote_after_s)
+        d, memory = decide(t, waiting, memory, params,
+                           over_threshold={k: v["waited_s"] for k, v in jobs.items()})
+        # for the promotion statistics: each such job's class, its priority before this tick's
+        # setting, and its planned start (SPEC §11.7)
+        extra = {"jobs": {k: {"qos": v["qos"], "priority": v["priority"],
+                              "planned_start": v["planned_start"]} for k, v in jobs.items()}}
     else:
         d, memory = decide(t, waiting, memory, params)
     out = {"t_sim": d.t_sim, "config": d.config if d.switch else None, "reason": d.reason}
+    if params.signal == "starvation":
+        out["priorities"] = d.priorities          # last: the simulator reads config first
     write_json(policy_dir / "decision.json", out)
     write_json(mem_path, asdict(memory))
     rec = asdict(d)

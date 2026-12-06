@@ -1,0 +1,19 @@
+{
+  "job": 1446,
+  "snapshots": 4201,
+  "snapshots_while_waiting": 4,
+  "priority_after_event": [
+    2000000
+  ],
+  "held_a_planned_start": true,
+  "first_planned_start": 1709383066,
+  "started": 1709381815,
+  "wait_h": 0.21916666666666668,
+  "wait_h_under_b1": 2.5816666666666666,
+  "other_waiting_jobs_with_a_planned_start": 0,
+  "event_log_set": true,
+  "event_log_skipped_running": true,
+  "run_problems": [],
+  "started_by_planned_start": true,
+  "ok": true
+}

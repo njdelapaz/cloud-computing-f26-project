@@ -2,13 +2,23 @@
 # R-0303 (config/replay.yaml) on the htc32 cluster (config/clusters.yaml).
 #   .venv/bin/python -m evaluation.metrics --config config/evaluation_sr_initial.yaml RUN WORKLOAD
 #   .venv/bin/python -m evaluation.metrics --config config/evaluation_sr_initial.yaml --collect
-# Task 6.2 sets the metrics. The policies (W1-W3 and SR-4), the repeats and what sim/batch.py
-# needs to run them come with tasks 6.3 and 6.4.
+# Task 6.2 set the metrics and task 6.3 the policies; what sim/batch.py needs to run replay
+# workloads on htc32 (the cluster, each workload's own time_start) comes with task 6.4.
 
 cluster: htc32
-policies: {}                 # W1, W2, W3 and SR-4: task 6.3
+policies:                    # SPEC §11.5, §11.6
+  W1: {kind: static, priority: W1}       # age 10,000 over 24 h
+  W2: {kind: static, priority: W2}       # age 10,000 over 8 h
+  W3: {kind: static, priority: W3}       # age 20,000 over 4 h
+  SR-4: {kind: adaptive, priority: B1, triggers: triggers_SR.yaml}   # promote at 4 h
 
 workloads: [R-0303-s1, R-0303-s2, R-0303-s3]
+
+# Noise band (SPEC §11.8): W2 and SR-4 three times on R-0303-s1, the matrix run and two more.
+repeats:
+  policies: [W2, SR-4]
+  workloads: [R-0303-s1]
+  roles: [repeat, repeat2]
 
 run_root: results/phase6/runs
 log: results/phase6/batches.jsonl

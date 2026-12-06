@@ -2,9 +2,10 @@
 
 Usage: python3 -m controller.replay POLICY_DIR
 
-Re-runs controller.policy.decide over the counts (and, for A4, the median waits) logged in
-controller.jsonl, starting from the initial memory, and checks that every tick's state,
-switch, configuration and candidate match, and for A4 the phase and its time left.
+Re-runs controller.policy.decide over the counts (for A4, the median waits; for SR, the waits
+of the jobs past the threshold) logged in controller.jsonl, starting from the initial memory,
+and checks that every tick's state, switch, configuration and candidate match, for A4 the
+phase and its time left, and for SR the promotions and the priorities asked for.
 """
 from __future__ import annotations
 
@@ -25,10 +26,13 @@ def replay(policy_dir: Path) -> list[str]:
         # with the arrivals signal, counts are arrivals and the gate also needs the waiting total
         d, memory = decide(rec["t_sim"], rec["counts"], memory, params,
                            waiting=rec["waiting"] if params.signal == "arrivals" else None,
-                           median_wait_s=rec.get("median_wait_s"))
+                           median_wait_s=rec.get("median_wait_s"),
+                           over_threshold=rec.get("over_threshold"))
         keys = ("state", "switch", "config", "candidate")
         if params.signal == "wait_target":
             keys += ("phase", "phase_left_s")
+        if params.signal == "starvation":
+            keys += ("promoted_new", "left", "priorities")
         for key in keys:
             if getattr(d, key) != rec[key]:
                 mismatches.append(f"tick {i} (t={rec['t_sim']}): {key} replay={getattr(d, key)!r} "

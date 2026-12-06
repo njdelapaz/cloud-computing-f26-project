@@ -63,7 +63,7 @@ index 5603efb2d6..9fabb0cdef 100644
  
  /* simulator configuration */
 diff --git a/contribs/sim/sim_events.c b/contribs/sim/sim_events.c
-index 6bd53ffe45..46a1aaf547 100644
+index 6bd53ffe45..65f4e1ab42 100644
 --- a/contribs/sim/sim_events.c
 +++ b/contribs/sim/sim_events.c
 @@ -56,6 +56,7 @@ void sim_insert_event2(sim_event_t * event)
@@ -82,21 +82,24 @@ index 6bd53ffe45..46a1aaf547 100644
              sim_n_cyclic_events--;
              break;
          default:
-@@ -379,6 +381,8 @@ int sim_insert_event_by_cmdline(char *cmdline) {
+@@ -379,6 +381,10 @@ int sim_insert_event_by_cmdline(char *cmdline) {
  			++iarg;
  			if(xstrcmp(event_argv[iarg], "submit_batch_job")==0) {
  				event->type = SIM_SUBMIT_BATCH_JOB;
 +			} else if(xstrcmp(event_argv[iarg], "set_priority_config")==0) {
 +				event->type = SIM_SET_PRIORITY_CONFIG;
++			} else if(xstrcmp(event_argv[iarg], "set_job_priority")==0) {
++				event->type = SIM_SET_JOB_PRIORITY;
  			}
  		}
  	}
-@@ -410,6 +414,17 @@ int sim_insert_event_by_cmdline(char *cmdline) {
+@@ -410,6 +416,18 @@ int sim_insert_event_by_cmdline(char *cmdline) {
  	// parse event details
  	if(event->type == SIM_SUBMIT_BATCH_JOB) {
  		event->payload = sim_submit_batch_job_get_payload(event_details);
-+	} else if(event->type == SIM_SET_PRIORITY_CONFIG) {
-+		/* payload: configuration id, trimmed */
++	} else if(event->type == SIM_SET_PRIORITY_CONFIG ||
++		  event->type == SIM_SET_JOB_PRIORITY) {
++		/* payload, trimmed: a configuration id, or "<job id> <priority>" */
 +		char *id = xstrdup(event_details ? event_details : "");
 +		char *p = id, *e;
 +		while (*p == ' ' || *p == '\t')
@@ -110,24 +113,25 @@ index 6bd53ffe45..46a1aaf547 100644
  
  	//xfree(event_details);
 diff --git a/contribs/sim/sim_events.h b/contribs/sim/sim_events.h
-index 6d6440413f..5a75feb443 100644
+index 6d6440413f..af5e31e64e 100644
 --- a/contribs/sim/sim_events.h
 +++ b/contribs/sim/sim_events.h
-@@ -18,6 +18,8 @@ typedef enum {
+@@ -18,6 +18,9 @@ typedef enum {
  	SIM_ACCOUNTING_UPDATE,
  	SIM_PRIORITY_DECAY,
  	SIM_SET_DB_INDEX,
 +	SIM_POLICY_TICK,		/* ver_0.3 policy hook: periodic tick (cyclic) */
 +	SIM_SET_PRIORITY_CONFIG,	/* ver_0.3 policy hook: fixed-time switch */
++	SIM_SET_JOB_PRIORITY,		/* ver_0.3 policy hook: fixed-time job priority (SPEC §11.7) */
  } sim_event_type_t;
  
  typedef struct sim_event_submit_batch_job {
 diff --git a/contribs/sim/sim_policy.c b/contribs/sim/sim_policy.c
 new file mode 100644
-index 0000000000..eb4fd97da1
+index 0000000000..a01292303f
 --- /dev/null
 +++ b/contribs/sim/sim_policy.c
-@@ -0,0 +1,416 @@
+@@ -0,0 +1,524 @@
 +/*
 + * ver_0.3 policy hook (SPEC §7): a periodic policy tick and an in-place switch of the
 + * priority configuration (PriorityWeight* values and the size-QOS priorities).
@@ -141,6 +145,13 @@ index 0000000000..eb4fd97da1
 + *   InitialConfig      id of the configuration the run starts with
 + * Events file: "-dt <s> -e set_priority_config | <id>" applies <id> at a fixed time.
 + * With PolicyDir set, every submission is also counted by QOS (SPEC §8.3).
++ *
++ * Phase 6 (SPEC §11.7): the snapshot also gives each waiting job's priority and planned start
++ * (start_time, which backfill sets when it reserves for the job; 0 when none). decision.json
++ * may carry "priorities": {"<job id>": <priority>, ...}; each listed job that is still pending
++ * gets that priority set directly (as scontrol update JobId=.. Priority=.. does, so multifactor
++ * leaves it fixed). Events file: "-dt <s> -e set_job_priority | <job id> <priority>" does the
++ * same for one job at a fixed time.
 + */
 +
 +extern int64_t simulator_start_time;
@@ -425,13 +436,15 @@ index 0000000000..eb4fd97da1
 +			time_t submit = (job_ptr->details && job_ptr->details->submit_time) ?
 +					job_ptr->details->submit_time : now;
 +			fprintf(f, "%s{\"id\":%u,\"qos\":\"%s\",\"cpus\":%u,\"mem_mb\":%" PRIu64
-+				",\"timelimit_min\":%u,\"account\":\"%s\",\"waited_s\":%ld}",
++				",\"timelimit_min\":%u,\"account\":\"%s\",\"waited_s\":%ld"
++				",\"priority\":%u,\"planned_start\":%ld}",
 +				first ? "" : ",", job_ptr->job_id,
 +				(job_ptr->qos_ptr && job_ptr->qos_ptr->name) ?
 +					job_ptr->qos_ptr->name : "",
 +				cpus, mem, job_ptr->time_limit,
 +				job_ptr->account ? job_ptr->account : "",
-+				(long) (now - submit));
++				(long) (now - submit), job_ptr->priority,
++				(job_ptr->start_time > now) ? (long) job_ptr->start_time : 0L);
 +			first = false;
 +		} else if (IS_JOB_RUNNING(job_ptr) && job_ptr->node_bitmap) {
 +			int idx = bit_ffs(job_ptr->node_bitmap);
@@ -461,6 +474,104 @@ index 0000000000..eb4fd97da1
 +	}
 +	xfree(tmp);
 +	return 0;
++}
++
++/* Set one pending job's priority directly (caller holds the job write lock). Returns 1 when
++ * set, 0 when the job is unknown or no longer pending. */
++static int _policy_set_job_prio(uint32_t id, uint32_t prio)
++{
++	job_record_t *job_ptr = find_job_record(id);
++
++	if (!job_ptr || !IS_JOB_PENDING(job_ptr))
++		return 0;
++	job_ptr->priority = prio;
++	job_ptr->direct_set_prio = 1;
++	if (job_ptr->priority_array && job_ptr->part_ptr_list) {
++		int n = list_count(job_ptr->part_ptr_list);
++		for (int i = 0; i < n; i++)
++			job_ptr->priority_array[i] = prio;
++	}
++	return 1;
++}
++
++/* Apply decision.json's "priorities" map (SPEC §11.7). Counts the jobs asked for, set, and
++ * skipped (started or gone since the snapshot). A missing file or map asks for none. */
++static void _policy_apply_priorities(const char *path, int *asked, int *set, int *skipped)
++{
++	slurmctld_lock_t job_write_lock = { .job = WRITE_LOCK, .part = READ_LOCK };
++	FILE *f = fopen(path, "r");
++	char *buf, *p, *end;
++	long len;
++
++	*asked = *set = *skipped = 0;
++	if (!f)
++		return;
++	fseek(f, 0, SEEK_END);
++	len = ftell(f);
++	fseek(f, 0, SEEK_SET);
++	buf = xmalloc(len + 1);
++	len = fread(buf, 1, len, f);
++	fclose(f);
++	buf[len] = '\0';
++	p = strstr(buf, "\"priorities\":");
++	if (!p)
++		goto done;
++	p += 13;
++	while (*p == ' ')
++		p++;
++	if (*p != '{')
++		goto done;	/* null: none */
++	p++;
++	lock_slurmctld(job_write_lock);
++	while (1) {
++		unsigned long id, prio;
++
++		while (*p == ' ' || *p == ',' || *p == '\n')
++			p++;
++		if (*p != '"')
++			break;	/* '}' or malformed: stop */
++		id = strtoul(p + 1, &end, 10);
++		if (end == p + 1 || *end != '"')
++			break;
++		p = end + 1;
++		while (*p == ' ')
++			p++;
++		if (*p != ':')
++			break;
++		p++;
++		prio = strtoul(p, &end, 10);
++		if (end == p)
++			break;
++		p = end;
++		(*asked)++;
++		if (_policy_set_job_prio((uint32_t) id, (uint32_t) prio))
++			(*set)++;
++		else
++			(*skipped)++;
++	}
++	unlock_slurmctld(job_write_lock);
++	if (*p != '}')
++		error("policy: malformed priorities in %s after %d entries", path, *asked);
++done:
++	xfree(buf);
++}
++
++/* Scheduled event "set_job_priority | <job id> <priority>" (the apply test, SPEC §11.7). */
++extern void sim_policy_set_job_priority_event(const char *payload)
++{
++	slurmctld_lock_t job_write_lock = { .job = WRITE_LOCK, .part = READ_LOCK };
++	unsigned long id = 0, prio = 0;
++	int ok;
++
++	if (!payload || sscanf(payload, "%lu %lu", &id, &prio) != 2) {
++		error("policy: bad set_job_priority payload '%s'", payload ? payload : "");
++		return;
++	}
++	lock_slurmctld(job_write_lock);
++	ok = _policy_set_job_prio((uint32_t) id, (uint32_t) prio);
++	unlock_slurmctld(job_write_lock);
++	info("policy: scheduled priority job %lu -> %lu %s", id, prio,
++	     ok ? "set" : "skipped (not pending)");
 +}
 +
 +/* Read the "config" field of decision.json: NULL for null or a missing file. */
@@ -499,7 +610,7 @@ index 0000000000..eb4fd97da1
 +	char *decision = _policy_path("decision.json");
 +	char *cfg = NULL;
 +	int64_t t0, t1;
-+	int status;
++	int status, asked = 0, set = 0, skipped = 0;
 +
 +	(void) unlink(decision);
 +	if (_policy_write_state(state, now))
@@ -515,9 +626,10 @@ index 0000000000..eb4fd97da1
 +	cfg = _policy_read_decision(decision);
 +	if (cfg && xstrcmp(cfg, sim_policy_current))
 +		(void) sim_policy_apply_config(cfg, "policy");
-+	info("policy: tick t=%ld config=%s decision=%s command_ms=%.1f", (long) now,
-+	     sim_policy_current ? sim_policy_current : "?", cfg ? cfg : "hold",
-+	     (t1 - t0) / 1000.0);
++	_policy_apply_priorities(decision, &asked, &set, &skipped);
++	info("policy: tick t=%ld config=%s decision=%s command_ms=%.1f priorities asked=%d set=%d skipped=%d",
++	     (long) now, sim_policy_current ? sim_policy_current : "?", cfg ? cfg : "hold",
++	     (t1 - t0) / 1000.0, asked, set, skipped);
 +done:
 +	xfree(cfg);
 +	xfree(state);
@@ -545,7 +657,7 @@ index 0000000000..eb4fd97da1
 +	}
 +}
 diff --git a/contribs/sim/slurmctld_controller.c b/contribs/sim/slurmctld_controller.c
-index 7fdd5867ea..1fee005faa 100644
+index 7fdd5867ea..4e184d7707 100644
 --- a/contribs/sim/slurmctld_controller.c
 +++ b/contribs/sim/slurmctld_controller.c
 @@ -29,6 +29,7 @@ extern void sim_slurmctld_event_main_loop();
@@ -572,7 +684,7 @@ index 7fdd5867ea..1fee005faa 100644
  				submit_job((sim_event_submit_batch_job_t*)event->payload);
  				event_ended(SUBMIT_JOB_SSIM_RT_EVENT);
  				break;
-@@ -540,6 +543,15 @@ int64_t sim_events_loop()
+@@ -540,6 +543,19 @@ int64_t sim_events_loop()
  				}
  				sim_insert_event(event->when + 5*USEC_IN_SEC, SIM_SET_DB_INDEX,NULL);
  				break;
@@ -583,6 +695,10 @@ index 7fdd5867ea..1fee005faa 100644
 +				break;
 +			case SIM_SET_PRIORITY_CONFIG:
 +				(void) sim_policy_apply_config((char *) event->payload, "scheduled");
++				xfree(event->payload);
++				break;
++			case SIM_SET_JOB_PRIORITY:
++				sim_policy_set_job_priority_event((char *) event->payload);
 +				xfree(event->payload);
 +				break;
  			default:

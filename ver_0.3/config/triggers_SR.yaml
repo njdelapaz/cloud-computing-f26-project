@@ -1,0 +1,14 @@
+# SR-4: selective reservations (SPEC §11.6; task 6.3). Standalone: none of A1-A4's settings
+# apply. The configuration never changes; the controller promotes every waiting job that has
+# waited promote_after_s by setting its priority to top_priority plus its minutes waited.
+# sim/prepare_run.py also writes SchedulerParameters=bf_min_prio_reserve=<top_priority>, so
+# only promoted jobs get backfill reservations.
+signal: starvation
+tick_s: 600
+n_min: 1                 # not used by SR (Params needs it)
+persist_ticks: 1         # not used by SR
+initial_state: base
+state_config:
+  base: B1               # B1's weights; promoted jobs are lifted above any B1 priority (13,000)
+promote_after_s: 14400   # 4 h, the same for every class (R-E: one setting, not tuned)
+top_priority: 1000000
