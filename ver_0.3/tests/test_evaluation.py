@@ -473,3 +473,74 @@ def test_starvation_on_the_r0303_b1_run_matches_spec_11_3():
     acc = run_accounts(run, "R-0303-s1", SR_CFG, jobs).set_index(["qos", "account"])
     assert acc.loc[("large", "account098"), "jobs_over_4h"] == 45
     assert acc.loc[("small", "account001"), "jobs_over_4h"] == 50
+
+
+# --- Phase 6: the initial test's choice of the bar and SR-4 against it (SPEC §11.8, task 6.6) ---
+
+from evaluation import starvation as sv  # noqa: E402
+
+SV_CFG = {**SR_CFG, "workloads": ["R-x-s1", "R-x-s2"], "noise_workload": "R-x-s1"}
+
+
+def sv_row(wl, pol, role="matrix", tails=(5.0, 5.0, 20.0), means=(10.0, 20.0, 60.0), util=0.7, jain=0.5):
+    r = {"workload": wl, "policy": pol, "role": role, "ok": True, "util": util, "jain_bsld": jain,
+         "wait_mean_min": 15.0}
+    for q, t, mn in zip(sv.SIZES, tails, means):
+        r[f"wait_tail_h_{q}"], r[f"wait_mean_min_{q}"] = t, mn
+    return r
+
+
+def sv_table(extra=()):
+    rows = [sv_row("R-x-s1", "W2"), sv_row("R-x-s1", "W2", "repeat", tails=(6.0, 5.0, 21.0)),
+            sv_row("R-x-s1", "W2", "repeat2", tails=(4.0, 5.0, 19.0)),
+            sv_row("R-x-s1", "SR-4", tails=(5.0, 5.0, 20.0)), sv_row("R-x-s1", "SR-4", "repeat", tails=(5.5, 5.0, 20.0)),
+            sv_row("R-x-s1", "SR-4", "repeat2", tails=(4.5, 5.0, 20.0)), sv_row("R-x-s2", "W2")]
+    return pd.DataFrame(rows + list(extra))
+
+
+def test_sv_noise_bands_take_the_larger_relative_range():
+    b = sv.noise_bands(sv_table(), SV_CFG)
+    assert b["small"]["band"] == pytest.approx((6 - 4) / 5)             # W2's 0.4 beats SR-4's 0.2
+    assert b["medium"]["band"] == 0 and b["large"]["band"] == pytest.approx(2 / 20)
+    assert b["mean_band"] == pytest.approx((0.4 + 0 + 0.1) / 3)
+
+
+def test_sv_guard_has_a_ten_minute_floor():
+    g = SV_CFG["guards"]
+    ref = pd.Series(sv_row("w", "W2", means=(4.0, 20.0, 60.0)))
+    ok = pd.Series(sv_row("w", "X", means=(12.0, 24.0, 60.0)))           # small 3x but only 8 min more
+    bad = pd.Series(sv_row("w", "X", means=(4.0, 20.0, 80.0)))           # large 33% and 20 min more
+    assert all(sv.guards(ok, ref, g).values())
+    assert sv.guards(bad, ref, g) == {"wait_small": True, "wait_medium": True, "wait_large": False,
+                                      "utilization": True, "jain": True}
+    worse_util = pd.Series(sv_row("w", "X", util=0.68))
+    assert not sv.guards(worse_util, ref, g)["utilization"]
+
+
+def test_sv_choice_lowest_score_and_ties():
+    extra = [sv_row("R-x-s1", "W1", tails=(4.0, 5.0, 20.0)), sv_row("R-x-s2", "W1", tails=(4.0, 5.0, 20.0)),
+             sv_row("R-x-s1", "W3", tails=(2.0, 5.0, 20.0)), sv_row("R-x-s2", "W3", tails=(2.0, 5.0, 20.0))]
+    df = sv_table(extra)
+    s = sv.w_scores(df, SV_CFG)
+    assert s["W2"]["score"] == pytest.approx(1.0) and s["W1"]["score"] < 1 and s["W3"]["score"] < s["W1"]["score"]
+    c = sv.choose(s, 0.0, ["W1", "W2", "W3"])
+    assert c["pick"] == "W3" and c["tied_with_it"] == ["W3"]
+    c = sv.choose(s, 0.5, ["W1", "W2", "W3"])                            # all within 50%: the mildest wins
+    assert c["tied_with_it"] == ["W1", "W2", "W3"] and c["pick"] == "W1"
+    s["W1"]["guard_failures"] = 2                                         # ... unless it fails more guards
+    assert sv.choose(s, 0.5, ["W1", "W2", "W3"])["pick"] == "W2"
+
+
+def test_sv_outcome_better_worse_neither():
+    bands = {"small": {"band": 0.2}, "medium": {"band": 0.2}, "large": {"band": 0.1}}
+    bar = pd.Series(sv_row("w", "W2", tails=(5.0, 1.0, 20.0)))           # medium calm: not judged
+    better = pd.Series(sv_row("w", "SR-4", tails=(3.0, 9.0, 20.5)))
+    r = sv.outcome(better, bar, bands, SV_CFG)
+    assert r["verdict"] == "better" and r["classes_better"] == ["small"] and r["tail_relative"]["medium"] is None
+    worse = pd.Series(sv_row("w", "SR-4", tails=(3.0, 1.0, 25.0)))
+    assert sv.outcome(worse, bar, bands, SV_CFG)["verdict"] == "worse"
+    neither = pd.Series(sv_row("w", "SR-4", tails=(4.5, 1.0, 21.0)))
+    assert sv.outcome(neither, bar, bands, SV_CFG)["verdict"] == "neither"
+    guard = pd.Series(sv_row("w", "SR-4", tails=(3.0, 1.0, 20.0), means=(10.0, 20.0, 90.0)))
+    r = sv.outcome(guard, bar, bands, SV_CFG)
+    assert r["verdict"] == "worse" and r["guards_failed"] == ["wait_large"]

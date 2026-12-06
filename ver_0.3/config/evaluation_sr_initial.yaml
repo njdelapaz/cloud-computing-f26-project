@@ -48,6 +48,11 @@ metrics:
     over_h: [4, 8]           # starved jobs: waiting over 4 h (SR-4's threshold) and over 8 h
     account_min_jobs: 5      # Jain over accounts within a class: accounts with 5 or more jobs in it
 
+# The choice of the bar and SR-4 against it (SPEC §11.8; evaluation/starvation.py, task 6.6)
+bar_candidates: [W1, W2, W3]  # in order from the mildest age rate: ties go to the first
+reference: W2                # the W scores are taken against W2
+tested: SR-4
+noise_workload: R-0303-s1    # W2 and SR-4 run three times here (matrix, repeat, repeat2)
 calm_limit_h: 2              # a class is judged where the reference's tail wait is at least 2 h
 guards:                      # against the reference on the same workload (SPEC §11.9)
   class_wait_ratio: 1.25

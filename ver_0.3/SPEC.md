@@ -2075,6 +2075,68 @@ That makes 16 runs.
 - This result is reported and stops nothing. The tests (§11.9) start only on the user's
   go-ahead after it.
 
+**Result (task 6.6, 2026-12-06).** 16 runs with the 7-day window; `results/phase6/initial.json`,
+`accounts_initial.json`, `promotions.json` and the figures `fig_tails_initial.png`,
+`fig_accounts_initial.png`, `fig_promotions_initial.png`.
+- **Noise bands** (seed 1, three runs each): small 66% (W2's runs: 7.4–14.1 h), medium 19%,
+  large 7%; mean band 31%. The small class's tail is the least steady.
+- **`W*` = W2.** All 9 workload–class pairs are judged (W2's tail is at least 2 h on each).
+
+  | Setting | Score (vs W2) | Guard failures vs W2 |
+  |---|---|---|
+  | W1 | 0.93 | 1 (small mean wait, seed 3) |
+  | W2 | 1.00 | 0 |
+  | W3 | 0.92 | 3 (large mean wait and Jain on seed 2; small mean wait on seed 3) |
+
+  The scores are within the 31% band of each other, so all three are tied; W2 has the fewest
+  guard failures. W1 and W3 trade one class for another: W3 cuts seed 2's small tail by 70%
+  but raises its large tail 3.4×; W1 cuts seed 3's large tail by 78% but doubles its small tail.
+- **SR-4 against W2** (tail wait `S_c`, hours):
+
+  | Workload | small | medium | large | Guards failed | Verdict |
+  |---|---|---|---|---|---|
+  | `R-0303-s1` | 6.7 vs 8.8 (−24%, in band) | 8.0 vs 6.8 (+18%, in band) | 12.7 vs 20.2 (−37%) | none | **better** |
+  | `R-0303-s2` | 1.6 vs 8.1 (−81%) | 4.4 vs 4.3 (+3%) | 51.0 vs 11.1 (+361%) | large mean wait, Jain | **worse** |
+  | `R-0303-s3` | 1.0 vs 3.1 (−68%) | 5.6 vs 5.4 (+3%) | 24.4 vs 36.4 (−33%) | Jain | **worse** |
+
+  - Geometric-mean ratio to W2 over the three seeds: small 0.36, medium 1.08, large 1.25.
+  - Mean wait over all measured jobs is lower under SR-4 on every seed: 20.0 / 14.6 / 13.7 min
+    against W2's 26.5 / 26.4 / 21.1. Utilization holds on every seed.
+  - **The large tail is account021's 500 GB jobs** (12 cores and 500 GB each, so only the two
+    112-core nodes fit them). On seed 2 its five wait 2.5 h each under W2 and 51 h each under
+    SR-4; on seed 3 its three wait 53 h under W2 and 33 h under SR-4. The large-class verdicts
+    on seeds 2 and 3 rest on these few jobs from one account. The rest of the large class
+    (`lg-long`, 97–113 jobs) waits a little longer under SR-4: mean 4.4 h against 3.2 h on
+    seed 2, 4.1 h against 3.8 h on seed 3.
+  - **Seed 2 has a second run of each setting.** The R-F trial (task 6.5,
+    `window_check.json`) ran W2 and SR-4 on `R-0303-s2` with the same inputs (events, configs,
+    image, start offset). There account021's five jobs waited 34 h under W2 and 35 h under SR-4,
+    so the large tails were 34.1 and 35.1 h (+3%, inside the band), against 11.1 and 51.0 h in
+    the matrix runs. Small: W2 2.6 / 8.1 h, SR-4 0.7 / 1.6 h; medium: W2 2.1 / 4.3 h, SR-4
+    4.4 / 4.4 h. The bands come from seed 1, where the large tail is steady (7%); on seed 2 it
+    moves by a factor of 3 between runs of one setting. The verdicts follow the rule as fixed,
+    but seed 2's large-class result is within that run-to-run swing.
+  - **The Jain failures are one account:** account098, the main large-job account. Its mean
+    bounded slowdown rises from 8.3 to 15.1 (seed 2) and from 12.7 to 19.1 (seed 3), while the
+    median account stays at 1.0. Its large jobs over 4 h: 99 under W2, 130 under SR-4 (three
+    seeds).
+- **By account** (jobs over 4 h, three seeds, W2 → SR-4):
+  - Small: account026 99 → 25, account085 95 → 51, account001 43 → 0; the heavy small-job
+    accounts lose most of their long waits. One account gains them: account097 0 → 11
+    (seed 1).
+  - Medium: account067 18 → 0, account079 20 → 22, account065 0 → 4.
+  - Large: account098 99 → 130, account017 40 → 37, account021 3 → 8.
+- **Promotions** (measured jobs per measured day): 84 on seed 1 (92 small, 11 medium, 65 large
+  in two days), 30.5 on seed 2 (57 large), 32.5 on seed 3 (54 large, 11 medium). Wait at
+  promotion: median 4.07 h. Promotion to start: median 2.0 / 7.1 / 0.5 h, longest 11 / 47 /
+  29 h. Every promoted job that held a planned start started by it (320, 109 and 195 jobs).
+- **Reading.** SR-4 cuts the small class's tail and the overall mean wait on every seed, and
+  the heavy small-job accounts gain most. Its losses are in the large class and fall on two
+  accounts: account021's 500 GB jobs on seed 2, and account098's large jobs on seeds 2 and 3,
+  which cause both Jain failures. The large-class tail here is a handful of 500 GB jobs from one
+  account, which can swing either way (seed 2 against seed 3). The threshold is not tuned (R-E),
+  so this is the result for SR-4 as specified.
+
 ### 11.9 Tests
 
 Run only on the user's go-ahead after the initial test (§11.8).
