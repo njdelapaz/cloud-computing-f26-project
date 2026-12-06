@@ -2,7 +2,8 @@
 
 Usage: .venv/bin/python -m sim.check_run RUN_DIR
 
-Checks, per job: it ran exactly once on one node of n01-n16, with the requested CPUs, memory,
+Checks, per job: it ran exactly once on one node of the run's cluster (its etc/slurm.conf),
+with the requested CPUs, memory,
 time limit, user and account; its run time matches -sim-walltime (or the limit, if that is
 shorter); and submit times keep the offsets from events.txt.
 """
@@ -13,6 +14,8 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+
+from sim.cluster import run_nodes
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -134,7 +137,7 @@ def check(run_dir: Path) -> list[str]:
             problems.append(f"{int(mask.sum())} job(s): {what}, e.g. {list(m.loc[mask, 'name'][:5])}")
 
     report(m["NNodes"] != 1, "not on exactly one node")
-    report(~m["NodeList"].astype(str).str.fullmatch(r"n(0[1-9]|1[0-6])"), "node outside n01-n16")
+    report(~m["NodeList"].astype(str).isin(set(run_nodes(run_dir))), "node outside the cluster")
     report(m["NCPUS"] != m["cpus"], "CPU count differs")
     report((m["ReqMem"].map(mem_mb) - m["mem_mb"]).abs() > 1, "memory request differs")
     report(m["limit_s"] != m["limit_min"] * 60, "time limit differs")

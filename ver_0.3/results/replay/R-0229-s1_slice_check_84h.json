@@ -1,0 +1,87 @@
+{
+  "workload": "R-0229-s1",
+  "hours": 84.0,
+  "cluster_nodes": 8,
+  "cluster_capacity": {
+    "cpus": 608,
+    "mem_mb": 2852000
+  },
+  "jobs": 7410,
+  "run_problems": [],
+  "node_overcommitted_samples": 0,
+  "jobs_too_big_for_a_small_node": 0,
+  "of_them_on_a_large_node": 0,
+  "jobs_by_node_type": {
+    "a": 4891,
+    "b": 2519
+  },
+  "keep_rate": 0.03571428571428571,
+  "alloc_over_slice": {
+    "cpu": 0.7674825083542189,
+    "mem": 0.7662824425632806
+  },
+  "alloc_over_slice_by_node_type": {
+    "a": {
+      "cpu": 0.7675481564153439,
+      "mem": 0.8391041932148446
+    },
+    "b": {
+      "cpu": 0.7673699688208617,
+      "mem": 0.6581916210386595
+    }
+  },
+  "wait_h": {
+    "mean": 0.2746035012745539,
+    "median": 0.0002777777777777778,
+    "p99": 5.375277777777778,
+    "max": 10.9325
+  },
+  "wait_h_by_segment": {
+    "backlog": {
+      "jobs": 98,
+      "sim_mean": 0.516264172335601,
+      "sim_median": 0.30916666666666665,
+      "real_mean": 13.135402494331062,
+      "real_median": 11.030000000000001
+    },
+    "leadin": {
+      "jobs": 789,
+      "sim_mean": 0.16721201239262076,
+      "sim_median": 0.0005555555555555556,
+      "real_mean": 0.9089828897338403,
+      "real_median": 0.07388888888888889
+    },
+    "leadout": {
+      "jobs": 1571,
+      "sim_mean": 0.041561638022490986,
+      "sim_median": 0.0,
+      "real_mean": 1.4591219322441473,
+      "real_median": 0.004166666666666667
+    },
+    "measured": {
+      "jobs": 4693,
+      "sim_mean": 0.38075656414991593,
+      "sim_median": 0.0005555555555555556,
+      "real_mean": 0.5108548784241306,
+      "real_median": 0.005833333333333334
+    },
+    "warmstart": {
+      "jobs": 259,
+      "sim_mean": 0.0004011154011154011,
+      "sim_median": 0.0002777777777777778,
+      "real_mean": 0.38882882882882874,
+      "real_median": 0.0044444444444444444
+    }
+  },
+  "warmstart": {
+    "jobs": 259,
+    "started_within_5_min": 259,
+    "max_wait_h": 0.0005555555555555556
+  },
+  "size_share": {
+    "sm": 0.5038,
+    "med": 0.4375,
+    "lg": 0.0587
+  },
+  "ok": true
+}

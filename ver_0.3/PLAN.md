@@ -3,7 +3,8 @@
 This is the order of work for the `Project` brief. The phases match the brief: Phase 1 covers
 Steps 1–3, Phase 2 covers Steps 4–5, and Phase 3 covers Step 6. Phase 4 revises the strategy
 after Phase 3's answer (SPEC §9), and Phase 5 tests the revised strategy on five-day workloads
-(SPEC §10).
+(SPEC §10). Phase 6 tries a different strategy, selective reservations against starvation
+(SPEC §11).
 
 [SPEC.md](SPEC.md) specifies Steps 1–6. Each phase after the first started by writing its
 part of the spec: Steps 4–5 in task 2.1, Step 6 in task 3.1.
@@ -23,6 +24,7 @@ stays inside `ver_0.3/`.
 | 3 | 6: simulation of the full setup | Static and adaptive policies run on `N`, `X` and `Y`; answer to SPEC §1 by the SPEC §8.6 rules; scale-up on `M`; `REPORT.md` | 3.2–3.8 done (met 2026-11-27 with 3.7 skipped on request) |
 | 4 | revised strategy (after the Phase 3 answer) | B1 baseline with favored medium and large spells, triggered by wait targets, each followed by a stabilization period; two-day setup workloads `D`; target level and stabilization period chosen; targeted-job waits while active | 4.2–4.7 done; S-A to S-G answered (met 2026-11-28) |
 | 5 | five-day tests of the revised strategy | Test workloads `T` from April–June; the medium-only A4M-tight-120 against B1; answer by the SPEC §10.6 rules; `REPORT.md` covers Phases 4–5 | 5.2–5.7 done; T-A to T-G answered |
+| 6 | selective reservations against starvation | Starvation measured per size class on `htc32` (a 1/32 copy of the trace's htc nodes) with real-order replay windows at 1 in 28; static wait-time weights W1–W3 as the bar; a controller that promotes jobs waiting 4 h (reservation and the front of the queue), threshold not tuned; an initial test on one window (`R-0303`, seeds 1–3), then tests on one week-long window, chosen after the SR feature is built, on request; answer by the SPEC §11.9 rules | 6.2–6.9 done; R-A to R-I answered |
 
 ---
 
@@ -530,6 +532,111 @@ is in SPEC §10 and `PROGRESS.md`.
 
 ---
 
+## Phase 6 — Selective reservations against starvation (SPEC §11)
+
+(Drafted and approved 2026-12-05 after Phase 5, on request: minimize starvation in each job
+class with the adaptive mechanism, better than wait-time weights, starting from selective
+reservations. No comparison with the methods of earlier phases, and no tuning of the SR
+threshold: one setting is tested first (both requested). Paused the same day while the cluster
+and workloads were reworked (`htc32`, replay windows at 1 in 28; `PROGRESS.md` decisions), then
+resumed on them; the threshold is 4 h on `htc32` (SR-4). Open questions in SPEC §11.11: R-C,
+R-E and R-G answered, R-A in part, defaults kept for the rest.)
+
+### 6.1 Specify the strategy
+- Add SPEC §11: the question, the cluster and workloads, starvation under B1 on `htc32`, the
+  measures, the bar (W1–W3), the strategy (SR-4), the mechanism changes, the initial test and
+  the tests with their rules.
+- Expand Phase 6 in this plan.
+
+**Done when:** SPEC §11 and tasks 6.2–6.9 are agreed and committed.
+
+### 6.2 Starvation measures
+- Add the per-class measures to `evaluation/metrics.py` (SPEC §11.4): the tail wait, the 99th
+  percentile, the longest wait, and the jobs over 4 h and 8 h.
+- Every class by account (SPEC §11.4): per account, jobs, mean and longest wait, jobs over 4 h
+  and 8 h, and shares; per class, Jain over accounts and the top account's share of the jobs
+  over 4 h.
+- A config for the replay workloads that points `evaluation/metrics.py` at their measured
+  window and their cluster.
+- Tests on a hand-made job table: the top 1% with its 5-job minimum, ties, and empty classes;
+  the per-account breakdown, with accounts under 5 jobs left out of the per-class Jain.
+
+**Done when:** the tests pass, and the measures of the B1 run of `R-0303-s1` match SPEC §11.3.
+
+### 6.3 Promotion mechanism
+- Extend the hook (SPEC §11.7): the snapshot gains each waiting job's priority and planned
+  start; `decision.json` gains `priorities`; the apply step sets them directly. Rebuild the
+  image.
+- `signal: starvation` in `controller/policy.py`, with tick, replay and summarize support;
+  `config/triggers_SR.yaml`.
+- `SchedulerParameters` for SR-4 from `sim/prepare_run.py`; W1–W3 configuration files.
+- Tests:
+  - promotion at the threshold, and not before;
+  - promotion order;
+  - a promoted job stays promoted until it starts, and leaves the set once it has left the
+    queue;
+  - the existing policies unchanged.
+- Checks (`sim/phase6_checks.py`):
+  - the apply test;
+  - hook off against the current image on `htc32` (the W runs run with the hook off);
+  - the whole of `R-0303-s1` under SR-4, with the share of promoted jobs that get a planned
+    start.
+
+**Done when:** the tests and the three checks pass, and R-F is settled from the last check.
+
+### 6.4 Pilot
+- Run W2 and SR-4 on `R-0303-s1`.
+- Record real time, peak memory and disk per run, and set how many runs go at once.
+
+**Done when:** the pilot runs pass their checks, or their failures are understood and fixed,
+and the batch size is recorded.
+
+### 6.5 Initial test runs
+- The rest of the 16 runs (SPEC §11.8): W1–W3 and SR-4 on `R-0303-s1..3`, and the repeats of W2
+  and SR-4 on `R-0303-s1`: 14 runs after the pilot.
+- Every run passes its checks, is rerun once, or is excluded and listed (SPEC §8.4).
+
+**Done when:** all 16 runs are accounted for and `results/phase6/metrics_initial.csv` is
+committed.
+
+### 6.6 Analysis of the initial test
+- Noise bands, the W scores against W2, guard failures, and the choice of `W*` by SPEC §11.8.
+- SR-4 against `W*` on each workload and class → `results/phase6/initial.json`.
+- Every class by account for each setting → `results/phase6/accounts_initial.json`.
+- Promotions, also by account → `promotions.json`.
+- Figures: tail wait by class and setting; each class's waits by account; promotions.
+
+**Done when:** `W*` is chosen (or overridden on request), and the choice and SR-4's result are
+recorded in SPEC §11.8 and `PROGRESS.md`. The tests (6.7) start only on request.
+
+### 6.7 Test window and runs
+- Once the SR feature is built (6.3), pick one week-long window (SPEC §11.9): seven measured
+  days with the 12 h lead-in and 24 h lead-out, at 1 in 28. Add it to `config/replay.yaml` and
+  build seeds 1–3.
+- After the initial test, on request: `W*` and SR-4 on the three seeds, with the seed-1
+  repeats: 10 runs.
+
+**Done when:** the window is built, and all 10 runs are accounted for and
+`results/phase6/metrics_test.csv` is committed.
+
+### 6.8 Analysis of the tests
+- The answer by the SPEC §11.9 rules → `results/phase6/comparison.json`, with the reported
+  extras (tails, promotions, the week day by day, every class by account).
+- Figures.
+
+**Done when:** the answer and figures are committed, and the result is in SPEC §11 and
+`PROGRESS.md`.
+
+### 6.9 Report
+- Add Phase 6 to `REPORT.md`.
+
+**Done when:** `REPORT.md` is updated and committed.
+
+**Phase 6 exit:** 6.2–6.9 done; R-A to R-I answered or kept at their defaults; `PROGRESS.md`
+updated.
+
+---
+
 ## Dependencies
 
 | Task | Needs |
@@ -554,6 +661,12 @@ is in SPEC §10 and `PROGRESS.md`.
 | 5.2, 5.3 | 5.1 (can run in parallel) |
 | 5.4 | 5.2, 5.3 |
 | 5.5 → 5.6 → 5.7 | 5.4 |
+| 6.1 | Phase 5 complete |
+| 6.2, 6.3 | 6.1 (can run in parallel) |
+| 6.4 | 6.2, 6.3 |
+| 6.5 → 6.6 | 6.4 |
+| 6.7 (window) | 6.3 |
+| 6.7 (runs) → 6.8 → 6.9 | 6.6, the window, and the user's go-ahead after the initial test |
 
 Task 1.2 can run in parallel with 1.3–1.6.
 
@@ -613,6 +726,20 @@ Decisions for Steps 4–6 are made when their spec is written (2.1, 3.1).
 | R18 | The hook itself shifts waits, so B1 without it is not a fair bar. | Not controlled (T-B, requested): reported as a limitation. The setup's seed-1 repeats show no sign of it (A4-middle-60 below B1 on 3 of 4 patterns). |
 | R19 | The medium-only variant was not run in the setup. | Declared before the runs; it keeps the setup's medium target and periods; the setup's medium-spell results (§9.6) show what to expect. |
 | R20 | The pass rule (beyond noise on every judged seed) is strict, given setup noise bands of 0.22–0.69. | "No difference beyond noise" is a valid answer. The per-kind geometric mean and the targeted jobs are reported next to it. |
+
+## Risks (Phase 6)
+
+| # | Risk | Mitigation |
+|---|---|---|
+| R21 | Too many promotions at once bring back the fragmentation of reserving for every job. | Promotions per day are reported; the utilization guard. |
+| R22 | The 4 h threshold is not tuned (requested), so the result may reflect the threshold rather than the idea. | Stated as a limitation; the promotions show whether 4 h promotes too many jobs or too late. |
+| R23 | A promoted job whose earliest start is more than a day out gets no reservation (`bf_window`). | The check of task 6.3 measures how often; R-F raises the window for every policy if needed. |
+| R24 | Without reservations for their first 4 h, jobs' typical waits rise, large jobs' above all. | The class mean-wait guard (25%, beyond 10 minutes); each class's mean and tail are both reported. |
+| R25 | With node-scaled classes the large class is small (about 110 measured jobs per seed in `R-0303`), so its tail rests on the 5-job minimum. | At least 5 jobs; noise bands per window and class from three seed-1 runs; calm classes not judged; the large class's 99th percentile and longest wait are reported too. |
+| R26 | The hook runs in SR runs only. | Reported as a limitation, unless R-I asks for a hook-on control. |
+| R27 | The patch changes Slurm's behaviour even with the hook off, which would affect the W runs. | The hook-off check against the current image (6.3). |
+| R28 | The replay queues about as much as the real cluster (`R-0303-s1` under B1: 0.41 h mean against 0.38 h real), so starvation outside the large class is mild (small and medium tails 5.6 and 6.6 h) and may not separate the policies there. | The large class starves (tail 20.2 h, 52% of its jobs over 4 h); the per-account reporting shows which accounts carry each class's long waits; "no difference beyond noise" is a valid answer. |
+| R29 | Node sizes are inferred from the trace's allocations, not hardware. | Recorded with the cluster decision; the same cluster serves every policy. |
 
 ---
 

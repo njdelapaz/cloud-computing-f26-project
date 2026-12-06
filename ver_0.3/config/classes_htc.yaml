@@ -1,0 +1,28 @@
+# Job classes for the htc32 cluster (config/clusters.yaml). Upper bounds are inclusive;
+# workloads/classify.py reads this file like config/classes.yaml.
+#
+# Rescaled to the cluster on request (2026-12-05): the size bounds are fractions of the
+# cluster's common node, 64 cores and 284,000 MB, as config/classes.yaml's are of the old
+# 32-core, 128,000 MB node. Small is at most 1/16 of that node, medium at most 1/4, large up to
+# the largest node (112 cores, 574,000 MB); a large job bigger than one 64-core node fits only
+# on the two 112-core nodes. (The first htc32 classes kept the old bounds in absolute terms,
+# 2 cores / 8,000 MB and 8 cores / 32,000 MB, which are only 1/32 and 1/8 of this node.)
+#
+# footprint f = max(cpus / node.cores, mem_mb / node.mem_mb)
+
+node:            # the common htc32 node
+  cores: 64
+  mem_mb: 284000
+
+size:            # bound on footprint, as a fraction of that node
+  sm: 0.0625     # 1/16: <= 4 cores and <= 17,750 MB
+  med: 0.25      # 1/4:  <= 16 cores and <= 71,000 MB
+  lg: 2.0211268  # up to the largest node: 574,000 MB = 2.021 nodes of memory (112 cores = 1.75)
+
+time_limit_s:    # bound on the requested time limit, seconds
+  short: 14400   # 4 h
+  med: 86400     # 24 h
+  long: 604800   # 7 d (partition MaxTime)
+
+# Order used in every table (SPEC §4.3).
+classes: [sm-short, sm-med, sm-long, med-short, med-med, med-long, lg-short, lg-med, lg-long]

@@ -89,18 +89,23 @@ def load(columns: list[str] | None = None, month_ids: list[str] | None = None) -
     return pd.concat(frames, ignore_index=True)
 
 
-def filter_mask(df: pd.DataFrame) -> pd.Series:
-    """SPEC §3.2: CPU-only batch partitions, ran, fits one node, limit within MaxTime."""
+def filter_mask(df: pd.DataFrame, partitions: tuple[str, ...] = KEEP_PARTITIONS,
+                max_cpus: int = NODE_CORES, max_mem_mb: int = NODE_MEM_MB) -> pd.Series:
+    """SPEC §3.2: CPU-only batch partitions, ran, fits one node, limit within MaxTime.
+
+    The defaults are the 16-node cluster's; the replay workloads (workloads/replay.py) pass
+    their own partitions and the largest node of their cluster.
+    """
     single_host = ~df["hostnames"].fillna("").str.contains(",", regex=False)
     return (
-        df["partition"].isin(KEEP_PARTITIONS)
+        df["partition"].isin(partitions)
         & (df["allocgpus"] == 0)
         & (df["started"] == 1)
         & df["allocmem"].notna()
         & single_host
         & (df["alloccpus"] >= 1)
-        & (df["alloccpus"] <= NODE_CORES)
-        & (df["allocmem"] <= NODE_MEM_MB)
+        & (df["alloccpus"] <= max_cpus)
+        & (df["allocmem"] <= max_mem_mb)
         & (df["timelimit"] >= 1)
         & (df["timelimit"] <= MAX_TIMELIMIT_S)
     )

@@ -1,0 +1,80 @@
+{
+  "workload": "R-0229-s1",
+  "hours": 18.0,
+  "cluster_nodes": 8,
+  "cluster_capacity": {
+    "cpus": 608,
+    "mem_mb": 2852000
+  },
+  "jobs": 1224,
+  "run_problems": [],
+  "node_overcommitted_samples": 0,
+  "jobs_too_big_for_a_small_node": 0,
+  "of_them_on_a_large_node": 0,
+  "jobs_by_node_type": {
+    "a": 870,
+    "b": 354
+  },
+  "keep_rate": 0.03571428571428571,
+  "alloc_over_slice": {
+    "cpu": 0.8080759624756335,
+    "mem": 0.8481354137447406
+  },
+  "alloc_over_slice_by_node_type": {
+    "a": {
+      "cpu": 0.7728153935185185,
+      "mem": 0.8992245783342028
+    },
+    "b": {
+      "cpu": 0.8685226521164021,
+      "mem": 0.7723027164795457
+    }
+  },
+  "wait_h": {
+    "mean": 0.15003449527959334,
+    "median": 0.0002777777777777778,
+    "p99": 1.4869444444444444,
+    "max": 5.396388888888889
+  },
+  "wait_h_by_segment": {
+    "backlog": {
+      "jobs": 98,
+      "sim_mean": 0.5096428571428572,
+      "sim_median": 0.3088888888888889,
+      "real_mean": 13.135402494331062,
+      "real_median": 11.030000000000001
+    },
+    "leadin": {
+      "jobs": 789,
+      "sim_mean": 0.1691550485847064,
+      "sim_median": 0.0005555555555555556,
+      "real_mean": 0.9089828897338403,
+      "real_median": 0.07388888888888889
+    },
+    "measured": {
+      "jobs": 78,
+      "sim_mean": 0.002435897435897436,
+      "sim_median": 0.001388888888888889,
+      "real_mean": 0.31154202279202275,
+      "real_median": 0.005
+    },
+    "warmstart": {
+      "jobs": 259,
+      "sim_mean": 0.00016945516945516946,
+      "sim_median": 0.0002777777777777778,
+      "real_mean": 0.38882882882882874,
+      "real_median": 0.0044444444444444444
+    }
+  },
+  "warmstart": {
+    "jobs": 259,
+    "started_within_5_min": 259,
+    "max_wait_h": 0.0002777777777777778
+  },
+  "size_share": {
+    "sm": 0.5833,
+    "med": 0.3619,
+    "lg": 0.0547
+  },
+  "ok": true
+}

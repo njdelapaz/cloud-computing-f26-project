@@ -23,6 +23,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from sim.cluster import run_nodes
 from sim.runstats import cluster_balance, load_acct
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,7 +34,7 @@ CLASSES = ("sm-short", "sm-med", "sm-long", "med-short", "med-med", "med-long",
            "lg-short", "lg-med", "lg-long")
 
 
-NOT_MEASURED = ("warmstart", "leadin", "leadout")
+NOT_MEASURED = ("warmstart", "backlog", "leadin", "leadout")
 
 
 def settings(path: Path | None = None) -> dict:
@@ -84,8 +85,9 @@ def fairness(j: pd.DataFrame, tau_s: float, min_jobs: int) -> dict:
     return {"jain_bsld": jain(per["mean"]), "jain_accounts": int(len(per))}
 
 
-def cluster(acct: pd.DataFrame, window_s: int, sample_s: int, from_s: int = 0) -> dict:
-    bal = cluster_balance(acct, until_s=window_s, step=sample_s, from_s=from_s)
+def cluster(acct: pd.DataFrame, window_s: int, sample_s: int, from_s: int = 0,
+            nodes: dict | None = None) -> dict:
+    bal = cluster_balance(acct, until_s=window_s, step=sample_s, from_s=from_s, nodes=nodes)
     return {"util": bal["util"], "util_cpu": bal["cpu"], "util_mem": bal["mem"],
             "node_sigma": bal["sigma_u"],
             "makespan_h": float((acct["End"].max() - acct["Submit"].min()) / 3600)}
@@ -153,9 +155,9 @@ def run_metrics(run_dir: Path, workload: str, full: dict | None = None) -> dict:
     if cfg.get("window") == "measured":
         m = json.loads((ROOT / "workloads" / "traces" / workload / "manifest.json").read_text())
         lo, hi = m["measured_window_s"]
-        clu = cluster(acct, hi, cfg["sample_s"], from_s=lo)
+        clu = cluster(acct, hi, cfg["sample_s"], from_s=lo, nodes=run_nodes(run_dir))
     else:
-        clu = cluster(acct, cfg["window_s"], cfg["sample_s"])
+        clu = cluster(acct, cfg["window_s"], cfg["sample_s"], nodes=run_nodes(run_dir))
     row = {}
     row.update(service(j, cfg["bsld_tau_s"]))
     row.update(fairness(j, cfg["bsld_tau_s"], cfg["jain_min_jobs"]))

@@ -95,7 +95,9 @@ def test_built_scenario_is_valid(d):
         assert hashlib.sha256((d / f).read_bytes()).hexdigest() == h, f
     j = pd.read_parquet(d / "jobs.parquet")
     assert len(j) == m["jobs"]
-    assert (j["cpus"].between(1, 32)).all() and (j["mem_mb"].between(1, 128000)).all()
+    cap = m["filters"]                  # the cluster's largest node (32 / 128,000 for the old one)
+    assert (j["cpus"].between(1, cap["max_cpus"])).all()
+    assert (j["mem_mb"].between(1, cap["max_mem_mb"])).all()
     assert (j["timelimit_min"] <= 10080).all()
     assert ((j["runtime_s"] >= 1) & (j["runtime_s"] <= j["timelimit_min"] * 60)).all()
     assert (j["job_id"] == np.arange(1001, 1001 + len(j))).all()

@@ -1,0 +1,51 @@
+{
+  "workload": "R-0320-s1",
+  "hours": 18.0,
+  "cluster_nodes": 8,
+  "cluster_capacity": {
+    "cpus": 608,
+    "mem_mb": 2852000
+  },
+  "jobs": 4236,
+  "run_problems": [],
+  "node_overcommitted_samples": 0,
+  "jobs_too_big_for_a_small_node": 0,
+  "of_them_on_a_large_node": 0,
+  "jobs_by_node_type": {
+    "a": 3331,
+    "b": 905
+  },
+  "mean_alloc_by_node_type": {
+    "a": {
+      "cpu": 0.38686613958560523,
+      "mem": 0.3630325453996242
+    },
+    "b": {
+      "cpu": 0.35348574544321554,
+      "mem": 0.2917258215891086
+    }
+  },
+  "wait_h": {
+    "mean": 3.639067450949533,
+    "median": 1.4243055555555557,
+    "p99": 19.34009722222222,
+    "max": 20.183055555555555
+  },
+  "wait_h_by_segment": {
+    "backlog": 1.9137390761548065,
+    "leadin": 3.487702935148587,
+    "measured": 7.995812332951508,
+    "warmstart": 0.004797836588951901
+  },
+  "warmstart": {
+    "jobs": 529,
+    "started_within_5_min": 518,
+    "max_wait_h": 0.2563888888888889
+  },
+  "size_share": {
+    "sm": 0.8454,
+    "med": 0.1412,
+    "lg": 0.0135
+  },
+  "ok": true
+}
