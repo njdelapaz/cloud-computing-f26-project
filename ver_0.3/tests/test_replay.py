@@ -209,3 +209,17 @@ def test_wait_time_weights_change_only_the_age_keys(name, weight, max_age):
     assert static["PriorityMaxAge"] == max_age
     assert {k: v for k, v in static.items() if k != "PriorityMaxAge"} == \
         {k: v for k, v in b1s.items() if k != "PriorityMaxAge"}
+
+
+def test_batch_takes_replay_start_and_cluster_from_the_workload():
+    from sim.batch import run_settings
+    cfg = yaml.safe_load((ROOT / "config/evaluation_sr_initial.yaml").read_text())
+    if not (ROOT / "workloads/traces/R-0303-s1/manifest.json").exists():
+        pytest.skip("R-0303-s1 not built")
+    m = json.loads((ROOT / "workloads/traces/R-0303-s1/manifest.json").read_text())
+    assert run_settings(cfg, "R-0303-s1") == (m["time_start"], "htc32")
+    with pytest.raises(ValueError, match="built for cluster htc32"):
+        run_settings({**cfg, "cluster": "sim16"}, "R-0303-s1")
+    old = yaml.safe_load((ROOT / "config/evaluation_test.yaml").read_text())
+    if (ROOT / "workloads/traces/T-nat-s1/manifest.json").exists():
+        assert run_settings(old, "T-nat-s1") == (old["time_start"]["T"], "sim16")

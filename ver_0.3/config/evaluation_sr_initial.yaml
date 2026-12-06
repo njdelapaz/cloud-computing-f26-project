@@ -2,8 +2,10 @@
 # R-0303 (config/replay.yaml) on the htc32 cluster (config/clusters.yaml).
 #   .venv/bin/python -m evaluation.metrics --config config/evaluation_sr_initial.yaml RUN WORKLOAD
 #   .venv/bin/python -m evaluation.metrics --config config/evaluation_sr_initial.yaml --collect
-# Task 6.2 set the metrics and task 6.3 the policies; what sim/batch.py needs to run replay
-# workloads on htc32 (the cluster, each workload's own time_start) comes with task 6.4.
+#   .venv/bin/python -m sim.batch --config config/evaluation_sr_initial.yaml --workloads all \
+#       --with-repeats
+# Each replay workload starts at its manifest's time_start (the real start of its lead-in);
+# every run gets the cluster below.
 
 cluster: htc32
 policies:                    # SPEC §11.5, §11.6
@@ -22,6 +24,10 @@ repeats:
 
 run_root: results/phase6/runs
 log: results/phase6/batches.jsonl
+dtstart: 60
+run_timeout_h: 6             # real time; a whole R-0303 run takes about 40 minutes
+start_gap_s: 20              # seconds between container starts (avoids a startup race)
+summary_window_h: 84         # controller.summarize: the submission span (12 h + 2 days + 24 h)
 metrics_out: results/phase6/metrics_initial.csv
 accounts_out: results/phase6/accounts_initial.csv
 

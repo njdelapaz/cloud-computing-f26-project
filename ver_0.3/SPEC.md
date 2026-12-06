@@ -2042,6 +2042,11 @@ it.
 | Repeats | W2 and SR-4 twice more on `R-0303-s1`: 4 runs |
 
 That makes 16 runs.
+- **Pilot (task 6.4, 2026-12-06):** both runs passed at the first attempt. Each took 38–39
+  minutes of real time, 1.17 GB of peak memory, 155 MB of disk and a fifth of a core. SR-4
+  promoted 100 jobs (79 large, 21 medium), and every promoted job still waiting at a later tick
+  held a reservation.
+- **Parallel runs:** the other 14 go at once, about 17 GB of memory and 3 cores in all.
 
 **Choosing `W*`.**
 - **Score:** the geometric mean, over the judged pairs of workload and class, of `S_c`
