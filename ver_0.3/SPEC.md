@@ -2080,7 +2080,8 @@ That makes 16 runs.
 `fig_accounts_initial.png`, `fig_promotions_initial.png`.
 - **Noise bands** (seed 1, three runs each): small 66% (W2's runs: 7.4–14.1 h), medium 19%,
   large 7%; mean band 31%. The small class's tail is the least steady.
-- **`W*` = W2.** All 9 workload–class pairs are judged (W2's tail is at least 2 h on each).
+- **`W*` = W2, accepted by the user 2026-12-06.** All 9 workload–class pairs are judged (W2's
+  tail is at least 2 h on each). W2 is the bar for the tests (§11.9).
 
   | Setting | Score (vs W2) | Guard failures vs W2 |
   |---|---|---|
@@ -2193,7 +2194,7 @@ methods); the defaults kept for R-A's bar, R-B, R-D, R-F, R-H and R-I.
 
 | # | Question | Default |
 |---|---|---|
-| R-A | The bar ("wait-time weights") | **Partly answered 2026-12-05:** no comparison with earlier methods, so neither earlier strategies nor B1 runs are compared. Default: the best of the static age-weight settings W1–W3 in the initial test |
+| R-A | The bar ("wait-time weights") | **Answered:** no comparison with earlier methods (2026-12-05), so neither earlier strategies nor B1 runs are compared. The bar is the best of the static age-weight settings W1–W3 in the initial test: W2, accepted 2026-12-06 (§11.8) |
 | R-B | Starvation measure | Tail wait: the mean of the class's longest-waiting 1%, at least 5 jobs. Alternatives: the 99th percentile; the longest wait; jobs over 4 h; job-hours waited past 4 h |
 | R-C | Job classes | **Answered 2026-12-05:** the three size classes, scaled to `htc32`'s 64-core node (§11.2). Alternative: the nine size × time classes, though some have too few jobs for a tail |
 | R-D | What a promotion gives | Both a reservation and the front of the queue. Not tried: reservations by time waited without moving jobs (Slurm's `bf_min_age_reserve`) |
