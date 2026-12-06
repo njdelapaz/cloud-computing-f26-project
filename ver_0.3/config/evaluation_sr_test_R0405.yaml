@@ -54,10 +54,11 @@ metrics:
     over_h: [4, 8]           # starved jobs: waiting over 4 h (SR-4's threshold) and over 8 h
     account_min_jobs: 5      # Jain over accounts within a class: accounts with 5 or more jobs in it
 
-# The pass rules (SPEC §11.9; evaluation/starvation.py, task 6.8)
+# The pass rules (SPEC §11.9; evaluation/starvation.py, applied by evaluation/sr_tests.py, task 6.8)
 bar: W2                      # W*
-tested: SR-4L12              # today's SR-4; SR-M4 is tested too (requested 2026-12-06), by the
-                             # same rules (task 6.8 reports both)
+tested: SR-4L12              # today's SR-4 (its bands also serve W2 against B1)
+also_tested: [SR-M4]         # requested 2026-12-06: answered by the same rules
+record: [SR-4]               # the earlier SR-4 (every class at 4 h): reported, not an answer
 baseline: B1                 # W2 and each SR policy are also compared with B1, by the same rules
 noise_workload: R-0405-s1    # W2 and each SR policy run three times here (matrix, repeat, repeat2)
 calm_limit_h: 2              # a class is judged where the bar's tail wait is at least 2 h

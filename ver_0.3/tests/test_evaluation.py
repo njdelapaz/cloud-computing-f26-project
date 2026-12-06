@@ -557,3 +557,86 @@ def test_tune_sr_scores_candidates_against_the_reference():
     res = tune_sr.tune(sv_table(extra), cfg, mean_band=0.5)
     assert res["choice"]["pick"] == "SR-L16"                               # tied: the longer threshold
     assert res["tail_h"]["W2"]["R-x-s1"]["large"] == 20.0
+
+
+# --- Phase 6: analysis of the tests (SPEC §11.9, task 6.8) ---
+
+from evaluation import sr_tests  # noqa: E402
+
+ST_CFG = {**SV_CFG, "bar": "W2", "baseline": "B1", "tested": "SR-A", "also_tested": ["SR-B"], "record": []}
+
+
+def st_table():
+    """W2's seed-1 bands: small 0.2, medium 0, large 0.1. SR-A better than W2 on both seeds
+    (small 3 h against 5 h); SR-B better on seed 1 and worse on seed 2 (large 30 h)."""
+    rows = [sv_row("R-x-s1", "W2"), sv_row("R-x-s1", "W2", "repeat", tails=(5.5, 5.0, 21.0)),
+            sv_row("R-x-s1", "W2", "repeat2", tails=(4.5, 5.0, 19.0)), sv_row("R-x-s2", "W2"),
+            sv_row("R-x-s1", "B1", tails=(6.0, 5.0, 20.0)), sv_row("R-x-s2", "B1", tails=(6.0, 5.0, 20.0))]
+    for p, s2 in (("SR-A", (3.0, 5.0, 20.0)), ("SR-B", (3.0, 5.0, 30.0))):
+        rows += [sv_row("R-x-s1", p, role, tails=(3.0, 5.0, 20.0)) for role in ("matrix", "repeat", "repeat2")]
+        rows.append(sv_row("R-x-s2", p, tails=s2))
+    return pd.DataFrame(rows)
+
+
+def test_sr_tests_answer_yes_partly_no():
+    assert sr_tests.answer({"a": "better", "b": "better"}) == "yes"
+    assert sr_tests.answer({"a": "better", "b": "worse"}) == "partly"
+    assert sr_tests.answer({"a": "neither", "b": "worse"}) == "no"
+    assert sr_tests.answer({}) == "no"
+
+
+def test_sr_tests_answers_baseline_and_scores():
+    res = sr_tests.analyse(st_table(), ST_CFG)
+    a, b = res["answers"]["SR-A"], res["answers"]["SR-B"]
+    assert a["answer"] == "yes" and a["verdicts"] == {"R-x-s1": "better", "R-x-s2": "better"}
+    assert a["noise_bands"]["small"]["band"] == pytest.approx(0.2)            # W2's range: SR-A's is 0
+    assert a["class_gmean_ratio"]["small"] == pytest.approx(0.6)
+    assert b["answer"] == "partly" and b["verdicts"]["R-x-s2"] == "worse"
+    base = res["against_baseline"]
+    assert base["W2"]["reference"] == "B1"
+    assert base["W2"]["verdicts"] == {"R-x-s1": "neither", "R-x-s2": "neither"}  # 5 h vs 6 h: inside the 20% band
+    assert base["SR-A"]["verdicts"] == {"R-x-s1": "better", "R-x-s2": "better"}
+    assert res["scores"]["W2"]["B1"]["score"] == pytest.approx(1.2 ** (1 / 3))  # small 1.2, the rest 1
+    assert res["scores"]["B1"]["W2"]["guard_failures"] == 0
+    assert res["extras"]["SR-A"]["R-x-s1"]["class"]["small"] == {"wait_tail_h": 3.0, "wait_mean_min": 10.0}
+    assert res["runs"]["by_policy"] == {"B1": 2, "W2": 4, "SR-A": 4, "SR-B": 4}
+
+
+def test_sr_tests_record_is_reported_not_answered_with_its_own_bands():
+    df = pd.concat([st_table(), pd.DataFrame([sv_row("R-x-s1", "OLD", tails=(1.0, 5.0, 20.0)),
+                                              sv_row("R-x-s2", "OLD", tails=(1.0, 5.0, 20.0))])])
+    res = sr_tests.analyse(df, {**ST_CFG, "record": ["OLD"]})
+    assert set(res["answers"]) == {"SR-A", "SR-B"}
+    assert res["record_against_bar"]["OLD"]["answer"] == "yes"
+    assert "OLD" in res["scores"]["W2"]
+
+
+def test_sr_tests_accounts_side_by_side():
+    cols = dict(role="matrix", workload="R-x-s1", qos="small", wait_mean_h=0.5, wait_max_h=5.0, jobs_over_8h=0)
+    acc = pd.DataFrame([{**cols, "policy": p, "account": a, "jobs": n, "jobs_over_4h": o}
+                        for p, a, n, o in [("B1", "a1", 10, 0), ("W2", "a1", 10, 0), ("SR-A", "a1", 10, 0),
+                                           ("B1", "a2", 4, 1), ("W2", "a2", 4, 3)]])
+    out = sr_tests.accounts_side_by_side(acc, ["B1", "W2", "SR-A"])["R-x-s1"]["small"]
+    assert list(out) == ["a2", "a1"]                                           # more jobs over 4 h first
+    assert out["a2"]["SR-A"] is None and out["a2"]["W2"]["jobs_over_4h"] == 3
+    assert out["a1"]["B1"] == {"jobs": 10, "wait_mean_h": 0.5, "wait_max_h": 5.0, "jobs_over_4h": 0, "jobs_over_8h": 0}
+
+
+def test_sr_tests_config_names_runs_that_exist():
+    cfg = yaml.safe_load(sr_tests.CFG.read_text())
+    assert sr_tests.tested(cfg) == ["SR-4L12", "SR-M4"] and cfg["record"] == ["SR-4"]
+    for p in [cfg["bar"], cfg["baseline"], *sr_tests.tested(cfg), *cfg["record"]]:
+        assert p in cfg["policies"]
+    assert {cfg["bar"], *sr_tests.tested(cfg)} <= set(cfg["repeats"]["policies"])
+
+
+def test_sr_tests_on_the_r0405_results():
+    cfg = yaml.safe_load(sr_tests.CFG.read_text())
+    res = sr_tests.analyse(pd.read_csv(ROOT / cfg["metrics_out"]), cfg)
+    assert {t: r["answer"] for t, r in res["answers"].items()} == {"SR-4L12": "no", "SR-M4": "no"}
+    for t in ("SR-4L12", "SR-M4"):
+        assert set(res["answers"][t]["verdicts"].values()) == {"worse"}
+        assert set(res["against_baseline"][t]["verdicts"].values()) == {"worse"}
+        assert res["answers"][t]["class_gmean_ratio"]["large"] > 2
+    assert res["against_baseline"]["W2"]["verdicts"] == {"R-0405-s1": "better", "R-0405-s2": "neither",
+                                                         "R-0405-s3": "worse"}
