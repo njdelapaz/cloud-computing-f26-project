@@ -1839,8 +1839,9 @@ week long, is chosen after the SR feature is built (§11.9).
 
 B1 is the base that both the bar (§11.5) and the strategy (§11.6) start from. It is not
 compared in this phase. As background for the design, here is the whole of `R-0303-s1` under B1
-(`results/replay/R-0303-s1_slice_check_84h.json`: 23,606 jobs, every check passes, CPUs 0.74
-and memory 0.68 allocated on average), for the measured jobs:
+(`results/replay/R-0303-s1_slice_check_84h.json`: 23,606 jobs, every check passes; CPUs 0.74
+and memory 0.68 allocated over the 84 h of submissions, 0.64 and 0.59 over the two measured
+days), for the measured jobs:
 
 | B1, `R-0303-s1` | small | medium | large |
 |---|---|---|---|

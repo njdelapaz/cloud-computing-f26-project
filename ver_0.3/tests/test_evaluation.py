@@ -384,3 +384,92 @@ def test_a4m_analysis_handles_medium_only():
     assert "spells_large" not in r and r["spells_medium"] == 1
     s = summarize_spells(pd.DataFrame([{"policy": "P", **r}]))["P"]
     assert s["spells_medium"] == 1 and "spells_large" not in s
+
+
+# --- Phase 6: starvation per size class and every class by account (SPEC §11.4, task 6.2) ---
+
+from evaluation.metrics import account_summary, account_table, starvation, tail_mean  # noqa: E402
+from evaluation.metrics import ROOT  # noqa: E402
+
+SR_CFG = yaml.safe_load((EVAL.parent / "evaluation_sr_initial.yaml").read_text())
+ST = SR_CFG["metrics"]["starvation"]
+H = 3600
+
+
+def test_tail_mean_takes_the_top_percent_with_a_floor_of_five():
+    w = list(range(1, 101))                                   # 100 jobs: 1% is 1, the floor is 5
+    assert tail_mean(w) == pytest.approx((100 + 99 + 98 + 97 + 96) / 5)
+    w = list(range(1, 1001))                                  # 1,000 jobs: 1% is 10
+    assert tail_mean(w) == pytest.approx(sum(range(991, 1001)) / 10)
+    assert tail_mean([7, 1, 3]) == pytest.approx(11 / 3)      # fewer than 5: all of them
+    assert tail_mean([5, 5, 5, 5, 5, 5, 1]) == pytest.approx(5.0)   # ties at the cut
+    assert math.isnan(tail_mean([]))
+    w = list(range(1, 102))                                   # 101 jobs: 1.01 rounds up to 2, floor 5
+    assert tail_mean(w) == pytest.approx(sum(range(97, 102)) / 5)
+
+
+def st_jobs(rows):
+    """rows: (wait_h, run_h, qos, account)."""
+    return pd.DataFrame([{"wait_s": w * H, "run_s": r * H, "qos": q, "account": a} for w, r, q, a in rows])
+
+
+def test_starvation_per_class_and_marks():
+    j = st_jobs([(0, 1, "small", "a")] * 95 + [(5, 1, "small", "a")] * 4 + [(9, 1, "small", "b")]
+                + [(2, 1, "medium", "c"), (8, 1, "medium", "c")])
+    s = starvation(j, ST)
+    assert s["wait_tail_h_small"] == pytest.approx((9 + 5 * 4) / 5)
+    assert s["wait_max_h_small"] == 9 and s["jobs_over_4h_small"] == 5 and s["jobs_over_8h_small"] == 1
+    assert s["wait_tail_h_medium"] == pytest.approx(5.0) and s["jobs_over_8h_medium"] == 0   # over is strict
+    assert math.isnan(s["wait_tail_h_large"]) and math.isnan(s["wait_p99_h_large"])
+    assert s["jobs_over_4h_large"] == 0
+
+
+def test_every_class_by_account():
+    j = st_jobs([(5, 1, "small", "a")] * 6 + [(0, 1, "small", "a")] * 4      # a: 10 jobs, 6 over 4 h
+                + [(0, 1, "small", "b")] * 5                                   # b: 5 jobs, none over
+                + [(6, 1, "small", "c")] * 2                                   # c: 2 jobs, both over
+                + [(1, 1, "large", "d")] * 3)                                  # large: no long waits
+    acc = account_table(j, ST, 600).set_index(["qos", "account"])
+    assert set(acc.index) == {("small", "a"), ("small", "b"), ("small", "c"), ("large", "d")}
+    a = acc.loc[("small", "a")]
+    assert a["jobs"] == 10 and a["jobs_over_4h"] == 6 and a["wait_max_h"] == 5
+    assert a["jobs_share"] == pytest.approx(10 / 17) and a["over_share"] == pytest.approx(6 / 8)
+    assert a["wait_mean_h"] == pytest.approx(3.0) and a["bsld_mean"] == pytest.approx((6 * 6 + 4 * 1) / 10)
+    assert math.isnan(acc.loc[("large", "d"), "over_share"])
+    summ = account_summary(account_table(j, ST, 600), ST)
+    # c has 2 jobs, under the 5-job minimum, so Jain is over a (bsld 4) and b (bsld 1)
+    assert summ["jain_accounts_n_small"] == 2
+    assert summ["jain_accounts_bsld_small"] == pytest.approx((4 + 1) ** 2 / (2 * (16 + 1)))
+    assert summ["top_account_over_share_small"] == pytest.approx(6 / 8)
+    assert summ["jain_accounts_n_large"] == 0 and math.isnan(summ["jain_accounts_bsld_large"])
+    assert math.isnan(summ["top_account_over_share_large"])
+    assert summ["jain_accounts_n_medium"] == 0
+
+
+def test_old_configs_get_no_starvation_columns():
+    from evaluation.metrics import settings
+    assert "starvation" not in settings()["metrics"]           # Phases 3-5 metrics unchanged
+
+
+R0303 = ROOT / "results/replay/check-R-0303-s1"
+
+
+@pytest.mark.skipif(not (R0303 / "out/slurm_acct.out").exists()
+                    or not (ROOT / "workloads/traces/R-0303-s1/jobs.parquet").exists(),
+                    reason="the B1 run of R-0303-s1 is not here")
+def test_starvation_on_the_r0303_b1_run_matches_spec_11_3():
+    from evaluation.metrics import measured_jobs, run_accounts, run_metrics
+    run = R0303.relative_to(ROOT)
+    jobs = measured_jobs(run, "R-0303-s1", SR_CFG["metrics"])
+    r = run_metrics(run, "R-0303-s1", SR_CFG, jobs)
+    assert r["jobs"] == 4672
+    for q, tail, mx in [("small", 5.64, 7.68), ("medium", 6.59, 7.59), ("large", 20.16, 20.42)]:
+        assert r[f"wait_tail_h_{q}"] == pytest.approx(tail, abs=0.01)
+        assert r[f"wait_max_h_{q}"] == pytest.approx(mx, abs=0.01)
+    assert (r["jobs_over_4h_small"], r["jobs_over_4h_medium"], r["jobs_over_4h_large"]) == (66, 29, 56)
+    assert r["jain_accounts_n_small"] == 22 and r["jain_accounts_n_large"] == 2
+    assert r["jain_accounts_bsld_small"] == pytest.approx(0.12, abs=0.005)
+    assert r["jain_accounts_bsld_large"] == pytest.approx(0.72, abs=0.005)
+    acc = run_accounts(run, "R-0303-s1", SR_CFG, jobs).set_index(["qos", "account"])
+    assert acc.loc[("large", "account098"), "jobs_over_4h"] == 45
+    assert acc.loc[("small", "account001"), "jobs_over_4h"] == 50

@@ -1,0 +1,35 @@
+# Phase 6 initial test (SPEC §11.8): what evaluation/metrics.py measures on the replay window
+# R-0303 (config/replay.yaml) on the htc32 cluster (config/clusters.yaml).
+#   .venv/bin/python -m evaluation.metrics --config config/evaluation_sr_initial.yaml RUN WORKLOAD
+#   .venv/bin/python -m evaluation.metrics --config config/evaluation_sr_initial.yaml --collect
+# Task 6.2 sets the metrics. The policies (W1-W3 and SR-4), the repeats and what sim/batch.py
+# needs to run them come with tasks 6.3 and 6.4.
+
+cluster: htc32
+policies: {}                 # W1, W2, W3 and SR-4: task 6.3
+
+workloads: [R-0303-s1, R-0303-s2, R-0303-s3]
+
+run_root: results/phase6/runs
+log: results/phase6/batches.jsonl
+metrics_out: results/phase6/metrics_initial.csv
+accounts_out: results/phase6/accounts_initial.csv
+
+metrics:
+  bsld_tau_s: 600
+  jain_min_jobs: 20          # the overall Jain over accounts (SPEC §10.5)
+  measured_only: true        # the two measured days' jobs (not warm start, backlog, lead-in, lead-out)
+  window: measured           # cluster state over the manifest's measured_window_s
+  sample_s: 300
+  starvation:                # SPEC §11.4
+    tail_frac: 0.01          # tail wait: the mean of the longest-waiting 1% of a class's jobs...
+    tail_min_jobs: 5         # ... and at least 5 jobs
+    over_h: [4, 8]           # starved jobs: waiting over 4 h (SR-4's threshold) and over 8 h
+    account_min_jobs: 5      # Jain over accounts within a class: accounts with 5 or more jobs in it
+
+calm_limit_h: 2              # a class is judged where the reference's tail wait is at least 2 h
+guards:                      # against the reference on the same workload (SPEC §11.9)
+  class_wait_ratio: 1.25
+  class_wait_floor_min: 10   # ... unless the rise in the class's mean wait is 10 minutes or less
+  utilization_drop: 0.01
+  jain_drop: 0.05

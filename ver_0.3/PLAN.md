@@ -774,6 +774,7 @@ ver_0.3/
 - Thresholds, tiers and weights live in `config/*.yaml`, never in code.
 - Generated data stays out of git. Manifests and summaries are committed so every result can be
   traced to a commit, seed and image.
-- One commit per finished task on the `ver_0.3` branch, with `PROGRESS.md` updated in the same commit (status,
-  decisions, results; no durations).
+- One commit per finished task on the current branch, `ver_0.4` since 2026-12-05 (`ver_0.3`
+  before, now merged into `main`), with `PROGRESS.md` updated in the same commit (status,
+  decisions, results; no durations). The work stays in this `ver_0.3/` folder.
 - Nothing outside `ver_0.3/` is read, written or referenced.
