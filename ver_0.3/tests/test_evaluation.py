@@ -544,3 +544,16 @@ def test_sv_outcome_better_worse_neither():
     guard = pd.Series(sv_row("w", "SR-4", tails=(3.0, 1.0, 20.0), means=(10.0, 20.0, 90.0)))
     r = sv.outcome(guard, bar, bands, SV_CFG)
     assert r["verdict"] == "worse" and r["guards_failed"] == ["wait_large"]
+
+
+def test_tune_sr_scores_candidates_against_the_reference():
+    from evaluation import tune_sr
+    cfg = {**SV_CFG, "candidates": ["SR-L16", "SR-L8"], "reference": "W2"}
+    extra = [sv_row("R-x-s1", "SR-L8", tails=(5.0, 5.0, 10.0)), sv_row("R-x-s2", "SR-L8", tails=(5.0, 5.0, 10.0)),
+             sv_row("R-x-s1", "SR-L16", tails=(5.0, 5.0, 16.0)), sv_row("R-x-s2", "SR-L16", tails=(5.0, 5.0, 16.0))]
+    res = tune_sr.tune(sv_table(extra), cfg, mean_band=0.0)
+    assert res["choice"]["pick"] == "SR-L8"                                # lowest score
+    assert res["class_gmean_ratio_to_reference"]["SR-L8"]["large"] == pytest.approx(0.5)
+    res = tune_sr.tune(sv_table(extra), cfg, mean_band=0.5)
+    assert res["choice"]["pick"] == "SR-L16"                               # tied: the longer threshold
+    assert res["tail_h"]["W2"]["R-x-s1"]["large"] == 20.0

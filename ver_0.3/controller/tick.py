@@ -117,12 +117,14 @@ def run(policy_dir: Path) -> dict:
         d, memory = decide(t, waiting, memory, params,
                            median_wait_s=median_waits_from_snapshot(state))
     elif params.signal == "starvation":
-        jobs = over_threshold_from_snapshot(state, params.promote_after_s)
+        jobs = over_threshold_from_snapshot(state, params.promote_after_min())
         d, memory = decide(t, waiting, memory, params,
-                           over_threshold={k: v["waited_s"] for k, v in jobs.items()})
-        # for the promotion statistics: each such job's class, its priority before this tick's
-        # setting, and its planned start (SPEC §11.7)
-        extra = {"jobs": {k: {"qos": v["qos"], "priority": v["priority"],
+                           over_threshold={k: v["waited_s"] for k, v in jobs.items()},
+                           job_qos={k: v["qos"] for k, v in jobs.items()})
+        # every job past the threshold, promoted or not (a class outside promote_classes is
+        # not): its class and wait (replay rebuilds the decision's input from them), its
+        # priority before this tick's setting, and its planned start (SPEC §11.7)
+        extra = {"jobs": {k: {"qos": v["qos"], "waited_s": v["waited_s"], "priority": v["priority"],
                               "planned_start": v["planned_start"]} for k, v in jobs.items()}}
     else:
         d, memory = decide(t, waiting, memory, params)

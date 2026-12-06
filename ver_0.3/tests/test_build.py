@@ -102,7 +102,10 @@ def test_built_scenario_is_valid(d):
     assert ((j["runtime_s"] >= 1) & (j["runtime_s"] <= j["timelimit_min"] * 60)).all()
     assert (j["job_id"] == np.arange(1001, 1001 + len(j))).all()
     assert j["submit_s"].is_monotonic_increasing
-    assert j["submit_s"].between(0, WEEK - 1).all()
+    span = WEEK                         # a replay window spans its lead-in, measured days and lead-out
+    if m.get("kind") == "replay":
+        span = int((m["leadin_hours"] + 24 * m["measured_days"] + m["leadout_hours"]) * 3600)
+    assert j["submit_s"].between(0, span - 1).all()
     pairs = {tuple(l.split("\t")) for l in (d / "accounts.txt").read_text().splitlines()
              if l and not l.startswith("#")}
     assert set(zip(j["account"], j["user"])) == pairs

@@ -80,9 +80,12 @@ def a4_spells(log: list[dict], t_end: int, persist_ticks: int) -> dict:
             "time_share_by_phase": {k: round(v / total, 3) for k, v in sorted(phase_time.items())}}
 
 
-def sr_promotions(log: list[dict], sim_prio: list[tuple[int, int, int]]) -> dict:
+def sr_promotions(log: list[dict], sim_prio: list[tuple[int, int, int]],
+                  promote_classes: list[str] | None = None) -> dict:
     """SR promotions (SPEC §11.6, §11.7) from the controller log and the simulator's
-    (asked, set, skipped) per tick."""
+    (asked, set, skipped) per tick. With promote_classes, also the jobs promoted outside
+    those classes (there should be none) and, per class, the jobs past the threshold that were
+    never promoted."""
     asked = [len(r.get("priorities", {})) for r in log]
     first, cls, planned = {}, {}, set()
     for r in log:
@@ -96,7 +99,13 @@ def sr_promotions(log: list[dict], sim_prio: list[tuple[int, int, int]]) -> dict
     seen_again = {k for r in log for k in r.get("over_threshold", {}) if k in first
                   and r["t_sim"] > first[k]}
     by_cls = pd.Series(cls, dtype=object).value_counts().to_dict() if cls else {}
+    passed = {k: v.get("qos") for r in log for k, v in r.get("jobs", {}).items() if k not in first}
+    never = pd.Series(passed, dtype=object).value_counts().to_dict() if passed else {}
+    outside = sum(int(v) for k, v in by_cls.items()
+                  if promote_classes is not None and k not in promote_classes)
     return {"promoted": len(first), "by_class": {str(k): int(v) for k, v in by_cls.items()},
+            "promoted_outside_classes": outside,
+            "past_threshold_never_promoted": {str(k): int(v) for k, v in never.items()},
             "promoted_waiting_at_a_later_tick": len(seen_again),
             "of_those_with_a_planned_start": len(planned & seen_again),
             "planned_start_share": (len(planned & seen_again) / len(seen_again)
@@ -192,8 +201,9 @@ def summarize(run_dir: Path, window_h: float = 168) -> dict:
         res["a4"] = a4_spells(log, t_end, params.persist_ticks)
     sr_ok = True
     if params.signal == "starvation":
-        res["sr"] = sr_promotions(log, sim_prio)
-        sr_ok = res["sr"]["asked_matches_simulator"] and res["sr"]["set_plus_skipped_matches"]
+        res["sr"] = sr_promotions(log, sim_prio, params.promote_classes)
+        sr_ok = (res["sr"]["asked_matches_simulator"] and res["sr"]["set_plus_skipped_matches"]
+                 and res["sr"]["promoted_outside_classes"] == 0)
     res["ok"] = bool(res["ticks_controller"] == res["ticks_simulator"] and failed == 0 and
                      res["applied_matches_asked"] and not res["replay_mismatches"] and
                      not problems and sr_ok)

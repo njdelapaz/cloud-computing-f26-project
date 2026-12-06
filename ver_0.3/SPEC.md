@@ -1762,7 +1762,8 @@ T-C to T-G: defaults kept (2026-11-28).
 *Approved 2026-12-05 (task 6.1), requested after Phase 5. Open questions (§11.11): R-C, R-E and
 R-G answered, R-A in part; defaults kept for the rest. There is no comparison with the methods
 of earlier phases (requested): selective reservations are compared with wait-time weights
-only. Drafting paused the same day while the cluster and workloads were reworked (requested),
+only. In the tests, B1 (the base weights) is also run and compared as a baseline (requested
+2026-12-06, §11.9). Drafting paused the same day while the cluster and workloads were reworked (requested),
 and resumed on the new cluster (§11.2).*
 
 ### 11.1 Goal and question
@@ -1823,7 +1824,7 @@ the trace, in its own order, from the real start of a 12 h lead-in:
 | `R-0303` | Sun 3 – Mon 4 Mar 2024 | 23.3k–23.7k (4.5k–4.7k) | 78 / 19–20 / 2.2–2.7% | 0.86–1.03 / 0.53–0.73 / 0.44–0.46 / 0.97–1.14 / 0.68–0.82 |
 
 Seeds 1–3 are built. Memory loads are mostly lower than the CPU loads. The test window, one
-week long, is chosen after the SR feature is built (§11.9).
+week long, is `R-0123` (Tue 23 – Mon 29 January 2024), chosen in task 6.7 (§11.9).
 - **Why `R-0303`:** of 152 two-day windows scanned, it is the only one with at
   least 60 large and 100 medium jobs at 1 in 28 where neither class is over 70% one account and
   the large jobs do real work. Its large jobs (about 100–120 measured per seed) run for a median
@@ -1837,8 +1838,8 @@ week long, is chosen after the SR feature is built (§11.9).
 
 ### 11.3 Starvation under B1 on `htc32`
 
-B1 is the base that both the bar (§11.5) and the strategy (§11.6) start from. It is not
-compared in this phase. As background for the design, here is the whole of `R-0303-s1` under B1
+B1 is the base that both the bar (§11.5) and the strategy (§11.6) start from. It is not run
+in the initial test; in the tests it is the baseline (§11.9, requested 2026-12-06). As background for the design, here is the whole of `R-0303-s1` under B1
 (`results/replay/R-0303-s1_slice_check_84h.json`: 23,606 jobs, every check passes; CPUs 0.74
 and memory 0.68 allocated over the 84 h of submissions, 0.64 and 0.59 over the two measured
 days), for the measured jobs:
@@ -1934,8 +1935,9 @@ The first ladder in this draft closed the range after 3 days, 1 day and 12 h. It
 the earlier cluster's waits of days, and on `htc32` it would have left W1 close to B1
 (rescaled on request, 2026-12-05).
 
-The setting that does best in the initial test (§11.8), `W*`, is the bar (R-A). The B1 row only
-shows the base the three settings change; B1 is not run.
+The setting that does best in the initial test (§11.8), `W*`, is the bar (R-A). The B1 row
+shows the base the three settings change. B1 is not run in the initial test; in the tests it is
+the baseline (§11.9).
 
 ### 11.6 The strategy: selective reservations (`SR`)
 
@@ -1963,10 +1965,72 @@ almost at once and long ones almost never.
 
 **Policy SR-4.** The static part is B1's weights plus `bf_min_prio_reserve=1000000`. That is
 above any B1 priority, whose maximum is 13,000. Every tick (600 s), the controller:
-1. promotes each waiting job once it has waited 4 h, by setting its priority to 1,000,000 plus
-   its minutes waited. Promoted jobs then lead the queue, oldest first. A job stays promoted
-   until it starts;
+1. promotes each waiting medium job once it has waited 4 h, and each large job once it has
+   waited 12 h (tuned, below), by setting its priority to 1,000,000 plus its minutes waited. Promoted jobs then lead the queue, oldest first. A job
+   stays promoted until it starts;
 2. re-sets the priority of every job promoted earlier, so the oldest stays first.
+
+**Small jobs are never promoted** (`promote_classes: [medium, large]`, requested 2026-12-06).
+They keep B1's order and never get a reservation. On the first test window, `R-0405` (§11.9),
+SR-4 promoted 9–19k jobs a run on two seeds, almost all of them the small jobs of one heavy
+account that fair-share was holding back. That undid fair-share for that account and pushed
+the medium and large mean waits up 2–6 times. The initial test's SR-4 runs (§11.8) and the
+`R-0405` runs promoted every class; the tests run SR-4 without small jobs.
+
+**The large threshold is tuned** (requested 2026-12-06). Medium jobs stay at 4 h. Large jobs
+wait longer before they are promoted: on `R-0303`, 34–54% of the large jobs wait past 4 h under
+W2 and B1, so 4 h promotes a third to a half of them. A threshold per class is a table in
+`promote_after_s` (`controller/policy.py`).
+- **Candidates:** 8, 12 and 16 h for large (`SR-4L8`, `SR-4L12`, `SR-4L16`).
+- **Workloads:** the initial test's `R-0303`, seeds 1–3, where `W*` was chosen. The test
+  window is not used. W2's runs there (task 6.5) are the reference; 9 new runs
+  (`config/evaluation_sr_tune.yaml`).
+- **Pick (fixed before the runs):**
+  - **Score:** as `W*` was chosen (§11.8): the geometric mean, over the judged pairs of
+    workload and class, of `S_c` divided by W2's.
+  - **Ties:** candidates within the initial test's mean noise band (31%) of the lowest score
+    are tied. A tie goes to fewer guard failures against W2, then to the longer threshold
+    (fewer promotions).
+  - **Output:** `evaluation/tune_sr.py` → `results/phase6/tune_large.json`.
+- **What follows:** the pick is SR-4's large threshold in the tests.
+
+**Tuning result (2026-12-06; `results/phase6/tune_large.json`, `metrics_tune.csv`).**
+- **Runs:** all 9 passed their checks. The first check of each crashed on a bug in the
+  controller replay (a tick with no job past the threshold), which was fixed and the checks
+  re-run; the simulations were not repeated.
+- **Promotions:** none of a small job. Per run: 8 h 51–85, 12 h 30–62, 16 h 10–26.
+
+| Tail wait, h (seeds 1 / 2 / 3) | small | medium | large | Score | Guard failures |
+|---|---|---|---|---|---|
+| W2 (the bar) | 8.9 / 8.1 / 3.1 | 6.8 / 4.3 / 5.4 | 20.2 / 11.1 / 36.4 | 1.00 | — |
+| large at 8 h | 0.9 / 0.6 / 1.0 | 8.2 / 2.9 / 4.2 | 15.2 / 51.3 / 37.5 | 0.56 | 3 |
+| large at 12 h | 0.5 / 0.8 / 1.0 | 4.1 / 2.2 / 4.6 | 17.2 / 21.6 / 18.9 | 0.42 | 3 |
+| large at 16 h | 0.6 / 0.4 / 1.1 | 3.9 / 2.9 / 4.5 | 17.9 / 55.8 / 27.2 | 0.48 | 3 |
+
+- **Geometric-mean ratios to W2** (small / medium / large): 8 h 0.13 / 0.86 / 1.53;
+  12 h 0.12 / 0.64 / 0.95; 16 h 0.11 / 0.68 / 1.49.
+- **Guard failures are the same for every candidate:** large mean wait and Jain on seed 2, Jain on
+  seed 3. Large mean waits are 290–505 minutes against W2's 186–440, and Jain is 0.15–0.29 against
+  0.19–0.42. More large jobs wait over 8 h than under W2 (27–57 against 18–41).
+- **By the rule, 16 h.** 12 h has the lowest score; 16 h is within the band of it (8 h is
+  just outside). Both have 3 guard failures, so the tie goes to the longer threshold.
+- **What the rule hides:** 12 h is the only candidate whose large tail is not longer than W2's,
+  and it has the best medium ratio. 16 h's large ratio rests mostly on seed 2, where account021's
+  500 GB jobs swing the large tail between runs (§11.8).
+- **Decided: 12 h, by the user's override (2026-12-06).** SR-4 promotes medium jobs at 4 h
+  and large jobs at 12 h, and never promotes small jobs (`config/triggers_SR.yaml`). The
+  initial test's and `R-0405`'s configs pin the SR-4 those runs used (every class at 4 h).
+
+**Policy SR-M4 (requested 2026-12-06): selective reservations for medium jobs only**
+(`config/triggers_SR_M4.yaml`). It is SR-4 with `promote_classes: [medium]` and one threshold,
+4 h.
+- **Promotion:** the controller promotes waiting medium jobs at 4 h. Small and large jobs are
+  never promoted, so they keep B1's order.
+- **Reservations:** they go only to promoted medium jobs. Small and large jobs get none, because
+  `bf_min_prio_reserve` applies to every job. A large job then starts only when it happens to
+  fit. Under B1 and W2 any job may hold a reservation, and under SR-4 large jobs get one at
+  12 h.
+- **Status:** it is defined and tested, but no run config uses it yet.
 
 What this does to scheduling:
 - Only a promoted job holds a reservation.
@@ -1975,7 +2039,8 @@ What this does to scheduling:
 - Jobs that are not promoted keep B1's order. They start whenever they fit, and none of them
   holds nodes for later.
 
-**The threshold: 4 h for every class, not tuned (R-E).** One setting is tested, to see whether
+**The threshold: 4 h for every class, not tuned (R-E); since 2026-12-06, 4 h for medium, 12 h
+for large (tuned) and none for small, on request (below).** At first one setting was tested, to see whether
 selective reservation improves on wait-time weights at all (requested 2026-12-05). The first
 pick, 12 h, came from the earlier cluster's multi-day waits. On `htc32` it would reach almost
 only the large class: under B1, 42 of `R-0303-s1`'s 23,606 jobs wait past 12 h. 4 h was picked
@@ -1985,7 +2050,8 @@ because:
 - it is selective. Under B1, 0.7% of `R-0303-s1`'s jobs wait past 4 h (165 of 23,606). Among the
   measured jobs, that is 1.8% of the small and 3.2% of the medium ones, but 52% of the large
   ones: in the large class, most jobs would be promoted;
-- it is the same for every class, so the threshold itself favors no class.
+- it is the same for every promoted class, so the threshold itself favors neither medium nor
+  large.
 
 **Why SR might beat wait-time weights:**
 - Age weights move every old job up, so fair share counts for less across the whole queue. SR
@@ -2075,7 +2141,8 @@ That makes 16 runs.
 - This result is reported and stops nothing. The tests (§11.9) start only on the user's
   go-ahead after it.
 
-**Result (task 6.6, 2026-12-06).** 16 runs with the 7-day window; `results/phase6/initial.json`,
+**Result (task 6.6, 2026-12-06).** Here SR-4 still promoted every class, small jobs included; it
+was changed afterwards to promote only medium and large jobs (§11.6). 16 runs with the 7-day window; `results/phase6/initial.json`,
 `accounts_initial.json`, `promotions.json` and the figures `fig_tails_initial.png`,
 `fig_accounts_initial.png`, `fig_promotions_initial.png`.
 - **Noise bands** (seed 1, three runs each): small 66% (W2's runs: 7.4–14.1 h), medium 19%,
@@ -2148,7 +2215,113 @@ lead-out, built like `R-0303` (1 in 28, seeds 1–3). It is chosen after the SR 
 enough medium and large jobs doing real work, several accounts per class, and load at 1 in 28.
 By default the window comes from months the initial test has not seen (R-G).
 
-**Runs.** `W*` and SR-4 on the three seeds, and twice more each on seed 1: 10 runs.
+**The window: `R-0123`, Tue 23 – Mon 29 January 2024** (task 6.7; lead-in from Jan 22 12:00
+UTC, lead-out to Jan 31 00:00). It replaced a first pick, `R-0405`, on request (below).
+- **Scan** (`workloads/scan_weeks.py` → `results/workloads/R_week_scan.csv`). The candidates are
+  114 week-long windows, one starting at each UTC midnight, whose whole span is clear of the
+  holiday week, of March (the initial test's month, which also holds the maintenance week) and
+  of the weeks from Jun 17. Every job's keep draw depends only on its own id and the seed, so
+  the scan counts what each seed actually keeps.
+- **Tests, every seed:**
+  - at least 100 measured large jobs;
+  - neither medium nor large over 70% one account (as for `R-0303`);
+  - small at most 35% one account (added on request after `R-0405`; `R-0303`'s top small
+    account had a third);
+  - large jobs that do real work: a median run of at least 0.5 h;
+  - at least 3 accounts with 5 or more large jobs;
+  - a measured-week load of at least 0.8.
+- **Only Jan 23 passes.** Without the small-class cap, Jan 23 and Apr 5–7 pass (Jan 22 misses
+  only on load, 0.77 on seed 3). account035 is the top small account in all of them: 47–52%
+  of the small jobs in the April weeks, 27% here. Any cap from 28% to 46% leaves only Jan 23.
+- **Its classes:**
+  - **Small:** account035 has 27% of the jobs but only about 9% of the measured
+    core-hours.
+  - **Medium:** account100 has 50–53% of the jobs.
+  - **Large:** account065 has 38–41% of the jobs; 6 accounts have 5 or more.
+  - **Large runs:** a median of 0.7–1.6 h, though a quarter to a third run under 5 minutes.
+  - **No 112-core-node jobs.**
+- **Its risk:** the load is memory-bound, 0.90–0.91 on seeds 1 and 2, and the lead-in runs at
+  1.65–1.85. `R-0405` saturated at 0.89 and not at 0.86.
+
+| `R-0123` | Jobs (measured) | Measured small / medium / large | Load (cores or memory, the higher): warm start / lead-in / days 1–7 / week / lead-out |
+|---|---|---|---|
+| seed 1 | 31,098 (24,786) | 23,633 / 990 / 163 | 0.86 / 1.85 / 1.21 1.48 0.87 0.73 0.94 0.63 1.82 / 0.91 / 0.83 |
+| seed 2 | 31,332 (25,061) | 23,909 / 1,006 / 146 | 0.76 / 1.71 / 1.20 1.35 0.90 0.65 0.84 0.83 1.65 / 0.90 / 0.86 |
+| seed 3 | 31,210 (24,930) | 23,835 / 952 / 143 | 0.77 / 1.65 / 1.21 0.97 0.87 0.63 0.94 0.57 1.33 / 0.81 / 0.91 |
+
+- **Large accounts** (seed 1): account065 62 jobs (8 cores, 125 GB, about a minute);
+  account017 46 (40 cores, 256 GB, about 1.2 h); account069 21 (4 cores, 200 GB, about 12 h);
+  account092 12 (8 cores, 115 GB, about 68 h); account058 8; account029 6 (32 cores, 62 GB,
+  about 115 h; 11–19% of the week's core-hours).
+- **Runs:** `config/evaluation_sr_test.yaml`, all 13 at once.
+
+**The first pick, `R-0405` (Fri 5 – Thu 11 April 2024), set aside.** It was picked by the
+tests above without the small-class cap: it had the most accounts per medium and large class.
+- **The runs:** all 13 ran and passed their checks (`config/evaluation_sr_test_R0405.yaml` →
+  `results/phase6/metrics_R0405.csv`, `accounts_R0405.csv`).
+- **The cause:** account035 sends 47% of its small jobs, about 14.5k a week: 1 core, 3 GB and
+  about 80 minutes each, 30–32% of the measured core-hours. On seeds 1 and 3 (utilization
+  0.89–0.91) fair-share holds them back, and the queue saturates.
+- **Small mean waits:**
+  - seeds 1 and 3: B1 4.2–6.0 h, W2 4.4–5.1 h, SR-4 2.0–2.6 h;
+  - seed 2 (utilization 0.85): 23–40 minutes.
+- **The account's share of the long waits:** under W2, 10–11.5k small jobs wait over 4 h on
+  seeds 1 and 3, and 9.4k and 10.7k of them are account035's.
+- **SR-4's response:**
+  - it promotes 13–19k jobs on seed 1 and 9.3k on seed 3, against about 1,000 on seed 2;
+  - it cuts the small tail from 28–31 h to 9–11 h;
+  - it raises medium and large mean waits 2–6 times (on seed 1, medium from 55 to 315
+    minutes).
+
+  The small class's tail mostly measures one account held back by fair-share, so the window
+  was set aside (requested 2026-12-06).
+
+**Tests on `R-0405` after all (requested 2026-12-06).** Once SR-4 stopped promoting small jobs,
+the tests were run on `R-0405` (`config/evaluation_sr_test_R0405.yaml`).
+- **Reused:** W2's runs (three seeds, and its two seed-1 repeats) and B1's (three seeds).
+- **New, 10 runs:** each of the two policies below on the three seeds, and twice more on
+  seed 1 for its noise band:
+  - `SR-4L12`, today's SR-4: medium at 4 h, large at 12 h, small never;
+  - `SR-M4`: medium at 4 h only.
+- **Kept as a record:** the earlier SR-4 runs (every class at 4 h).
+- **Not run:** `R-0123` stays built but has no runs.
+
+**First look at the `R-0405` results (task 6.7; the answer and figures are task 6.8).** All 10
+new runs passed their checks, and none promoted a job outside its classes. Per run, SR-4L12
+promoted 151–555 jobs (medium 144–355, large 7–225) and SR-M4 122–358. The earlier SR-4
+promoted 992–15,031. Seeds 1 / 2 / 3, small / medium / large:
+
+| Policy | Tail `S_c` (h) | Mean wait (min) | Utilization | Jain (bsld) |
+|---|---|---|---|---|
+| B1 | 29.8/19.5/7.5 · 9.9/11.3/5.0 · 26.8/18.0/6.4 | 358/64/94 · 37/53/50 · 250/92/70 | 0.904 · 0.847 · 0.892 | 0.39 · 0.44 · 0.32 |
+| W2 | 28.5/14.7/7.4 · 10.0/10.9/5.2 · 30.5/16.9/7.0 | 304/55/76 · 40/46/58 · 265/92/77 | 0.908 · 0.847 · 0.892 | 0.44 · 0.43 · 0.34 |
+| SR-4L12 | 16.4/6.7/16.0 · 8.6/5.4/13.8 · 20.2/6.6/18.9 | 154/133/361 · 16/69/144 · 94/115/349 | 0.912 · 0.849 · 0.896 | 0.56 · 0.21 · 0.29 |
+| SR-M4 | 11.6/7.5/37.9 · 7.5/5.6/13.4 · 9.0/6.6/33.6 | 93/135/384 · 14/63/119 · 32/90/370 | 0.918 · 0.849 · 0.900 | 0.51 · 0.28 · 0.30 |
+
+- **Noise bands** (seed 1, the larger relative range of W2 and the policy): SR-4L12 small 0.12,
+  medium 0.20, large 0.28; SR-M4 0.10, 0.20, 0.28.
+- **Against W2 by the workload rule:** both are worse on all three seeds.
+  - Small and medium tails are lower by more than the band. The geometric-mean tail ratios are
+    SR-4L12 0.69 and 0.44, and SR-M4 0.45 and 0.47.
+  - The large tail is higher by more than the band, 2.49 and 3.98 times W2's.
+  - Guards failed: large mean wait on every seed; medium mean wait on seeds 1 and 2; Jain on
+    seed 2.
+  - Against B1 the verdicts are the same.
+- **All-class score against W2** (as `W*` was chosen): SR-4L12 0.91, SR-M4 0.94 and B1 1.02,
+  with 6, 6 and 0 guard failures. The earlier SR-4 scores 0.74 with 7.
+- **Likely reading (not checked job by job):** under SR, only promoted jobs reserve. So medium
+  jobs before 4 h, large jobs before 12 h (under SR-M4, always) and small jobs start only by
+  backfill. Under W2 and B1, every job can reserve.
+  - This would explain why medium mean waits rise while their tails fall.
+  - It would explain large tails near 12 h plus the time to find room (SR-4L12), or 34–38 h
+    with no reservation at all (SR-M4).
+  - Large jobs waiting over 8 h: W2 has 0–1 a seed, SR-4L12 22–54, SR-M4 11–43.
+
+**Runs.** `W*` and SR-4 on the three seeds, and twice more each on seed 1: 10 runs. B1 on the
+three seeds, with no repeats: 3 runs (requested 2026-12-06). 13 runs in all. On `R-0405` the
+tested SR policies are SR-4L12 (today's SR-4) and SR-M4, five runs each, against W2's five and
+B1's three runs there (above). The rules below apply to each, with "SR-4" read as the policy
+tested.
 
 **Pass rules (fixed before the runs):**
 - **Noise band** `b_c`: per class, the larger relative range of `S_c` over the three seed-1
@@ -2165,13 +2338,24 @@ By default the window comes from months the initial test has not seen (R-G).
      - Jain is at most 0.05 lower.
 - **Answer:** yes if better on all three seeds; partly if on one or two; no if on none.
 
+**Baseline B1 (requested 2026-12-06).** B1 is SR-4's own weights without promotion, and the
+base that `W*` changes, so it shows what each one adds. `W*` and SR-4 are each compared with B1
+on every seed by the workload rule above, with B1 in `W*`'s place:
+- the same noise bands `b_c` (B1 has no repeats);
+- a class is judged where B1's tail wait is at least 2 h;
+- the guards are taken against B1.
+
+Each gets better, worse or neither on each seed, and each class's geometric-mean ratio to B1
+over the three seeds. This is reported beside the answer and does not change it, since the
+question (§11.1) is SR-4 against the best wait-time weights.
+
 **Also reported, not judged:**
 - each class's 99th percentile, longest wait, and jobs over 4 h and 8 h;
 - each class's geometric mean of the `S_c` ratios over the three seeds;
 - promotions: count per day, class shares, wait at promotion, time from promotion to start,
   and the share that start by their planned start;
 - the week day by day;
-- every class by account (§11.4), the bar's and SR-4's side by side.
+- every class by account (§11.4), B1's, the bar's and SR-4's side by side.
 
 ### 11.10 Outputs
 
@@ -2182,7 +2366,7 @@ By default the window comes from months the initial test has not seen (R-G).
   `results/phase6/`.
 - `evaluation/metrics.py`: the starvation measures. `evaluation/starvation.py` → for the
   initial test `results/phase6/initial.json` (the choice of `W*`, and SR-4 against it), for the
-  tests `comparison.json`; every class by account in `accounts_initial.json` and
+  tests `comparison.json` (the answer, and `W*` and SR-4 against B1); every class by account in `accounts_initial.json` and
   `accounts_test.json`; and `promotions.json`. Figures.
 - The week-long test window in `config/replay.yaml`.
 - `REPORT.md`: Phase 6.
@@ -2194,12 +2378,12 @@ methods); the defaults kept for R-A's bar, R-B, R-D, R-F, R-H and R-I.
 
 | # | Question | Default |
 |---|---|---|
-| R-A | The bar ("wait-time weights") | **Answered:** no comparison with earlier methods (2026-12-05), so neither earlier strategies nor B1 runs are compared. The bar is the best of the static age-weight settings W1–W3 in the initial test: W2, accepted 2026-12-06 (§11.8) |
+| R-A | The bar ("wait-time weights") | **Answered:** no comparison with earlier methods (2026-12-05), so earlier strategies are not compared. The bar is the best of the static age-weight settings W1–W3 in the initial test: W2, accepted 2026-12-06 (§11.8). B1, the base weights, is run on the three test seeds and compared as a baseline (requested 2026-12-06, §11.9); it is not run in the initial test |
 | R-B | Starvation measure | Tail wait: the mean of the class's longest-waiting 1%, at least 5 jobs. Alternatives: the 99th percentile; the longest wait; jobs over 4 h; job-hours waited past 4 h |
 | R-C | Job classes | **Answered 2026-12-05:** the three size classes, scaled to `htc32`'s 64-core node (§11.2). Alternative: the nine size × time classes, though some have too few jobs for a tail |
 | R-D | What a promotion gives | Both a reservation and the front of the queue. Not tried: reservations by time waited without moving jobs (Slurm's `bf_min_age_reserve`) |
-| R-E | Threshold | **Answered 2026-12-05:** not tuned; one setting for every class. Picked for `htc32`: 4 h (SR-4, §11.6). The first pick, 12 h, would reach almost only the large class here |
+| R-E | Threshold | **Answered 2026-12-05:** not tuned; one setting for every class. Picked for `htc32`: 4 h (SR-4, §11.6). The first pick, 12 h, would reach almost only the large class here. **Changed 2026-12-06 (requested):** small jobs are never promoted; medium stays at 4 h; large was tuned on `R-0303` (8, 12 or 16 h; §11.6) and set to 12 h (the rule picked 16 h; overridden) |
 | R-F | Backfill window | **Answered 2026-12-06:** 7 days (`bf_window=10080`) for every policy, the bar included. Task 6.3 kept Slurm's one-day default because promoted jobs had a planned start, but backfill also keeps an estimated start for jobs it cannot reserve for. In task 6.5, on `R-0303-s2` under SR-4, five promoted jobs that need a 112-core node (500 GB each) had their earliest start 3–6 days ahead, beyond one day, so they got no reservation; they waited 39 h after promotion, and in one run never started. With 7 days they get staggered reservations (112 of 114 promoted jobs held one) and the run ends cleanly. Seven days is the longest time limit, which Slurm's documentation advises as a minimum against starvation. It also changes the bar: W2's same five jobs wait 34 h instead of minutes, while its small and medium tails shorten (trial, `results/phase6/window_check.json`) |
-| R-G | Workloads | **Answered 2026-12-05:** `htc32` replay windows at 1 in 28, picked for the scaled classes (§11.2). Initial test: `R-0303`, seeds 1–3 (the other windows removed on request). Tests: one week-long window, chosen after the SR feature is built (task 6.3). Defaults still open: the test window from months the initial test has not seen; seeds 1–3 (five or six seeds of `R-0303` would steady the large-class tail, but they share the window's jobs) |
+| R-G | Workloads | **Answered 2026-12-05:** `htc32` replay windows at 1 in 28, picked for the scaled classes (§11.2). Initial test: `R-0303`, seeds 1–3 (the other windows removed on request). Tests: one week-long window, chosen after the SR feature is built (task 6.3): `R-0123` (Tue 23 – Mon 29 January 2024, task 6.7), from a month the initial test has not seen, as by default; with a cap on the small class's top account (at most 35%, requested 2026-12-06) after the first pick, `R-0405`, saturated on one account's small jobs. Default kept: seeds 1–3 (five or six seeds of `R-0303` would steady the large-class tail, but they share the window's jobs) |
 | R-H | Pass rule, calm classes and guards | §11.9: on every seed, better beyond noise in at least one judged class, no judged class worse beyond noise, and the guards holding. A class is judged where the bar's tail is at least 2 h. The mean-wait guard ignores rises of 10 minutes or less |
 | R-I | Hook on in SR runs only | No hook-on control, reported as a limitation. Alternative: `W*` with the hook on and never promoting, on the seed-1 workloads (2 initial-test runs and 3 test runs) |

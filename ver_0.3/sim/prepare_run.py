@@ -123,7 +123,7 @@ def load_triggers(path: Path) -> dict:
 PARAM_KEYS = ("n_min", "p_enter", "p_exit", "persist_ticks", "dwell_s", "state_config",
               "quantiles", "signal", "window_s", "n_min_arrivals",
               "candidates", "targets_s", "min_share", "active_s", "stable_s",
-              "promote_after_s", "top_priority")
+              "promote_after_s", "top_priority", "promote_classes")
 
 
 def resolve_triggers(trig: dict, overrides: dict | None = None) -> dict:

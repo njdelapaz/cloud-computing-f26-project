@@ -7,8 +7,9 @@ Three rules, chosen by Params.signal:
   "wait_target"          A4 (SPEC §9.3): favor medium or large for a fixed spell when the
                          median wait of its waiting jobs reaches its target, then return to
                          the baseline and hold it for a stabilization period.
-  "starvation"           SR (SPEC §11.6): never switch; promote each waiting job that has
-                         waited promote_after_s to top_priority plus its minutes waited, so
+  "starvation"           SR (SPEC §11.6): never switch; promote each waiting job of a class in
+                         promote_classes (SR-4: medium and large) that has waited
+                         promote_after_s to top_priority plus its minutes waited, so
                          promoted jobs lead the queue oldest first and are the only ones the
                          backfill scheduler reserves for (bf_min_prio_reserve = top_priority).
 The policy keeps a small memory between ticks (state, candidate streak, last switch time,
@@ -53,8 +54,14 @@ class Params:
     active_s: int | dict[str, int] = 3600     # favored spell, one value or one per state
     stable_s: int = 3600               # stabilization period after each spell
     # SR (signal "starvation", SPEC §11.6):
-    promote_after_s: int = 14400       # a waiting job is promoted once it has waited this long
+    # a waiting job is promoted once it has waited this long: one value, or a table
+    # {class: seconds} with one value per class in promote_classes
+    promote_after_s: int | dict[str, int] = 14400
     top_priority: int = 1_000_000      # promoted priority = top_priority + minutes waited
+    # the size classes whose jobs may be promoted; the others are never promoted, so they
+    # never reach top_priority and never get a backfill reservation (SR-4 from 2026-12-06:
+    # medium and large; the initial test's SR-4 runs promoted every class, the default)
+    promote_classes: list[str] = field(default_factory=lambda: list(CLASSES))
 
     def __post_init__(self) -> None:
         if self.signal not in SIGNALS:
@@ -68,7 +75,14 @@ class Params:
             if set(self.state_config) != {BASE} or self.initial_state != BASE:
                 raise ValueError(f"starvation: state_config must be exactly {{{BASE!r}: ...}} "
                                  f"and the run must start in {BASE!r}")
-            if self.promote_after_s <= 0 or self.top_priority <= 0:
+            if not self.promote_classes or not set(self.promote_classes) <= set(CLASSES):
+                raise ValueError(f"starvation: promote_classes must be a non-empty subset of "
+                                 f"{list(CLASSES)}, got {self.promote_classes!r}")
+            if isinstance(self.promote_after_s, dict) and \
+                    set(self.promote_after_s) != set(self.promote_classes):
+                raise ValueError(f"starvation: a promote_after_s table needs one value per class "
+                                 f"in promote_classes {self.promote_classes}")
+            if min(self._promote_values()) <= 0 or self.top_priority <= 0:
                 raise ValueError("starvation: promote_after_s and top_priority must be positive")
             return
         if None in (self.p_enter, self.p_exit, self.dwell_s, self.quantiles):
@@ -99,6 +113,19 @@ class Params:
     def _active_values(self) -> list[int]:
         a = self.active_s
         return [int(v) for v in a.values()] if isinstance(a, dict) else [int(a)]
+
+    def _promote_values(self) -> list[int]:
+        a = self.promote_after_s
+        return [int(v) for v in a.values()] if isinstance(a, dict) else [int(a)]
+
+    def promote_after_for(self, qos: str) -> int:
+        """SR: how long a job of class qos waits before it is promoted."""
+        a = self.promote_after_s
+        return int(a[qos] if isinstance(a, dict) else a)
+
+    def promote_after_min(self) -> int:
+        """SR: the shortest threshold; jobs that have waited less are never promoted."""
+        return min(self._promote_values())
 
     def dwell_for(self, state: str) -> int:
         """Minimum stay in `state` before the policy may leave it (A1-A3)."""
@@ -163,13 +190,16 @@ def percentile_rank(share: float, quantiles: list[float]) -> int:
 
 def decide(t_sim: int, counts: dict[str, int], memory: Memory, params: Params,
            waiting: int | None = None, median_wait_s: dict | None = None,
-           over_threshold: dict | None = None) -> tuple[Decision, Memory]:
+           over_threshold: dict | None = None, job_qos: dict | None = None
+           ) -> tuple[Decision, Memory]:
     """One tick. Returns the decision record and the updated memory.
 
     counts: jobs per size class in the signal: waiting jobs (signals "waiting" and
     "wait_target"), or jobs submitted in the last window (signal "arrivals", which also needs
     `waiting`, the number of jobs waiting, for the gate). median_wait_s: per class, the median
     time the waiting jobs have waited (signal "wait_target"; None for a class with none).
+    over_threshold, job_qos: the waiting jobs' waits and size classes (signal "starvation";
+    the classes are needed when promote_classes leaves a class out).
     """
     if params.signal == "wait_target":
         if median_wait_s is None:
@@ -178,7 +208,7 @@ def decide(t_sim: int, counts: dict[str, int], memory: Memory, params: Params,
     if params.signal == "starvation":
         if over_threshold is None:
             raise ValueError("the starvation signal needs the waiting jobs' waits")
-        return decide_starvation(t_sim, counts, over_threshold, memory, params)
+        return decide_starvation(t_sim, counts, over_threshold, memory, params, job_qos)
     counts = {c: int(counts.get(c, 0)) for c in CLASSES}
     n = sum(counts.values())
     if params.signal == "arrivals":
@@ -331,17 +361,29 @@ def decide_wait_target(t_sim: int, counts: dict[str, int], median_wait_s: dict,
 
 
 def decide_starvation(t_sim: int, counts: dict[str, int], waited: dict, memory: Memory,
-                      params: Params) -> tuple[Decision, Memory]:
+                      params: Params, job_qos: dict | None = None) -> tuple[Decision, Memory]:
     """One tick of SPEC §11.6 (SR).
 
     waited: job id -> waited_s for waiting jobs; only those that have waited at least
-    promote_after_s matter, so the caller may pass just those. Every such job is promoted (it
-    stays so while it waits) and gets priority top_priority + whole minutes waited, re-set at
-    every tick so the oldest stays first. A promoted job no longer waiting (started) leaves
-    the promoted set. The configuration never changes.
+    promote_after_s matter, so the caller may pass just those. job_qos: job id -> size class,
+    needed when promote_classes leaves a class out. Every such job of a class in
+    promote_classes is promoted (it stays so while it waits) and gets priority top_priority +
+    whole minutes waited, re-set at every tick so the oldest stays first; jobs of the other
+    classes are left as they are. A promoted job no longer waiting (started) leaves the
+    promoted set. The configuration never changes.
     """
     counts = {c: int(counts.get(c, 0)) for c in CLASSES}
-    over = {str(k): int(v) for k, v in waited.items() if int(v) >= params.promote_after_s}
+    if set(params.promote_classes) == set(CLASSES) and not isinstance(params.promote_after_s, dict):
+        over = {str(k): int(v) for k, v in waited.items() if int(v) >= params.promote_after_s}
+    else:
+        past = [k for k, v in waited.items() if int(v) >= params.promote_after_min()]
+        if job_qos is None and past:
+            raise ValueError("starvation: promote_classes leaves a class out or the thresholds "
+                             "differ by class, so the waiting jobs' classes are needed")
+        qos = {str(k): v for k, v in (job_qos or {}).items()}
+        over = {str(k): int(v) for k, v in waited.items()
+                if qos.get(str(k)) in params.promote_classes
+                and int(v) >= params.promote_after_for(qos[str(k)])}
     mem = Memory(**asdict(memory))
     mem.promoted = dict(memory.promoted)
     left = sorted((k for k in mem.promoted if k not in over), key=int)
@@ -355,5 +397,5 @@ def decide_starvation(t_sim: int, counts: dict[str, int], waited: dict, memory: 
                  state_before=mem.state, state=mem.state, config=params.state_config[mem.state],
                  over_threshold=over, promoted_new=new, left=left, priorities=prios)
     d.reason = (f"promoted {len(mem.promoted)} ({len(new)} new, {len(left)} left the queue); "
-                f"threshold {params.promote_after_s}s")
+                f"threshold {params.promote_after_s} s; classes {','.join(params.promote_classes)}")
     return d, mem

@@ -176,6 +176,27 @@ def test_built_replay_workload(d):
 
 # --------------------------------------------------------------------------- Phase 6 policies
 
+def test_sr_m4_promotes_only_medium_jobs_at_4_hours():
+    from sim.prepare_run import prepare_run
+    from controller.policy import Memory, Params, decide
+    run = Path("results/_test/srm4")
+    try:
+        out = prepare_run(run, ROOT / "sim/smoke/events.txt", ROOT / "sim/smoke/accounts.txt",
+                          ROOT / "config/priority/B1.conf", policy="adaptive",
+                          triggers=ROOT / "config/triggers_SR_M4.yaml", cluster="htc32")
+        params = json.loads((out / "policy/params.json").read_text())
+        conf = (out / "etc/slurm.conf").read_text().splitlines()
+        assert [l for l in conf if l.startswith("SchedulerParameters=")] == \
+            [f"SchedulerParameters=bf_min_prio_reserve={params['top_priority']}"]
+        assert params["promote_classes"] == ["medium"] and params["promote_after_s"] == 14400
+        p = Params.from_dict(params)
+        d, _ = decide(0, {}, Memory(state="base"), p, job_qos={"1": "small", "2": "medium", "3": "large"},
+                      over_threshold={"1": 14400, "2": 14400, "3": 50000})
+        assert d.promoted_new == ["2"]
+    finally:
+        shutil.rmtree(ROOT / "results/_test")
+
+
 def test_sr_run_reserves_only_for_promoted_jobs():
     from sim.prepare_run import prepare_run
     run = Path("results/_test/sr")
@@ -187,8 +208,10 @@ def test_sr_run_reserves_only_for_promoted_jobs():
         params = json.loads((out / "policy/params.json").read_text())
         assert [l for l in conf if l.startswith("SchedulerParameters=")] == \
             [f"SchedulerParameters=bf_min_prio_reserve={params['top_priority']}"]
-        assert params["signal"] == "starvation" and params["promote_after_s"] == 14400
+        assert params["signal"] == "starvation"
+        assert params["promote_after_s"] == {"medium": 14400, "large": 43200}   # 4 h and 12 h
         assert params["top_priority"] > 13_000           # above any B1 priority
+        assert params["promote_classes"] == ["medium", "large"]   # small never promoted
     finally:
         shutil.rmtree(ROOT / "results/_test")
 
@@ -241,3 +264,29 @@ def test_scheduler_parameters_share_one_line_with_sr():
             assert lines == [want]
     finally:
         shutil.rmtree(ROOT / "results/_test")
+
+
+# --------------------------------------------------------------------------- week scan (task 6.7)
+def test_week_scan_starts_keep_the_whole_window_eligible():
+    from workloads import scan_weeks as sw
+    day = 86_400
+    s = sw.starts(12 * HOUR, 24 * HOUR)
+    first, last = pd.Timestamp(s[0], unit="s"), pd.Timestamp(s[-1], unit="s")
+    assert all(m % day == 0 for m in s)                       # UTC midnights
+    assert first == pd.Timestamp("2024-01-09")                # lead-in starts on or after Jan 8
+    assert s[-1] + 8 * day <= sw.LAST                          # lead-out ends by Jun 17
+    assert last == pd.Timestamp("2024-06-09")
+    lo, hi = sw.EXCLUDE[0]                                     # March: no window touches it
+    assert all(m + 8 * day <= lo or m - 12 * HOUR >= hi for m in s)
+    assert pd.Timestamp("2024-02-22").timestamp() in s         # its lead-out ends Mar 1 00:00
+    assert pd.Timestamp("2024-02-23").timestamp() not in s
+    assert pd.Timestamp("2024-04-01").timestamp() not in s     # its lead-in starts Mar 31
+    assert pd.Timestamp("2024-04-02").timestamp() in s
+    assert pd.Timestamp("2024-04-05").timestamp() in s         # R-0405
+
+
+def test_week_scan_starts_with_a_toy_calendar():
+    from workloads import scan_weeks as sw
+    day = 86_400
+    s = sw.starts(0, 0, days=2, first=0, last=10 * day, exclude=[(4 * day, 5 * day)])
+    assert s == [d * day for d in (0, 1, 2, 5, 6, 7, 8)]       # [2d, 4d) ends as the exclusion begins

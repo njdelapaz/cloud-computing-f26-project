@@ -613,15 +613,21 @@ recorded in SPEC §11.8 and `PROGRESS.md`. The tests (6.7) start only on request
 - Once the SR feature is built (6.3), pick one week-long window (SPEC §11.9): seven measured
   days with the 12 h lead-in and 24 h lead-out, at 1 in 28. Add it to `config/replay.yaml` and
   build seeds 1–3.
+- Before the test runs (requested 2026-12-06): SR-4 promotes no small jobs, and its large
+  threshold is tuned on `R-0303` (8, 12 or 16 h against W2; SPEC §11.6): 9 runs.
 - After the initial test, on request: `W*` and SR-4 on the three seeds, with the seed-1
-  repeats: 10 runs.
+  repeats: 10 runs. B1 on the three seeds as the baseline: 3 runs (requested 2026-12-06).
+- The tests run on `R-0405` after all (requested 2026-12-06): W2's and B1's runs there are
+  reused, and SR-4L12 (today's SR-4) and SR-M4 (medium only) each run on the three seeds with
+  the seed-1 repeats: 10 runs.
 
-**Done when:** the window is built, and all 10 runs are accounted for and
-`results/phase6/metrics_test.csv` is committed.
+**Done when:** the large threshold is picked, the window is built, and all the test runs are
+accounted for and `results/phase6/metrics_R0405.csv` is committed.
 
 ### 6.8 Analysis of the tests
-- The answer by the SPEC §11.9 rules → `results/phase6/comparison.json`, with the reported
-  extras (tails, promotions, the week day by day, every class by account).
+- The answer by the SPEC §11.9 rules → `results/phase6/comparison.json`, for SR-4 (SR-4L12)
+  and SR-M4 on `R-0405`, with `W*` and each SR policy against the baseline B1, and the
+  reported extras (tails, promotions, the week day by day, every class by account).
 - Figures.
 
 **Done when:** the answer and figures are committed, and the result is in SPEC §11 and

@@ -473,3 +473,121 @@ def test_sr_promotion_summary():
     assert s["asked_matches_simulator"] and s["set_plus_skipped_matches"]
     assert s["priorities_skipped"] == 1
     assert not sr_promotions(log, [(1, 1, 0), (1, 1, 0), (0, 0, 0)])["asked_matches_simulator"]
+
+
+# --- SR without small jobs (requested 2026-12-06) ---
+
+SR_ML = Params.from_dict({**asdict(SR), "promote_classes": ["medium", "large"]})
+
+
+def test_sr_promote_classes_leaves_small_jobs_alone():
+    qos = {"1": "small", "2": "medium", "3": "large"}
+    d, m = decide(0, {}, Memory(state="base"), SR_ML,
+                  over_threshold={"1": 30000, "2": 20000, "3": 15000}, job_qos=qos)
+    assert d.promoted_new == ["2", "3"] and set(d.priorities) == {"2", "3"}
+    assert set(d.over_threshold) == {"2", "3"} and m.promoted == {"2": 0, "3": 0}
+    # the default still promotes every class, with or without the classes
+    d, _ = decide(0, {}, Memory(state="base"), SR, over_threshold={"1": 30000}, job_qos=qos)
+    assert d.promoted_new == ["1"]
+
+
+def test_sr_promote_classes_are_checked_and_need_the_job_classes():
+    with pytest.raises(ValueError, match="promote_classes"):
+        Params.from_dict({**asdict(SR), "promote_classes": []})
+    with pytest.raises(ValueError, match="promote_classes"):
+        Params.from_dict({**asdict(SR), "promote_classes": ["medium", "huge"]})
+    with pytest.raises(ValueError, match="classes are needed"):
+        decide(0, {}, Memory(state="base"), SR_ML, over_threshold={"2": 20000})
+    assert SR.promote_classes == ["small", "medium", "large"]
+
+
+def test_sr_tick_without_small_jobs_logs_them_and_replays(tmp_path):
+    (tmp_path / "params.json").write_text(json.dumps(asdict(SR_ML)))
+    jobs = lambda t: [{"id": 1001, "qos": "large", "waited_s": 3600 + t, "priority": 900,
+                       "planned_start": 0},
+                      {"id": 1002, "qos": "small", "waited_s": 14000 + t, "priority": 800,
+                       "planned_start": 0},
+                      {"id": 1003, "qos": "medium", "waited_s": 50000 + t, "priority": 1_000_833,
+                       "planned_start": 1_700_000_000}]
+    for t in (0, 600, 1200):
+        (tmp_path / "state.json").write_text(json.dumps({"t_sim": t, "config": "B1",
+                                                         "waiting": jobs(t)}))
+        out = tick_run(tmp_path)
+    assert set(out["priorities"]) == {"1003"}                       # 1002 is small
+    log = [json.loads(l) for l in (tmp_path / "controller.jsonl").read_text().splitlines()]
+    assert log[0]["promoted_new"] == ["1003"] and log[1]["promoted_new"] == []
+    assert log[1]["jobs"]["1002"] == {"qos": "small", "waited_s": 14600, "priority": 800,
+                                      "planned_start": 0}           # logged, not promoted
+    assert replay(tmp_path) == []
+    # replay rebuilds the input from the job log, so it checks the class filter too
+    (tmp_path / "params.json").write_text(json.dumps(asdict(SR)))
+    assert any("promoted_new" in m for m in replay(tmp_path))
+
+
+def test_sr_summary_counts_promotions_outside_the_classes():
+    from controller.summarize import sr_promotions
+    log = [{"t_sim": 0, "priorities": {"5": 1}, "promoted_new": ["5"], "over_threshold": {"5": 1},
+            "jobs": {"5": {"qos": "large", "planned_start": 0}, "7": {"qos": "small", "planned_start": 0}}},
+           {"t_sim": 600, "priorities": {"6": 1}, "promoted_new": ["6"], "over_threshold": {"6": 1},
+            "jobs": {"6": {"qos": "small", "planned_start": 0}, "7": {"qos": "small", "planned_start": 0}}}]
+    s = sr_promotions(log, [(1, 1, 0), (1, 1, 0)], ["medium", "large"])
+    assert s["promoted_outside_classes"] == 1 and s["past_threshold_never_promoted"] == {"small": 1}
+    assert sr_promotions(log, [(1, 1, 0), (1, 1, 0)])["promoted_outside_classes"] == 0
+
+
+# --- SR with a threshold per class (requested 2026-12-06) ---
+
+SR_TAB = Params.from_dict({**asdict(SR_ML), "promote_after_s": {"medium": 14400, "large": 28800}})
+
+
+def test_sr_threshold_per_class():
+    qos = {"1": "small", "2": "medium", "3": "large", "4": "large"}
+    d, _ = decide(0, {}, Memory(state="base"), SR_TAB, job_qos=qos,
+                  over_threshold={"1": 30000, "2": 14400, "3": 28799, "4": 28800})
+    assert d.promoted_new == ["2", "4"]                       # large at 8 h, medium at 4 h
+    assert SR_TAB.promote_after_min() == 14400 and SR_TAB.promote_after_for("large") == 28800
+    assert SR.promote_after_for("large") == 14400
+
+
+def test_sr_threshold_table_is_checked():
+    with pytest.raises(ValueError, match="one value per class"):
+        Params.from_dict({**asdict(SR_ML), "promote_after_s": {"large": 28800}})
+    with pytest.raises(ValueError, match="positive"):
+        Params.from_dict({**asdict(SR_ML), "promote_after_s": {"medium": 14400, "large": 0}})
+    with pytest.raises(ValueError, match="classes are needed"):
+        decide(0, {}, Memory(state="base"), SR_TAB, over_threshold={"2": 20000})
+
+
+def test_sr_tick_with_a_threshold_table_replays(tmp_path):
+    (tmp_path / "params.json").write_text(json.dumps(asdict(SR_TAB)))
+    jobs = lambda t: [{"id": 1001, "qos": "large", "waited_s": 20000 + t, "priority": 900,
+                       "planned_start": 0},
+                      {"id": 1003, "qos": "medium", "waited_s": 14000 + t, "priority": 800,
+                       "planned_start": 0}]
+    for t in (0, 600):
+        (tmp_path / "state.json").write_text(json.dumps({"t_sim": t, "config": "B1",
+                                                         "waiting": jobs(t)}))
+        out = tick_run(tmp_path)
+    log = [json.loads(l) for l in (tmp_path / "controller.jsonl").read_text().splitlines()]
+    assert log[0]["jobs"] == {"1001": {"qos": "large", "waited_s": 20000, "priority": 900,
+                                       "planned_start": 0}}       # past 4 h, logged
+    assert log[0]["promoted_new"] == [] and log[1]["promoted_new"] == ["1003"]
+    assert set(out["priorities"]) == {"1003"}                       # the large job waits for 8 h
+    assert replay(tmp_path) == []
+
+
+def test_sr_tick_with_no_job_past_the_threshold_replays(tmp_path):
+    # task 6.7 tuning: a tick with no job past the shortest threshold logs no jobs; replaying it
+    # under a threshold table must not ask for the classes
+    (tmp_path / "params.json").write_text(json.dumps(asdict(SR_TAB)))
+    jobs = lambda t: [{"id": 1001, "qos": "large", "waited_s": 100 + t, "priority": 900,
+                       "planned_start": 0}]
+    for t in (0, 600):
+        (tmp_path / "state.json").write_text(json.dumps({"t_sim": t, "config": "B1",
+                                                         "waiting": jobs(t)}))
+        tick_run(tmp_path)
+    log = [json.loads(l) for l in (tmp_path / "controller.jsonl").read_text().splitlines()]
+    assert log[0]["jobs"] == {} and log[0]["over_threshold"] == {}
+    assert replay(tmp_path) == []
+    d, _ = decide(0, {}, Memory(state="base"), SR_TAB, over_threshold={"1": 100})
+    assert d.promoted_new == []                                     # nothing past 4 h: no classes needed

@@ -28,3 +28,11 @@ windows:
   R-0303:                         # Sun 3 - Mon 4 March 2024 (UTC): the most real large jobs
     start_utc: "2024-03-03T00:00:00Z"    # (about 110 per seed at 1 in 28)
     measured_days: 2
+  # Week-long test windows (task 6.7, SPEC §11.9), from workloads/scan_weeks.py
+  # (results/workloads/R_week_scan.csv).
+  R-0405:                         # Fri 5 - Thu 11 April 2024 (UTC). First pick, set aside
+    start_utc: "2024-04-05T00:00:00Z"    # (2026-12-06): account035 sends 47% of its small jobs and
+    measured_days: 7                     # saturates seeds 1 and 3
+  R-0123:                         # Tue 23 - Mon 29 January 2024 (UTC): the test window, the
+    start_utc: "2024-01-23T00:00:00Z"    # only week that also passes the small-class cap (top
+    measured_days: 7                     # account at most 35% of the small jobs; requested)

@@ -1,0 +1,58 @@
+# Phase 6: tuning SR-4's large threshold (requested 2026-12-06; SPEC §11.6). Medium jobs are
+# promoted at 4 h and small jobs never; the large threshold is tried at 8, 12 and 16 h on the
+# initial test's window R-0303 (seeds 1-3), against the bar W2's runs there (task 6.5). The test
+# window R-0123 is not used.
+#   .venv/bin/python -m sim.batch --config config/evaluation_sr_tune.yaml --workloads all \
+#       --policies SR-4L8,SR-4L12,SR-4L16 --parallel 9
+#   .venv/bin/python -m evaluation.metrics --config config/evaluation_sr_tune.yaml --collect
+#   .venv/bin/python -m evaluation.tune_sr
+
+cluster: htc32
+scheduler_parameters: [bf_window=10080]   # R-F: a 7-day backfill window for every policy
+policies:
+  W2: {kind: static, priority: W2}        # the bar; its R-0303 runs exist and are reused
+  SR-4L8:  {kind: adaptive, priority: B1, triggers: triggers_SR.yaml,
+            overrides: {promote_after_s: {medium: 14400, large: 28800}}}
+  SR-4L12: {kind: adaptive, priority: B1, triggers: triggers_SR.yaml,
+            overrides: {promote_after_s: {medium: 14400, large: 43200}}}
+  SR-4L16: {kind: adaptive, priority: B1, triggers: triggers_SR.yaml,
+            overrides: {promote_after_s: {medium: 14400, large: 57600}}}
+
+workloads: [R-0303-s1, R-0303-s2, R-0303-s3]
+
+run_root: results/phase6/runs
+log: results/phase6/batches.jsonl
+dtstart: 60
+run_timeout_h: 2             # a whole R-0303 run takes about 50 minutes
+start_gap_s: 20
+summary_window_h: 84         # the submission span (12 h + 2 days + 24 h)
+metrics_out: results/phase6/metrics_tune.csv
+accounts_out: results/phase6/accounts_tune.csv
+
+metrics:                     # as for the initial test
+  bsld_tau_s: 600
+  jain_min_jobs: 20
+  measured_only: true
+  window: measured
+  sample_s: 300
+  starvation:
+    tail_frac: 0.01
+    tail_min_jobs: 5
+    over_h: [4, 8]
+    account_min_jobs: 5
+
+# The pick (evaluation/tune_sr.py; fixed before the runs): the lowest all-class score, the
+# geometric mean over the judged pairs of workload and class of S_c / S_c(W2), as W* was chosen
+# (SPEC §11.8). Candidates within the initial test's mean noise band (results/phase6/initial.json)
+# of the lowest are tied; a tie goes to fewer guard failures against W2, then to the longer
+# threshold (fewer promotions), the order below.
+candidates: [SR-4L16, SR-4L12, SR-4L8]
+reference: W2
+calm_limit_h: 2
+band_from: results/phase6/initial.json
+guards:
+  class_wait_ratio: 1.25
+  class_wait_floor_min: 10
+  utilization_drop: 0.01
+  jain_drop: 0.05
+tune_out: results/phase6/tune_large.json
