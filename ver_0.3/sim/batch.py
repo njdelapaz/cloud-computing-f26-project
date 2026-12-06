@@ -12,7 +12,7 @@ Policies, workloads, start times, the run folder and the batch log come from the
 config/evaluation_sr_initial.yaml for Phase 6). A workload whose manifest gives its own
 time_start (the replay workloads) starts then; the config's `cluster` (config/clusters.yaml,
 sim16 by default) is the cluster every run gets, and a workload built for another cluster is
-refused. --stage N
+refused. The config's `scheduler_parameters` (a list) go into every run's SchedulerParameters. --stage N
 takes the policies of the config's stage N. --with-repeats adds, for the config's repeat
 workloads and policies, one run per repeat role in the same batch. A run of policy P on
 workload W goes to <run_root>/W/P (role matrix), W/P-pilot, W/P-repeat or W/P-repeat2.
@@ -214,7 +214,8 @@ def run_one(cfg: dict, workload: str, policy: str, role: str, mon: Monitor | Non
                     ROOT / "config" / "priority" / f"{pol['priority']}.conf",
                     t_start, policy="adaptive" if adaptive else None,
                     triggers=ROOT / "config" / pol.get("triggers", "triggers.yaml"),
-                    trigger_overrides=pol.get("overrides"), cluster=cluster)
+                    trigger_overrides=pol.get("overrides"), cluster=cluster,
+                    scheduler_params=cfg.get("scheduler_parameters"))
         wait_start_slot(cfg.get("start_gap_s", 20))
         name = container_name(run_dir)
         if mon:

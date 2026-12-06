@@ -223,3 +223,21 @@ def test_batch_takes_replay_start_and_cluster_from_the_workload():
     old = yaml.safe_load((ROOT / "config/evaluation_test.yaml").read_text())
     if (ROOT / "workloads/traces/T-nat-s1/manifest.json").exists():
         assert run_settings(old, "T-nat-s1") == (old["time_start"]["T"], "sim16")
+
+
+def test_scheduler_parameters_share_one_line_with_sr():
+    from sim.prepare_run import prepare_run
+    try:
+        for name, kw in [("sr", {"policy": "adaptive", "triggers": ROOT / "config/triggers_SR.yaml"}),
+                         ("w2", {})]:
+            pr = "B1" if name == "sr" else "W2"
+            out = prepare_run(Path(f"results/_test/{name}"), ROOT / "sim/smoke/events.txt",
+                              ROOT / "sim/smoke/accounts.txt", ROOT / f"config/priority/{pr}.conf",
+                              cluster="htc32", scheduler_params=["bf_window=10080"], **kw)
+            lines = [l for l in (out / "etc/slurm.conf").read_text().splitlines()
+                     if l.startswith("SchedulerParameters=")]
+            want = ("SchedulerParameters=bf_window=10080,bf_min_prio_reserve=1000000" if name == "sr"
+                    else "SchedulerParameters=bf_window=10080")
+            assert lines == [want]
+    finally:
+        shutil.rmtree(ROOT / "results/_test")

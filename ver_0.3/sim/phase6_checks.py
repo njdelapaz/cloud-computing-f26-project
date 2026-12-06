@@ -1,6 +1,6 @@
 """Task 6.3: checks of the promotion mechanism (SPEC §11.7).
 
-Usage: .venv/bin/python -m sim.phase6_checks {apply,hookoff,sr} [--analyse-only]
+Usage: .venv/bin/python -m sim.phase6_checks {apply,hookoff,sr,window} [--analyse-only]
 
   apply    The first 6 h of R-0303-s1 under B1 with bf_min_prio_reserve=1000000, a snapshot
            recorded every minute, and two scheduled events at 600 s: job 1446 (a backlog
@@ -19,7 +19,11 @@ Usage: .venv/bin/python -m sim.phase6_checks {apply,hookoff,sr} [--analyse-only]
            controller.summarize does: every tick logged on both sides, every tick's priorities
            set (or skipped for jobs that had started), replay exact, run check clean. Reports
            the promotions and the share of promoted jobs that held a planned start (R-F).
-Writes results/phase6/{apply,hookoff,sr4}_check.json; runs under results/phase6/checks/.
+  window   Task 6.5 trial (R-F): the whole of R-0303-s2 under W2 and under SR-4 with a 7-day
+           backfill window (bf_window=10080). Reports run time, the run checks, the waits and
+           planned starts of the five 500 GB jobs (4672-4676, which fit only on a 112-core node),
+           and each class's tail wait.
+Writes results/phase6/{apply,hookoff,sr4,window}_check.json; runs under results/phase6/checks/.
 """
 from __future__ import annotations
 
@@ -198,9 +202,63 @@ def sr_analyse(run: Path) -> dict:
     return res
 
 
+WINDOW = ["bf_window=10080"]
+BIG = [f"jobid_{i}" for i in range(4672, 4677)]
+
+
+def window_runs() -> dict[str, Path]:
+    return {"W2": CHECKS / "window-W2", "SR-4": CHECKS / "window-SR-4"}
+
+
+def window_prepare() -> dict[str, Path]:
+    src = ROOT / "workloads" / "traces" / "R-0303-s2"
+    t0 = json.loads((src / "manifest.json").read_text())["time_start"]
+    runs = window_runs()
+    prepare_run(runs["W2"], src / "events.txt", src / "accounts.txt", ROOT / "config/priority/W2.conf",
+                t0, cluster="htc32", scheduler_params=WINDOW)
+    prepare_run(runs["SR-4"], src / "events.txt", src / "accounts.txt", ROOT / "config/priority/B1.conf",
+                t0, policy="adaptive", triggers=ROOT / "config/triggers_SR.yaml", cluster="htc32",
+                scheduler_params=WINDOW)
+    return runs
+
+
+def window_analyse(runs: dict[str, Path], real_s: dict) -> dict:
+    import yaml
+    from controller.summarize import summarize
+    from evaluation.metrics import measured_jobs, run_metrics
+    from sim.check_run import check
+    cfg = yaml.safe_load((ROOT / "config/evaluation_sr_initial.yaml").read_text())
+    res = {"scheduler_parameters": WINDOW}
+    for name, run in runs.items():
+        a = acct(run)
+        big = a.loc[[j for j in BIG if j in a.index]]
+        jobs = measured_jobs(run, "R-0303-s2", cfg["metrics"])
+        m = run_metrics(run, "R-0303-s2", cfg, jobs)
+        r = {"real_min": real_s.get(name), "run_problems": check(run),
+             "big_jobs_wait_h": [round(float(w) / 3600, 2) for w in big["wait_s"]],
+             "big_jobs_nodes": sorted(set(big["NodeList"])),
+             "mean_wait_min": float(m["wait_mean_min"]),
+             "tail_h": {q: round(m[f"wait_tail_h_{q}"], 2) for q in ("small", "medium", "large")},
+             "util": round(m["util"], 3)}
+        if name == "SR-4":
+            s = summarize(run, window_h=84)
+            r["summary_ok"], r["sr"] = s["ok"], s["sr"]
+            log = [json.loads(l) for l in (ROOT / run / "policy" / "controller.jsonl").read_text().splitlines()]
+            first = next((x for x in log if "4672" in x.get("jobs", {})), None)
+            if first:
+                r["big_jobs_planned_at_promotion"] = {k: v["planned_start"] for k, v in first["jobs"].items()
+                                                      if k in ("4672", "4673", "4674", "4675", "4676")}
+            later = [x for x in log if "4672" in x.get("jobs", {})]
+            r["big_jobs_distinct_planned_starts"] = [len({v["planned_start"] for k, v in x["jobs"].items()
+                                                         if k.startswith("467")}) for x in later[1:4]]
+        res[name] = r
+    res["ok"] = bool(all(not res[k]["run_problems"] for k in runs) and res["SR-4"].get("summary_ok"))
+    return res
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("check", choices=["apply", "hookoff", "sr"])
+    p.add_argument("check", choices=["apply", "hookoff", "sr", "window"])
     p.add_argument("--analyse-only", action="store_true", help="reuse the existing runs")
     a = p.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -217,6 +275,20 @@ def main() -> None:
             with ThreadPoolExecutor(4) as ex:
                 list(ex.map(lambda v: run_sim(*v), runs.values()))
         res, name = hookoff_analyse(runs), "hookoff"
+    elif a.check == "window":
+        import time
+        runs, real = window_runs(), {}
+        if not a.analyse_only:
+            runs = window_prepare()
+
+            def go(item):
+                k, run = item
+                t = time.time()
+                run_sim(run)
+                real[k] = round((time.time() - t) / 60, 1)
+            with ThreadPoolExecutor(2) as ex:
+                list(ex.map(go, runs.items()))
+        res, name = window_analyse(runs, real), "window"
     else:
         run = CHECKS / "sr4"
         if not a.analyse_only:

@@ -215,11 +215,14 @@ def write_policy_dir(run_dir: Path, c_run: Path, initial: str, adaptive: bool,
 def prepare_run(run_dir: Path, events: Path, accounts: Path, priority: Path,
                 time_start: int = 1_704_067_200, extra_conf: list[str] | None = None,
                 policy: str | None = None, triggers: Path = TRIGGERS,
-                trigger_overrides: dict | None = None, cluster: str = clusters.DEFAULT) -> Path:
+                trigger_overrides: dict | None = None, cluster: str = clusters.DEFAULT,
+                scheduler_params: list[str] | None = None) -> Path:
     """extra_conf: lines appended to slurm.conf (e.g. 'DebugFlags=Priority').
 
     cluster: a cluster in config/clusters.yaml; its node and partition lines go into
     slurm.conf (sim16, the 16 x 32-core nodes, by default).
+    scheduler_params: SchedulerParameters entries for every run (e.g. 'bf_window=10080');
+    SR adds bf_min_prio_reserve, and all go on one SchedulerParameters line.
 
     policy: None (no hook), "scheduled" (configurations available for set_priority_config
     events) or "adaptive" (policy ticks too, with parameters from `triggers`, after
@@ -260,14 +263,17 @@ def prepare_run(run_dir: Path, events: Path, accounts: Path, priority: Path,
                                  triggers, trigger_overrides)
         with open(etc / "sim.conf", "a") as f:
             f.write("\n".join(lines) + "\n")
-        params_path = run_dir / "policy" / "params.json"
-        params = json.loads(params_path.read_text()) if params_path.exists() else {}
-        if params.get("signal") == "starvation":
-            # SR (SPEC §11.6): only jobs at or above the promoted priority reserve, and only
-            # they stop the main scheduler; the same number the policy promotes to.
-            with open(etc / "slurm.conf", "a") as f:
-                f.write("\n# Selective reservations (SPEC §11.6): only promoted jobs reserve\n"
-                        f"SchedulerParameters=bf_min_prio_reserve={int(params['top_priority'])}\n")
+    sched = list(scheduler_params or [])
+    params_path = run_dir / "policy" / "params.json"
+    params = json.loads(params_path.read_text()) if params_path.exists() else {}
+    if params.get("signal") == "starvation":
+        # SR (SPEC §11.6): only jobs at or above the promoted priority reserve, and only they
+        # stop the main scheduler; the same number the policy promotes to.
+        sched.append(f"bf_min_prio_reserve={int(params['top_priority'])}")
+    if sched:
+        with open(etc / "slurm.conf", "a") as f:
+            f.write("\n# Scheduler parameters for this run (SPEC §11.6, §11.11 R-F)\n"
+                    f"SchedulerParameters={','.join(sched)}\n")
     return run_dir
 
 
@@ -286,9 +292,11 @@ def main() -> None:
                    help="triggers file for --policy adaptive (default config/triggers.yaml)")
     p.add_argument("--cluster", default=clusters.DEFAULT,
                    help="cluster in config/clusters.yaml (default sim16)")
+    p.add_argument("--scheduler-param", action="append", default=[],
+                   help="a SchedulerParameters entry, e.g. bf_window=10080; repeatable")
     a = p.parse_args()
     print(prepare_run(a.run_dir, a.events, a.accounts, a.priority, a.time_start, a.extra_conf,
-                      a.policy, a.triggers, cluster=a.cluster))
+                      a.policy, a.triggers, cluster=a.cluster, scheduler_params=a.scheduler_param))
 
 
 if __name__ == "__main__":

@@ -1999,8 +1999,9 @@ because:
 **Why it might not:**
 - A promoted job keeps nodes draining until it starts.
 - Many promotions at once bring back the fragmentation of reserving for everyone.
-- A job whose earliest start is more than a day out (`bf_window`) gets no reservation, even
-  when promoted (R-F).
+- A job whose earliest start is beyond the backfill window gets no reservation, even when
+  promoted. With Slurm's one-day default this left promoted jobs that need a 112-core node
+  unreserved, so every policy runs with a 7-day window, the longest time limit (R-F).
 - No job reserves for its first 4 h, so typical waits may rise, large jobs' above all (watched
   by the class mean-wait guard).
 - 4 h is not tuned, so a poor result may come from the threshold rather than the idea.
@@ -2013,7 +2014,7 @@ because:
 | Decision | `decision.json` gains `priorities: {job_id: priority}`. Policies that do not promote leave it empty |
 | Apply | The hook sets each listed job's priority, marks it as set directly, and logs it. A job that has started or is unknown is skipped and logged |
 | Policy | `signal: starvation` in `controller/policy.py`, with the threshold (4 h). Its memory keeps the promoted set; a job that has left the queue leaves the set |
-| Static configuration | `sim/prepare_run.py` writes `SchedulerParameters` for SR-4. W1–W3 are ordinary `.conf` and `.static` files |
+| Static configuration | `sim/prepare_run.py` writes one `SchedulerParameters` line: `bf_window=10080` for every policy (R-F), and for SR-4 also `bf_min_prio_reserve`. W1–W3 are ordinary `.conf` and `.static` files |
 | On a real cluster (not built) | The queue from `squeue --json`; promotion by `scontrol update JobId=<id> Priority=<p>`; `bf_min_prio_reserve` in `slurm.conf` |
 
 **Checks (task 6.3):**
@@ -2047,6 +2048,9 @@ That makes 16 runs.
   promoted 100 jobs (79 large, 21 medium), and every promoted job still waiting at a later tick
   held a reservation.
 - **Parallel runs:** the other 14 go at once, about 17 GB of memory and 3 cores in all.
+- **Rerun with a 7-day window (task 6.5):** the first 16 runs used Slurm's one-day backfill
+  window; after R-F was answered, all 16 are run again with 7 days, at once. The first runs are
+  kept in `results/phase6/runs-1day/`.
 
 **Choosing `W*`.**
 - **Score:** the geometric mean, over the judged pairs of workload and class, of `S_c`
@@ -2132,7 +2136,7 @@ methods); the defaults kept for R-A's bar, R-B, R-D, R-F, R-H and R-I.
 | R-C | Job classes | **Answered 2026-12-05:** the three size classes, scaled to `htc32`'s 64-core node (§11.2). Alternative: the nine size × time classes, though some have too few jobs for a tail |
 | R-D | What a promotion gives | Both a reservation and the front of the queue. Not tried: reservations by time waited without moving jobs (Slurm's `bf_min_age_reserve`) |
 | R-E | Threshold | **Answered 2026-12-05:** not tuned; one setting for every class. Picked for `htc32`: 4 h (SR-4, §11.6). The first pick, 12 h, would reach almost only the large class here |
-| R-F | Backfill window | **Settled by task 6.3:** Slurm's default of one day for every policy. In the whole of `R-0303-s1` under SR-4, all 86 promoted jobs still waiting at a later tick held a planned start, so none was left without a reservation by the window |
+| R-F | Backfill window | **Answered 2026-12-06:** 7 days (`bf_window=10080`) for every policy, the bar included. Task 6.3 kept Slurm's one-day default because promoted jobs had a planned start, but backfill also keeps an estimated start for jobs it cannot reserve for. In task 6.5, on `R-0303-s2` under SR-4, five promoted jobs that need a 112-core node (500 GB each) had their earliest start 3–6 days ahead, beyond one day, so they got no reservation; they waited 39 h after promotion, and in one run never started. With 7 days they get staggered reservations (112 of 114 promoted jobs held one) and the run ends cleanly. Seven days is the longest time limit, which Slurm's documentation advises as a minimum against starvation. It also changes the bar: W2's same five jobs wait 34 h instead of minutes, while its small and medium tails shorten (trial, `results/phase6/window_check.json`) |
 | R-G | Workloads | **Answered 2026-12-05:** `htc32` replay windows at 1 in 28, picked for the scaled classes (§11.2). Initial test: `R-0303`, seeds 1–3 (the other windows removed on request). Tests: one week-long window, chosen after the SR feature is built (task 6.3). Defaults still open: the test window from months the initial test has not seen; seeds 1–3 (five or six seeds of `R-0303` would steady the large-class tail, but they share the window's jobs) |
 | R-H | Pass rule, calm classes and guards | §11.9: on every seed, better beyond noise in at least one judged class, no judged class worse beyond noise, and the guards holding. A class is judged where the bar's tail is at least 2 h. The mean-wait guard ignores rises of 10 minutes or less |
 | R-I | Hook on in SR runs only | No hook-on control, reported as a limitation. Alternative: `W*` with the hook on and never promoting, on the seed-1 workloads (2 initial-test runs and 3 test runs) |

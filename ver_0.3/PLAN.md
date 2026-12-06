@@ -733,7 +733,7 @@ Decisions for Steps 4–6 are made when their spec is written (2.1, 3.1).
 |---|---|---|
 | R21 | Too many promotions at once bring back the fragmentation of reserving for every job. | Promotions per day are reported; the utilization guard. |
 | R22 | The 4 h threshold is not tuned (requested), so the result may reflect the threshold rather than the idea. | Stated as a limitation; the promotions show whether 4 h promotes too many jobs or too late. |
-| R23 | A promoted job whose earliest start is more than a day out gets no reservation (`bf_window`). | The check of task 6.3 measures how often; R-F raises the window for every policy if needed. |
+| R23 | A promoted job whose earliest start is more than a day out gets no reservation (`bf_window`). | Happened (task 6.5, `R-0303-s2`): R-F answered with a 7-day window for every policy, and the initial test rerun with it. |
 | R24 | Without reservations for their first 4 h, jobs' typical waits rise, large jobs' above all. | The class mean-wait guard (25%, beyond 10 minutes); each class's mean and tail are both reported. |
 | R25 | With node-scaled classes the large class is small (about 110 measured jobs per seed in `R-0303`), so its tail rests on the 5-job minimum. | At least 5 jobs; noise bands per window and class from three seed-1 runs; calm classes not judged; the large class's 99th percentile and longest wait are reported too. |
 | R26 | The hook runs in SR runs only. | Reported as a limitation, unless R-I asks for a hook-on control. |
