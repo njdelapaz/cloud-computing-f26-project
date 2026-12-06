@@ -2,7 +2,7 @@
 
 Usage:
   .venv/bin/python -m sim.prepare_run RUN_DIR --events EVENTS --accounts ACCOUNTS \
-      --priority config/priority/B0.conf [--time-start EPOCH]
+      --priority config/priority/B0.conf [--time-start EPOCH] [--cluster sim16]
 
 RUN_DIR is relative to ver_0.3 (e.g. results/smoke/run1); it is mounted at /work in the
 container. Layout written:
@@ -20,6 +20,8 @@ import shutil
 from pathlib import Path
 
 import yaml
+
+from sim import cluster as clusters
 
 ROOT = Path(__file__).resolve().parents[1]
 TEMPLATES = ROOT / "sim" / "etc"
@@ -212,8 +214,11 @@ def write_policy_dir(run_dir: Path, c_run: Path, initial: str, adaptive: bool,
 def prepare_run(run_dir: Path, events: Path, accounts: Path, priority: Path,
                 time_start: int = 1_704_067_200, extra_conf: list[str] | None = None,
                 policy: str | None = None, triggers: Path = TRIGGERS,
-                trigger_overrides: dict | None = None) -> Path:
+                trigger_overrides: dict | None = None, cluster: str = clusters.DEFAULT) -> Path:
     """extra_conf: lines appended to slurm.conf (e.g. 'DebugFlags=Priority').
+
+    cluster: a cluster in config/clusters.yaml; its node and partition lines go into
+    slurm.conf (sim16, the 16 x 32-core nodes, by default).
 
     policy: None (no hook), "scheduled" (configurations available for set_priority_config
     events) or "adaptive" (policy ticks too, with parameters from `triggers`, after
@@ -231,6 +236,7 @@ def prepare_run(run_dir: Path, events: Path, accounts: Path, priority: Path,
     c_run = CONTAINER_ROOT / run_dir.relative_to(ROOT)
     values = {"ETC": str(c_run / "etc"), "LOG": CONTAINER_LOG, "VAR": CONTAINER_VAR,
               "EVENTS": str(c_run / "events.txt"), "TIME_START": f"{float(time_start):.1f}"}
+    values["NODES_ABOUT"], values["NODES"] = clusters.conf_lines(cluster)
     for name in ["slurm.conf", "slurmdbd.conf", "sim.conf"]:
         (etc / name).write_text(render(TEMPLATES / f"{name}.in", values))
     static = Path(priority).with_suffix(".static")
@@ -269,9 +275,11 @@ def main() -> None:
                    help="enable the policy hook: fixed-time switches only, or policy ticks")
     p.add_argument("--triggers", type=Path, default=TRIGGERS,
                    help="triggers file for --policy adaptive (default config/triggers.yaml)")
+    p.add_argument("--cluster", default=clusters.DEFAULT,
+                   help="cluster in config/clusters.yaml (default sim16)")
     a = p.parse_args()
     print(prepare_run(a.run_dir, a.events, a.accounts, a.priority, a.time_start, a.extra_conf,
-                      a.policy, a.triggers))
+                      a.policy, a.triggers, cluster=a.cluster))
 
 
 if __name__ == "__main__":

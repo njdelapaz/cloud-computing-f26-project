@@ -1,0 +1,30 @@
+# Real-order replay workloads (2026-12-05): a stretch of the trace in its own order, thinned
+# at a fixed rate onto a simulated cluster. Built by workloads/replay.py into
+# workloads/traces/<window>-s<seed>/.
+
+cluster: htc32                    # config/clusters.yaml: 6 x (64 cores, 284,000 MB), 2 x (112, 574,000)
+classes: config/classes_htc.yaml  # small and medium as before; large up to the largest node
+partitions: [htc, flash]          # the jobs that ran on the trace's htc nodes (a, b)
+
+# Each job is kept with probability 1 / keep_one_in (seeded, per job). The cluster is 1/30.5
+# of the htc nodes' capacity, so 1 in 30.5 would replay the trace's own load; 1 in 28 is 1.09
+# times that, for a little more pressure (requested 2026-12-05). It puts the average load over
+# weeks 1-24 at about 0.88 of the cluster. 1 in 25 (tried first, 0.98) left the queue
+# growing in 13 of 23 weeks in a simple backlog model.
+keep_one_in: 28
+seeds: [1, 2, 3]
+
+# The simulated clock starts at the real start of the lead-in. At that instant the jobs then
+# running (warm start, with their remaining run time and limit) and the jobs then waiting
+# (backlog, one minute later so the running set is placed first) are submitted; after that
+# every job arrives at its real submit time.
+leadin_hours: 12
+leadout_hours: 24
+backlog_delay_s: 60
+
+windows:
+  # Picked with the node-scaled classes (config/classes_htc.yaml). Other windows built along
+  # the way (R-0122, R-0229, R-0320) were removed on request (2026-12-05).
+  R-0303:                         # Sun 3 - Mon 4 March 2024 (UTC): the most real large jobs
+    start_utc: "2024-03-03T00:00:00Z"    # (about 110 per seed at 1 in 28)
+    measured_days: 2

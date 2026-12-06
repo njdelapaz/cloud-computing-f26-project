@@ -1,5 +1,6 @@
 # Simulated cluster for ver_0.3 (SPEC §2). Rendered by sim/prepare_run.py:
 #   @ETC@  run's etc/ directory (inside the container)
+#   and, at the end, the cluster's node and partition lines (config/clusters.yaml)
 #   @LOG@  and @VAR@  container-local log and state directories
 ClusterName=sim16
 AuthType=auth/none
@@ -67,6 +68,5 @@ AccountingStorageEnforce=associations,limits,qos
 AccountingStorageHost=localhost
 PropagateResourceLimits=NONE
 
-# 16 nodes, 2 sockets x 16 cores, 128,000 MB, no GPUs
-NodeName=n[01-16] CPUs=32 Sockets=2 CoresPerSocket=16 ThreadsPerCore=1 RealMemory=128000 State=UNKNOWN
-PartitionName=normal Nodes=n[01-16] Default=YES DefMemPerCPU=4000 MaxTime=7-00:00:00 State=UP
+# @NODES_ABOUT@ (config/clusters.yaml)
+@NODES@
