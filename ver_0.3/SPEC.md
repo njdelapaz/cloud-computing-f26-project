@@ -1823,8 +1823,9 @@ the trace, in its own order, from the real start of a 12 h lead-in:
 |---|---|---|---|---|
 | `R-0303` | Sun 3 – Mon 4 Mar 2024 | 23.3k–23.7k (4.5k–4.7k) | 78 / 19–20 / 2.2–2.7% | 0.86–1.03 / 0.53–0.73 / 0.44–0.46 / 0.97–1.14 / 0.68–0.82 |
 
-Seeds 1–3 are built. Memory loads are mostly lower than the CPU loads. The test window, one
-week long, is `R-0123` (Tue 23 – Mon 29 January 2024), chosen in task 6.7 (§11.9).
+Seeds 1–3 are built. Memory loads are mostly lower than the CPU loads. The tests ran on the
+week-long window `R-0405` (Fri 5 – Thu 11 April 2024); `R-0123` (Tue 23 – Mon 29 January
+2024), chosen in task 6.7 in its place, has no runs (§11.9).
 - **Why `R-0303`:** of 152 two-day windows scanned, it is the only one with at
   least 60 large and 100 medium jobs at 1 in 28 where neither class is over 70% one account and
   the large jobs do real work. Its large jobs (about 100–120 measured per seed) run for a median

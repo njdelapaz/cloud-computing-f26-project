@@ -1,18 +1,28 @@
 # REPORT — Adaptive Slurm priority weights (ver_0.3)
 
-This report covers the revised strategy: short priority boosts on top of a typical site
-setting, B1. It has two parts:
-- the setup on two-day workloads, which chose the setting (Phase 4);
-- the five-day tests of that setting on months the setup never saw (Phase 5).
+This report covers two strategies built on a typical site setting, B1:
+- **short priority boosts** (the revised strategy, A4): the setup on two-day workloads, which
+  chose the setting (Phase 4), and the five-day tests of that setting on months the setup never
+  saw (Phase 5);
+- **selective reservations against starvation** (SR), on a smaller copy of the trace's own
+  cluster, replaying the trace in its own order (Phase 6).
 
 The workloads and experiments of the earlier design are left out. §1 describes the parts of
-the system the revised strategy still uses. All paths are relative to `ver_0.3/`, and the
-codes are explained in §9.
+the system the boost strategy uses, and §5 what Phase 6 changed. The two strategies ran on
+different clusters and workloads and answer different questions; they are not compared with
+each other (requested). All paths are relative to `ver_0.3/`, and the codes are explained in
+§10.
 
-**Status, 2026-11-29.** Complete. The setup chose a setting, the tests judged it on new
-months, and the answer for the revised strategy is **no** (§4.3, SPEC §10.6).
+**Status, 2026-12-07.** Complete.
+- **Boosts:** the setup chose a setting, the tests judged it on new months, and the answer is
+  **no** (§4.3, SPEC §10.6).
+- **Selective reservations:** the answer is **no** for both policies tested, SR-4 and SR-M4
+  (§5.6, SPEC §11.9). Three variants that keep reservations for medium and large jobs, run after
+  the answer, were each better than the bar on one or two seeds of three (§5.8).
 
 ## Summary
+
+### Boosts (Phases 4–5)
 
 > Can temporarily favoring medium or large jobs, triggered when that class's waiting jobs
 > have waited past a target and always followed by a return to B1, shorten waits compared
@@ -48,6 +58,39 @@ beyond noise on every judged seed of `T-shift` and `T-over`, with the guards hol
 - **The setup's edge did not carry over.** It was inside the noise band on January to March
   (×0.85); on April to June the geometric mean is ×1.16 over all nine workloads and ×1.00
   over the seven judged ones.
+
+### Selective reservations (Phase 6)
+
+> A controller gives backfill reservations, and the front of the queue, only to jobs
+> starving by their class's measure. Compared with the best wait-time weights, can it shorten
+> the longest waits in each size class without raising any class's mean wait past the guards?
+> (SPEC §11.1)
+
+**The strategy (SR).** Selective reservation, built from Slurm's own parts: no job may hold a
+backfill reservation (`bf_min_prio_reserve`) until the controller promotes it, once it has
+waited past its class's threshold. A promoted job also goes to the front of the queue. SR-4, as
+tested, promotes medium jobs at 4 h and large jobs at 12 h, and never small jobs. Starvation is
+measured by each size class's tail wait, the mean wait of its longest-waiting 1% of jobs.
+
+**Initial test (`R-0303`, two days): the bar is W2.** Of three age-weight settings, W2 (age
+closes the fair-share range after 8 h) tied the others and had no guard failure. The first SR-4,
+which promoted every class at 4 h, was better than W2 on one seed of three.
+
+**Tests (`R-0405`, a week): the answer is no.** SR-4 and its medium-only form, SR-M4, were worse
+than W2 on all three seeds, and worse than B1.
+- **They cut the small and medium tails** (SR-4 to 0.69 and 0.44 of W2's, SR-M4 to 0.45 and
+  0.47) **but raised the large tail** 2.5 and 4 times, and the large mean-wait guard failed on
+  every seed.
+- **The cause is the reservation rule.** A job not yet promoted cannot reserve, so large jobs
+  waited out the 12 h threshold. Promoted jobs then started within an hour or two.
+- **W2 itself adds little to B1 here:** better on one seed, worse on one.
+
+**Variants: reservations kept for medium and large jobs.** When only small jobs lose their
+reservations and promotion only moves a job to the front, most of the large loss goes.
+SR-4L8-NS, which promotes large jobs at 8 h, was better than W2 on two seeds of three with no
+guard failure, the best on this window; on the third, four large jobs of one account set the
+large tail at 10 h against W2's 7 h. These variants were shaped by the tests' results on the
+same window.
 
 ## 1. The system
 
@@ -362,7 +405,296 @@ and large jobs alike. The setup's edge over B1 (×0.85) was inside its noise ban
 not carry over: here the geometric mean over the nine workloads is ×1.16 (×1.00 over the
 seven judged ones), with `T-shift` the only kind below B1, inside its band.
 
-## 5. What has been learned
+## 5. Selective reservations against starvation (Phase 6)
+
+Phase 6 changes the question, the cluster and the workloads (SPEC §11). It is not compared with
+the boost strategy of §2–§4 (requested): selective reservations are judged against wait-time
+weights, with B1 as a baseline.
+
+### 5.1 Question and setting
+
+> A controller can give backfill reservations, and the front of the queue, only to jobs that
+> are starving by their class's measure. Compared with the best wait-time weights, can it
+> shorten the longest waits in each size class without raising any class's mean wait past the
+> guards? (SPEC §11.1)
+
+| Part | What | Where |
+|---|---|---|
+| Cluster `htc32` | A 1/32 copy of the trace's htc nodes, where 99.6% of its jobs ran: 6 nodes of 64 cores and 284 GB, and 2 nodes of 112 cores and 574 GB, in one partition (608 cores, 2,852 GB) | SPEC §11.2, `config/clusters.yaml` |
+| Size classes | The three QOS, scaled to the 64-core node: small up to 4 cores and 17.75 GB, medium up to 16 cores and 71 GB, large above. Starvation is measured per size class | SPEC §11.2, `config/classes_htc.yaml` |
+| Workloads `R` | The trace replayed in its own order. The jobs running and waiting at the start of a 12 h lead-in come first; then every job at its real submit time through the measured days and a 24 h lead-out. Each job is kept with probability 1/28, about 1.09 times the trace's own load on this cluster | SPEC §11.2, `workloads/replay.py`, `config/replay.yaml` |
+| Tail wait `S_c` | The starvation measure: the mean wait of a class's longest-waiting 1% of measured jobs, and at least 5 jobs. Also reported: the 99th percentile, the longest wait, the jobs over 4 h and 8 h, and every class by account | SPEC §11.4, `evaluation/metrics.py` |
+| Bar `W*` | The best of three age-weight settings in the initial test: W2 | SPEC §11.5, §11.8 |
+| Baseline | B1, the weights every SR policy starts from; run in the tests only (requested) | SPEC §11.9 |
+| Backfill window | 7 days for every policy (`bf_window=10080`), the longest time limit (R-F) | SPEC §11.11 |
+
+**The age-weight settings (`W`).** Each is B1 with only its two age keys changed. Fair share
+spans 0–10,000 points in all of them.
+
+| Setting | `PriorityWeightAge` | `PriorityMaxAge` | Points after 1 h / 4 h / 10 h / 24 h |
+|---|---|---|---|
+| B1 | 1,000 | 14 days | 3 / 12 / 30 / 71 |
+| W1 | 10,000 | 24 h | 417 / 1,667 / 4,167 / 10,000 |
+| W2 | 10,000 | 8 h | 1,250 / 5,000 / 10,000 / 10,000 |
+| W3 | 20,000 | 4 h | 5,000 / 20,000 / 20,000 / 20,000 |
+
+### 5.2 The strategy (SR) and the mechanism
+
+**The idea.** Selective reservation (Srinivasan, Kettimuthu, Subramani and Sadayappan, JSSPP
+2002): backfill runs without reservations, and a job gets one only once it is starving. The
+rest of the queue packs freely. Here "starving" is time waited past a class threshold, not
+slowdown: limits run to 7 days while many jobs end in minutes.
+
+**In Slurm.** Two native parts do this:
+- `SchedulerParameters=bf_min_prio_reserve=1000000`: a job below that priority gets no backfill
+  reservation, and does not stop the main scheduler from starting the jobs behind it. No B1
+  priority is above 13,000.
+- Promotion: every 10-minute tick, the controller sets each waiting job of a promoted class
+  that has passed its threshold to priority 1,000,000 plus its minutes waited, so promoted jobs
+  lead the queue, oldest first, and may reserve. A job stays promoted until it starts.
+
+**Policies.** All SR policies use B1's weights.
+
+| Policy | Promoted at | Who may hold a reservation | Where it ran |
+|---|---|---|---|
+| SR-4 (first version) | every class at 4 h | promoted jobs only | initial test; `R-0405` as a record |
+| **SR-4L12** (SR-4 as tested) | medium 4 h, large 12 h, small never | promoted jobs only | tests |
+| **SR-M4** | medium 4 h; small and large never | promoted medium jobs only | tests |
+| W2-NS | none (W2's weights) | medium and large jobs, from submission | variant (§5.8) |
+| SR-4L12-NS | medium 4 h, large 12 h | medium and large jobs, from submission | variant (§5.8) |
+| SR-4L8-NS | medium 4 h, large 8 h | medium and large jobs, from submission | variant (§5.8) |
+
+**Mechanism changes** (SPEC §11.7, `sim/patches/policy_hook.patch`, `controller/policy.py`):
+- the snapshot adds each waiting job's priority and planned start;
+- `decision.json` can carry `priorities`, which the hook sets directly on each job still
+  waiting, so multifactor leaves them;
+- `sim/prepare_run.py` writes `bf_min_prio_reserve` for SR, and the variants' per-QOS threshold
+  (§5.8).
+
+**Checks** (`sim/phase6_checks.py`, `results/phase6/*_check.json`), all passed:
+- **Apply:** a promoted job kept its priority while it waited and held a planned start, and in
+  4,201 snapshots no other waiting job held one.
+- **Hook off:** the rebuilt image differs from the previous one by a mean start shift of 1.2 s,
+  within each image's own run-to-run shift (up to 1.9 s).
+- **SR-4 on the whole of `R-0303-s1`:** every tick logged on both sides, replay exact, all
+  3,388 priority settings applied, run check clean.
+
+### 5.3 Initial test (`R-0303`): the bar is W2
+
+**Workload `R-0303`** (Sun 3 – Mon 4 March 2024, two measured days), seeds 1–3: 23.3k–23.7k
+jobs per seed, 4.5k–4.7k measured (small 78%, medium 19–20%, large 2.2–2.7%). Two accounts send
+95–97% of the large jobs. Under B1 on seed 1, the tails are small 5.6 h, medium 6.6 h and
+large 20.2 h, and 52% of the large jobs wait over 4 h.
+
+**Runs.** W1–W3 and SR-4 on the three seeds, and W2 and SR-4 twice more on seed 1: 16 runs, all
+passing (48–49 min each, up to 1.23 GB). The first batch used Slurm's one-day backfill window.
+There, five promoted 500 GB jobs that only fit a 112-core node had their earliest start 3–6
+days ahead, got no reservation, and in one run never started. All 16 were rerun with the 7-day
+window (R-F).
+
+**Choosing `W*`.** The score is the geometric mean, over the judged pairs of workload and class,
+of `S_c` divided by W2's. Seed 1's noise bands were small 66%, medium 19%, large 7% (mean 31%).
+
+| Setting | Score against W2 | Guard failures against W2 |
+|---|---|---|
+| W1 | 0.93 | 1 |
+| **W2** | **1.00** | **0** |
+| W3 | 0.92 | 3 |
+
+All three are within the mean band, so they tie, and W2 has the fewest guard failures. **W2 is
+the bar,** accepted 2026-12-06. Age closes the fair-share range after 8 h.
+
+**SR-4 against W2** (tail wait in hours, SR-4 vs W2; SR-4 here still promoted every class at
+4 h):
+
+| Workload | small | medium | large | Guards failed | Verdict |
+|---|---|---|---|---|---|
+| `R-0303-s1` | 6.7 vs 8.8 | 8.0 vs 6.8 | 12.7 vs 20.2 (−37%) | none | **better** |
+| `R-0303-s2` | 1.6 vs 8.1 (−81%) | 4.4 vs 4.3 | 51.0 vs 11.1 (+361%) | large mean wait, Jain | **worse** |
+| `R-0303-s3` | 1.0 vs 3.1 (−68%) | 5.6 vs 5.4 | 24.4 vs 36.4 (−33%) | Jain | **worse** |
+
+- **Mean wait over all jobs** was lower under SR-4 on every seed: 20.0 / 14.6 / 13.7 min against
+  26.5 / 26.4 / 21.1.
+- **The large tail is a few jobs of one account.** account021's 500 GB jobs waited 2.5 h each
+  under W2 and 51 h under SR-4 on seed 2, and 53 h against 33 h on seed 3. A second run of
+  seed 2 with the same inputs put both policies near 34–35 h, so that class moves by a factor
+  of 3 between runs.
+- **Both Jain failures are account098,** the main large-job account: its mean bounded slowdown
+  rose from 8.3 to 15.1 and from 12.7 to 19.1, while the median account stayed at 1.0.
+
+![Initial test: tail wait by class](results/phase6/fig_tails_initial.png)
+
+### 5.4 Changes before the tests
+
+- **Small jobs are never promoted** (requested). On `R-0405`, SR-4 promoted 9–19k jobs a run on
+  two seeds, almost all the small jobs of one heavy account that fair share was holding back.
+  That pushed medium and large mean waits up 2–6 times.
+- **The large threshold was tuned** on `R-0303` against W2's runs (9 runs), with medium at 4 h:
+
+  | Large promoted at | Tail ratio to W2, small / medium / large | Score | Guard failures |
+  |---|---|---|---|
+  | 8 h | 0.13 / 0.86 / 1.53 | 0.56 | 3 |
+  | 12 h | 0.12 / 0.64 / 0.95 | 0.42 | 3 |
+  | 16 h | 0.11 / 0.68 / 1.49 | 0.48 | 3 |
+
+  The fixed rule picked 16 h (within the band of 12 h, and the longer threshold on a tie).
+  **12 h was chosen instead, on request:** it was the only candidate whose large tail was not
+  longer than W2's. This is **SR-4L12**, the SR-4 of the tests.
+- **SR-M4 was added** (requested): medium jobs only, at 4 h.
+
+### 5.5 The test window and the rules
+
+**Window `R-0405`** (Fri 5 – Thu 11 April 2024: a 12 h lead-in, seven measured days and a 24 h
+lead-out), seeds 1–3: about 43k jobs per seed. Per seed, about 31k small, 840–880 medium and
+118–146 large measured jobs.
+- **How it was picked:** a scan of 114 week-long windows (`workloads/scan_weeks.py`) for at
+  least 100 large jobs that do real work, at least 3 large accounts, no medium or large class
+  over 70% one account, and a load of at least 0.8. `R-0405` had the most accounts per medium
+  and large class.
+- **Its catch:** account035 sends 47% of the small jobs (1 core, 3 GB, about 80 minutes each;
+  30–32% of the measured core-hours). On seeds 1 and 3 (utilization 0.89–0.91) fair share holds
+  them back and the small queue saturates; seed 2 (0.85) does not. So the small class's tail
+  mostly measures this one account.
+- **History:** the window was set aside for this, and `R-0123` (January, with a cap on the
+  small class's top account) was built and its runs started, then stopped on request before any
+  finished. Once SR stopped promoting small jobs, the tests ran on `R-0405` after all.
+
+**Runs.** 38 on `R-0405`, all passing their checks (102–120 min each, up to 2.0 GB): W2, SR-4,
+SR-4L12, SR-M4 and the three variants of §5.8 on the three seeds and twice more on seed 1; B1
+on the three seeds. Only the variants' first launch failed (§5.8).
+
+**Pass rules** (fixed before the runs, SPEC §11.9), each policy against W2 on each seed:
+- **Noise band** `b_c`: per class, the larger relative range of `S_c` over the three seed-1 runs
+  of W2 and of the policy.
+- **Judged class:** W2's tail wait there is at least 2 h.
+- **Better:** no judged class's `S_c` above W2's by more than `b_c`, at least one below by more
+  than `b_c`, and the guards hold: no class's mean wait more than 25% above W2's (unless the rise
+  is 10 minutes or less), utilization at most 1 point lower, Jain at most 0.05 lower.
+- **Worse:** a judged class above by more than `b_c`, or a guard fails. Otherwise neither.
+- **Answer:** yes if better on all three seeds; partly on one or two; no on none.
+- **Against B1:** the same rule with B1 in W2's place, reported beside the answer.
+
+### 5.6 The answer: no
+
+`results/phase6/comparison.json`, by `evaluation/sr_tests.py`. Seeds 1 / 2 / 3, each as small /
+medium / large:
+
+| Policy | Tail `S_c` (h) | Mean wait (min) | Utilization | Jain |
+|---|---|---|---|---|
+| B1 | 29.8/19.5/7.5 · 9.9/11.3/5.0 · 26.8/18.0/6.4 | 358/64/94 · 37/53/50 · 250/92/70 | 0.904 · 0.847 · 0.892 | 0.39 · 0.44 · 0.32 |
+| W2 | 28.5/14.7/7.4 · 10.0/10.9/5.2 · 30.5/16.9/7.0 | 304/55/76 · 40/46/58 · 265/92/77 | 0.908 · 0.847 · 0.892 | 0.44 · 0.43 · 0.34 |
+| SR-4L12 | 16.4/6.7/16.0 · 8.6/5.4/13.8 · 20.2/6.6/18.9 | 154/133/361 · 16/69/144 · 94/115/349 | 0.912 · 0.849 · 0.896 | 0.56 · 0.21 · 0.29 |
+| SR-M4 | 11.6/7.5/37.9 · 7.5/5.6/13.4 · 9.0/6.6/33.6 | 93/135/384 · 14/63/119 · 32/90/370 | 0.918 · 0.849 · 0.900 | 0.51 · 0.28 · 0.30 |
+
+| | SR-4L12 | SR-M4 | W2 |
+|---|---|---|---|
+| Against W2 (the answer) | worse on all three seeds: **no** | worse on all three seeds: **no** | — |
+| Against B1 | worse on all three | worse on all three | better, neither, worse |
+| Tail ratio to W2, small / medium / large | 0.69 / 0.44 / **2.49** | 0.45 / 0.47 / **3.98** | — |
+| Score against W2 (guard failures) | 0.91 (6) | 0.94 (6) | — |
+
+- **Small and medium tails fell by more than the band on every seed, and the large tail rose by
+  more than it.** Guards failed too: large mean wait on every seed (2.0–6.4 h, against W2's
+  1.0–1.3 h), medium mean wait on seeds 1 and 2, and Jain on seed 2.
+- **The first SR-4** (every class at 4 h, kept as a record) is also worse on all three seeds. Its
+  score is lower (0.74), but with 7 guard failures.
+- **W2 adds little to B1 on this window:** better on seed 1 (medium tail 24% shorter), neither
+  on seed 2, worse on seed 3 (small tail 14% longer). B1's score against W2 is 1.02.
+
+![Tests: tail and mean wait by class](results/phase6/fig_tails_test.png)
+
+### 5.7 Why SR lost the large class
+
+Under SR, only promoted jobs reserve. Medium jobs before 4 h, large jobs before 12 h (under
+SR-M4, always) and small jobs start only by backfill, when they happen to fit. Under W2 and B1
+every job can reserve.
+- **Promoted jobs start soon.** Medium jobs are promoted at 4.1 h (median) and start 0.5–0.6 h
+  later; SR-4L12's large jobs are promoted at 12.1 h and start 1.1–2.1 h later. 77–88% of promoted jobs held
+  a planned start, and every one started by it. So SR-4L12's large tail is mostly the 12 h of
+  waiting for promotion. SR-M4's large jobs never reserve, and its large tail reaches 34–38 h
+  on seeds 1 and 3.
+- **Fewer jobs starve for long; more wait a while.** Jobs over 4 h per seed, small / medium /
+  large:
+
+  | Policy | Seed 1 | Seed 2 | Seed 3 |
+  |---|---|---|---|
+  | W2 | 10,061 / 28 / 9 | 1,308 / 28 / 13 | 11,546 / 86 / 4 |
+  | SR-4L12 | 6,212 / 279 / 65 | 319 / 119 / 28 | 3,681 / 260 / 67 |
+  | SR-M4 | 4,930 / 288 / 46 | 288 / 102 / 28 | 728 / 159 / 46 |
+
+  Medium jobs over 8 h: W2 12–62 a seed, the SR policies 0–2. Large jobs over 8 h: W2 0–1,
+  SR-4L12 22–54, SR-M4 11–43.
+- **The large losses fall on the busy days:** under SR-4L12, large mean waits of 10–13 h on seed
+  1's days 5–7 and 10–14 h on seed 3's days 1–2 and 7, against 1–6 h under W2.
+- **By account:** the small tail is still mostly account035 (jobs over 4 h over three seeds:
+  21.2k under W2, 9.8k under SR-4L12, 5.8k under SR-M4). The extra large waits are spread over
+  the large accounts: under SR-4L12, account058 rises from 11 to 38, account013 from 6 to 43,
+  account042 from 5 to 24.
+
+![Promotions and time from promotion to start](results/phase6/fig_promotions_test.png)
+
+![The week day by day: mean wait by day of submission](results/phase6/fig_days_test.png)
+
+### 5.8 Variants: reservations kept for medium and large jobs
+
+Requested after the answer, which pointed at the reservation rule. They separate SR's two
+parts: who goes first, and who may reserve.
+- **Small jobs never reserve:** the small QOS gets `MinPrioThresh=1000000`, Slurm's per-QOS form
+  of `bf_min_prio_reserve`. **Medium and large jobs reserve from submission,** as under W2.
+- **W2-NS** is W2 otherwise. **SR-4L12-NS** keeps SR-4L12's promotion, which now only moves a
+  starving job to the front. **SR-4L8-NS** promotes large jobs at 8 h instead, requested after
+  SR-4L12-NS's seed-3 large tail sat at the 12 h threshold.
+- **Check:** in SR-4L12-NS's seed-1 runs, of the jobs past 4 h and not promoted, 0 of 9,167 small
+  jobs held a planned start, against 60 of 75 medium and 5 of 5 large.
+- **Runs:** 15, all passing. The first launch of W2-NS and SR-4L12-NS failed in 2 minutes on
+  every run: sacctmgr takes the option only as `MinPrioThresh`, so the small QOS was never
+  created. The spelling was fixed and the 10 runs relaunched.
+
+| Policy | Tail `S_c` (h) | Mean wait (min) | Utilization | Jain |
+|---|---|---|---|---|
+| W2 | 28.5/14.7/7.4 · 10.0/10.9/5.2 · 30.5/16.9/7.0 | 304/55/76 · 40/46/58 · 265/92/77 | 0.908 · 0.847 · 0.892 | 0.44 · 0.43 · 0.34 |
+| W2-NS | 29.0/16.5/9.2 · 9.9/8.7/6.9 · 24.5/14.4/6.6 | 285/64/82 · 37/46/72 · 268/79/75 | 0.906 · 0.847 · 0.887 | 0.45 · 0.35 · 0.36 |
+| SR-4L12-NS | 26.6/5.2/6.1 · 9.9/4.9/7.1 · 22.4/6.5/11.8 | 278/53/65 · 32/40/63 · 226/55/83 | 0.908 · 0.847 · 0.891 | 0.49 · 0.37 · 0.45 |
+| SR-4L8-NS | 26.5/6.0/6.4 · 10.2/4.6/5.1 · 21.9/7.3/10.0 | 264/55/83 · 42/38/58 · 217/55/86 | 0.909 · 0.846 · 0.889 | 0.47 · 0.44 · 0.51 |
+
+| | W2-NS | SR-4L12-NS | SR-4L8-NS |
+|---|---|---|---|
+| Against W2, seeds 1 / 2 / 3 | neither, worse, better: **partly** | better, worse, worse: **partly** | better, better, worse: **partly** |
+| Against B1 | neither, worse, better | better, worse, worse | better, better, worse |
+| Tail ratio to W2, small / medium / large | 0.93 / 0.91 / 1.15 | 0.88 / 0.39 / 1.24 | 0.88 / 0.42 / 1.07 |
+| Score against W2 (guard failures) | 0.99 (1) | 0.75 (1) | **0.73 (0)** |
+
+- **Small jobs not reserving changes little on its own.** W2-NS's small tail is 0.93 of W2's. So
+  the small class's big gain under SR-4L12 and SR-M4 came mostly from medium and large jobs
+  not reserving, and the NS variants give most of it back (small ratio 0.88).
+- **Keeping reservations for medium and large jobs removes most of the large loss** while
+  keeping most of the medium gain: large ratio 1.24 and 1.07, against SR-4L12's 2.49; medium
+  0.39 and 0.42. No mean-wait guard fails for either SR variant, and promotions fall to 28–114
+  a run (SR-4L12: 151–555).
+- **SR-4L12-NS** is better on seed 1. It is worse on seed 2 only by Jain (0.374 against 0.425, a
+  drop of 0.051 against a limit of 0.05), and on seed 3 by the large tail (11.8 h against 7.0 h).
+- **SR-4L8-NS, the best on this window,** is better on seeds 1 and 2 with no guard failure. On
+  seed 3 its large tail is 10.0 h against W2's 7.0 h (42% longer, band 29%). The tail is four
+  account013 jobs (20 cores, 25 GB) promoted at 8.2 h, while 22 promoted medium jobs were also
+  waiting; they started 0.9–3.8 h later.
+- **These variants were designed after the answer, on the same window.** Their results show
+  where SR's loss came from; they are not an independent test (§7).
+
+![Every class by account: jobs waiting over 4 h](results/phase6/fig_accounts_test.png)
+
+### 5.9 Phase 6 conclusion
+
+Selective reservations as specified do not beat wait-time weights on `R-0405`: SR-4 and SR-M4
+cut the small and medium tails but lengthen the large tail 2.5–4 times, and the answer is
+**no**. The loss comes from the reservation rule, not from promotion: under SR, a job that is
+not yet promoted cannot reserve, so large jobs wait out their threshold. Keeping reservations
+for medium and large jobs and using promotion only to move starving jobs to the front
+(SR-4L8-NS) beats W2 on two seeds of three with no guard failure, but on a variant shaped by the
+same window's results.
+
+## 6. What has been learned
+
+### Boosts (Phases 4–5)
 
 1. **The answer for the revised strategy is no.** A4M-tight-120 beat B1 beyond noise on no
    test workload, and the guards failed on 7 of 9. The setting was chosen within noise on two
@@ -386,8 +718,32 @@ seven judged ones), with `T-shift` the only kind below B1, inside its band.
    by how much of their wait fell in a spell flatters the spell (×0.06–0.07 against
    ×0.48–0.70 for the jobs waiting when it began).
 
-## 6. Limitations
+### Selective reservations (Phase 6)
 
+1. **The answer for selective reservations as specified is no.** SR-4 and SR-M4 cut the small
+   and medium tails by more than noise on every seed of `R-0405`, but lengthened the large tail
+   2.5–4 times and failed the large mean-wait guard on every seed.
+2. **On this window, who may reserve mattered more than who goes first.** Under SR a job that is not yet
+   promoted cannot reserve, and large jobs wait out the threshold: promoted jobs start within an
+   hour or two, so the large tail follows the threshold. Keeping reservations for medium and
+   large jobs cut the large tail ratio from 2.49 to 1.24 (12 h) and 1.07 (8 h), and kept most of
+   the medium gain.
+3. **The small class's gain under SR came from the others not reserving.** Stopping only small
+   jobs from reserving (W2-NS) left their tail at 0.93 of W2's; under SR-4 and SR-M4 it was 0.69
+   and 0.45.
+4. **Fewer jobs starve for long, more wait a while.** Under SR, medium jobs over 8 h fall from
+   12–62 a seed to 0–2, while those over 4 h rise, as they wait for promotion.
+5. **Age weights add little on this window.** W2 was better than B1 on one seed and worse on
+   one; its score against B1 is 0.98.
+6. **A class's tail is often one account.** `R-0405`'s small tail is mostly account035, whose
+   small jobs fair share holds back. `R-0303`'s large tail is a handful of account021's 500 GB
+   jobs, and the Jain failures there are account098.
+7. **Tails are noisy where classes are small.** Seed 1's noise bands ran from 4% to 66%, and on
+   `R-0303-s2` the large tail moved by a factor of 3 between two runs with the same inputs.
+
+## 7. Limitations
+
+**Boosts (Phases 4–5).**
 - **Simulator noise.** Repeats of the same run differ by 22–69% on two-day workloads and
   9–101% on five-day ones. Paired comparisons and noise bands account for it, but a single
   run per seed still carries it, and on `T-nat` the band is wider than any effect.
@@ -417,7 +773,28 @@ seven judged ones), with `T-shift` the only kind below B1, inside its band.
 - **Placement fixed, single-node jobs only,** by design (SPEC §1).
 - **One comparator.** Every setting is compared with B1 only, the setting it builds on.
 
-## 7. Reproducing
+**Selective reservations (Phase 6).** The simulator, trace and placement limits above apply
+here too. Besides:
+- **The hook was on in SR runs only** (R-I). W2 and B1 ran with it off. The rebuilt image was
+  checked against the previous one with the hook off, but no run had the hook on and never
+  promoted.
+- **One test window, and one account in its small class.** account035 sends 47% of `R-0405`'s
+  small jobs, so on seeds 1 and 3 the small tail mostly measures that account held back by fair
+  share. `R-0123`, picked to avoid this, has no runs.
+- **The variants and the 8 h threshold were chosen after the answer, on the same window.**
+  Their results show where SR's loss came from; judging them needs a window they have not seen.
+- **Thresholds:** medium's 4 h was never tuned. Large's 12 h overrode the tuning rule's pick of
+  16 h on `R-0303`.
+- **A small large class.** `R-0405` has 118–146 measured large jobs per seed, so the large tail
+  is the mean of its 5 longest waits, and a few jobs of one account can set it (account013 on
+  seed 3).
+- **Noise bands from seed 1 only.** On `R-0303-s2` the large tail moved by a factor of 3 between
+  two runs with the same inputs, far beyond seed 1's 7% band.
+- **The bar was picked on two-day windows,** from three static settings that tied within noise.
+- **Other mechanisms were not tried:** reservations by time waited (`bf_min_age_reserve`),
+  partitions by size, and preemption. The simulator models neither requeue nor suspend.
+
+## 8. Reproducing
 
 From `ver_0.3/` with the pinned checkouts in `third_party/` and the trace in `dataset/`.
 
@@ -425,7 +802,7 @@ Common:
 
 ```
 docker build -f sim/Dockerfile -t slurmsim:v03 .            # simulator image with the policy hook
-.venv/bin/python -m sim.weights render                      # config/priority/ (B1, B1M, B1L)
+.venv/bin/python -m sim.weights render                      # config/priority/ (B1, B1M, B1L, W1-W3)
 ```
 
 Setup (Phase 4; `config/evaluation_setup.yaml`):
@@ -454,21 +831,45 @@ Tests (Phase 5; `config/evaluation_test.yaml`):
 .venv/bin/python -m evaluation.figures_test                 # results/phase5/fig_*.png
 ```
 
-Run sizes: a two-day `D` run takes 1–2.5 hours and up to 1.5 GB. A five-day `T` run takes
-83–149 min and up to 2.0 GB. Twelve run at once.
+Selective reservations (Phase 6; `config/evaluation_sr_initial.yaml`,
+`config/evaluation_sr_tune.yaml`, `config/evaluation_sr_test_R0405.yaml`):
 
-## 8. Where things are
+```
+.venv/bin/python -m workloads.replay R-0303 R-0405 --seeds 1 2 3
+.venv/bin/python -m sim.phase6_checks apply                 # and hookoff, sr, window
+.venv/bin/python -m sim.batch --config config/evaluation_sr_initial.yaml --workloads all --with-repeats
+.venv/bin/python -m evaluation.metrics --config config/evaluation_sr_initial.yaml --collect
+.venv/bin/python -m evaluation.starvation                   # initial.json: W* and SR-4 against it
+.venv/bin/python -m evaluation.figures_initial
+.venv/bin/python -m sim.batch --config config/evaluation_sr_tune.yaml --workloads all \
+    --policies SR-4L8,SR-4L12,SR-4L16 --parallel 9
+.venv/bin/python -m evaluation.metrics --config config/evaluation_sr_tune.yaml --collect
+.venv/bin/python -m evaluation.tune_sr                      # tune_large.json
+.venv/bin/python -m sim.batch --config config/evaluation_sr_test_R0405.yaml --workloads all \
+    --with-repeats --parallel 10
+.venv/bin/python -m evaluation.metrics --config config/evaluation_sr_test_R0405.yaml --collect
+.venv/bin/python -m evaluation.sr_tests                     # comparison.json: the answer
+.venv/bin/python -m evaluation.figures_tests                # results/phase6/fig_*_test.png
+```
+
+Run sizes: a two-day `D` run takes 1–2.5 hours and up to 1.5 GB. A five-day `T` run takes
+83–149 min and up to 2.0 GB. Twelve run at once. A two-day `R-0303` run takes 48–49 min and
+up to 1.23 GB (16 at once); a week-long `R-0405` run takes 102–120 min and up to 2.0 GB (10 at
+once).
+
+## 9. Where things are
 
 | What | File |
 |---|---|
-| Specification, plan, status, decisions and findings | `SPEC.md` (revised strategy: §9; tests: §10), `PLAN.md`, `PROGRESS.md` |
+| Specification, plan, status, decisions and findings | `SPEC.md` (revised strategy: §9; tests: §10; selective reservations: §11), `PLAN.md`, `PROGRESS.md` |
 | Setup metrics, choice of setting, spell analysis, figures, checks | `results/phase4/metrics.csv`, `selection.json`, `favored.json`, `fig_*.png`, `*_check.json` |
 | Test metrics, answer, spell analysis, figures, checks | `results/phase5/metrics.csv`, `comparison.json`, `favored.json`, `fig_*.png`, `a4m_slice_check.json` |
-| Workload summaries | `results/workloads/` (`summary.csv`, `D_days.csv`, `D_bursts.csv`, `T_days.csv`, `T_bursts.csv`) |
-| Run logs (every attempt) | `results/phase4/batches.jsonl`, `results/phase5/batches.jsonl` |
+| Phase 6: initial test, tuning, tests, figures, checks | `results/phase6/`: `metrics_initial.csv`, `initial.json`, `accounts_initial.json`, `promotions.json`; `metrics_tune.csv`, `tune_large.json`; `metrics_R0405.csv`, `accounts_R0405.csv`, `comparison.json`, `days_test.csv`, `accounts_test.json`, `promotions_test.json`; `fig_*.png`; `*_check.json` |
+| Workload summaries | `results/workloads/` (`summary.csv`, `D_days.csv`, `D_bursts.csv`, `T_days.csv`, `T_bursts.csv`, `R_windows.csv`, `R_week_scan.csv`) |
+| Run logs (every attempt) | `results/phase4/batches.jsonl`, `results/phase5/batches.jsonl`, `results/phase6/batches.jsonl` |
 | Simulator notes and known issues | `sim/README.md` |
 
-## 9. Glossary of codes
+## 10. Glossary of codes
 
 **Workloads.** A workload is named `<set>-<pattern>-s<seed>`, as in `D-alt-s1` or
 `T-shift-s2`. Each seed draws different jobs from the same pool.
@@ -483,27 +884,45 @@ Run sizes: a two-day `D` run takes 1–2.5 hours and up to 1.5 GB. A five-day `T
 | `over` | Overlapping bursts: 1–3 h bursts of one size class each (small, medium, large in turn), on a 60% natural base. |
 | `shift` | `T` only: one pattern a day: nat, acct, alt, over, nat. |
 | `flood`, `lglong`, `mem` | A small-job flood, large-long jobs, and memory-heavy medium jobs. Built for `D` but not evaluated (§3.1). |
+| `R-<MMDD>` | Phase 6 replay workloads on `htc32`: the trace in its own order, 1 job in 28, with a 12 h lead-in and a 24 h lead-out. Named by the first measured day. |
+| `R-0303` | Sun 3 – Mon 4 March 2024, two measured days: the initial test. |
+| `R-0405` | Fri 5 – Thu 11 April 2024, seven measured days: the tests. |
+| `R-0123` | Tue 23 – Mon 29 January 2024: built as the test window, no runs. |
 
 **Policies.**
 
 | Code | Meaning |
 |---|---|
-| `B1` | Typical site setting: the example on Slurm's multifactor priority page, in which fair share dominates (10,000), and age and job size add 1,000 each. The baseline and the bar. |
+| `B1` | Typical site setting: the example on Slurm's multifactor priority page, in which fair share dominates (10,000), and age and job size add 1,000 each. The baseline and the bar in Phases 4–5; in Phase 6, the baseline. |
 | `B1M`, `B1L` | B1 plus a 5,000-point boost for **M**edium or **L**arge jobs: the states A4 switches into. |
 | `A4` | When a class's waiting jobs have waited past a target, boost it for 60 minutes, return to B1, then hold B1 for a stabilization period. |
 | `A4-<level>-<T>` | An A4 setting. Level `tight` (targets medium 2 h, large 6 h), `middle` (4 h / 12 h) or `loose` (8 h / 24 h); `T` is the stabilization period in minutes. A4-tight-120 is the setup's choice. |
 | `A4M-tight-120` | A4-tight-120 with the large boost removed, so only medium is boosted. The policy under test. |
+| `W1`–`W3` | Phase 6: B1 with stronger age weights, so that age closes the fair-share range after 24 h, 8 h or 2 h. |
+| `W2`, `W*` | The bar of Phase 6: the best of W1–W3 in the initial test. |
+| `SR-4` | Selective reservations: only jobs the controller promotes may hold a backfill reservation, and promoted jobs lead the queue. The first version promoted every class at 4 h. |
+| `SR-4L12` | SR-4 as tested: medium jobs promoted at 4 h, large at 12 h, small never. `SR-4L8` and `SR-4L16` (large at 8 h and 16 h) were the other tuning candidates. |
+| `SR-M4` | SR with only medium jobs promoted, at 4 h. |
+| `-NS` | A variant in which small jobs never reserve and medium and large jobs reserve from submission: `W2-NS`, `SR-4L12-NS`, `SR-4L8-NS` (large promoted at 8 h). |
 
 **Other codes.**
 
 | Code | Meaning |
 |---|---|
-| `sm-`, `med-`, `lg-` with `short`, `med`, `long` | The 9 job classes. Size is the larger of a job's CPU and memory share of a node: small up to 1/16 (2 cores, 8 GB), medium up to 1/4 (8 cores, 32 GB), large above. Time limit: short up to 4 h, medium up to 24 h, long up to 7 days. `lg-long` is a large job with a limit over 24 h. |
+| `sm-`, `med-`, `lg-` with `short`, `med`, `long` | Phases 4–5: the 9 job classes. Size is the larger of a job's CPU and memory share of a node: small up to 1/16 (2 cores, 8 GB), medium up to 1/4 (8 cores, 32 GB), large above. Time limit: short up to 4 h, medium up to 24 h, long up to 7 days. `lg-long` is a large job with a limit over 24 h. |
 | `armed`, `active`, `stabilizing` | A4's phases: waiting for a trigger; a 60-minute spell in B1M or B1L; the hold on B1 after it. |
 | `T_stable` | The stabilization period after each spell, in minutes. |
-| noise band | Per pattern or kind, the larger relative range (max − min) / mean of mean wait over three runs of the same workload and policy. A difference inside it is not counted. |
-| guards | Per workload against B1: no size class's mean wait more than 25% higher, utilization at most 1 point lower, Jain's index over accounts at most 0.05 lower. |
+| noise band | Phases 4–5: per pattern or kind, the larger relative range (max − min) / mean of mean wait over three runs of the same workload and policy. A difference inside it is not counted. |
+| guards | Phases 4–5: per workload against B1: no size class's mean wait more than 25% higher, utilization at most 1 point lower, Jain's index over accounts at most 0.05 lower. |
 | judged, calm | In the tests, a workload is judged when B1's matrix run has a mean wait of 30 min or more; below that it is calm, reported but not judged. |
 | `w_c` | The median wait of class *c*'s waiting jobs: what the trigger compares with the target. |
 | S-A … S-G, T-A … T-G | The design questions for the setup (SPEC §9.9) and the tests (SPEC §10.8), with their answers. |
+| `htc32` | Phase 6's cluster: a 1/32 copy of the trace's htc nodes, 6 nodes of 64 cores and 2 of 112. |
+| small, medium, large (Phase 6) | The three QOS on `htc32`: up to 4 cores and 17.75 GB; up to 16 cores and 71 GB; above. |
+| tail wait, `S_c` | The mean wait of a size class's longest-waiting 1% of measured jobs, and at least 5 jobs: Phase 6's starvation measure. |
+| promotion | Phase 6: the controller sets a starving job's priority to 1,000,000 plus its minutes waited, so it leads the queue and, under SR, may reserve. |
+| better, worse, neither; partly | Phase 6's verdict on each seed against the bar (§5.5), and the answer when a policy is better on one or two seeds of three. |
+| score (Phase 6) | The geometric mean, over the judged pairs of workload and class, of a policy's `S_c` divided by the reference's. Lower is better. |
+| noise band, judged, guards (Phase 6) | Per class, the larger relative range of `S_c` over the three seed-1 runs of the bar and of the policy. A class is judged where the reference's tail wait is at least 2 h. Guards as in Phases 4–5, against the reference, except that a class's mean wait may rise by 10 minutes whatever the ratio (§5.5). |
+| R-A … R-I | The design questions for Phase 6 (SPEC §11.11), with their answers. |
 | matrix, repeat, repeat2, pilot | Run roles: a workload's main run under a policy; the two extra runs of the same, for the noise band; the first runs, made to check time and memory. |
