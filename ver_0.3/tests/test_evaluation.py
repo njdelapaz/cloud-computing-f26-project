@@ -611,6 +611,15 @@ def test_sr_tests_record_is_reported_not_answered_with_its_own_bands():
     assert "OLD" in res["scores"]["W2"]
 
 
+def test_sr_tests_variants_are_judged_beside_the_answer():
+    res = sr_tests.analyse(st_table(), {**ST_CFG, "also_tested": [], "variants": ["SR-B"]})
+    assert set(res["answers"]) == {"SR-A"} and res["variants"] == ["SR-B"]
+    v = res["variants_against_bar"]["SR-B"]
+    assert v["answer"] == "partly" and v["verdicts"] == {"R-x-s1": "better", "R-x-s2": "worse"}
+    assert "SR-B" in res["against_baseline"] and "SR-B" in res["scores"]["W2"]
+    assert sr_tests.shown({**ST_CFG, "variants": ["SR-C"]}) == ["B1", "W2", "SR-A", "SR-B", "SR-C"]
+
+
 def test_sr_tests_accounts_side_by_side():
     cols = dict(role="matrix", workload="R-x-s1", qos="small", wait_mean_h=0.5, wait_max_h=5.0, jobs_over_8h=0)
     acc = pd.DataFrame([{**cols, "policy": p, "account": a, "jobs": n, "jobs_over_4h": o}
@@ -625,9 +634,11 @@ def test_sr_tests_accounts_side_by_side():
 def test_sr_tests_config_names_runs_that_exist():
     cfg = yaml.safe_load(sr_tests.CFG.read_text())
     assert sr_tests.tested(cfg) == ["SR-4L12", "SR-M4"] and cfg["record"] == ["SR-4"]
-    for p in [cfg["bar"], cfg["baseline"], *sr_tests.tested(cfg), *cfg["record"]]:
+    assert sr_tests.variants(cfg) == ["W2-NS", "SR-4L12-NS"]
+    for p in [cfg["bar"], cfg["baseline"], *sr_tests.tested(cfg), *sr_tests.variants(cfg), *cfg["record"]]:
         assert p in cfg["policies"]
-    assert {cfg["bar"], *sr_tests.tested(cfg)} <= set(cfg["repeats"]["policies"])
+    assert {cfg["bar"], *sr_tests.tested(cfg), *sr_tests.variants(cfg)} <= set(cfg["repeats"]["policies"])
+    assert sorted(cfg["figure_order"]) == sorted(sr_tests.shown(cfg))
 
 
 def test_sr_tests_on_the_r0405_results():
@@ -640,3 +651,8 @@ def test_sr_tests_on_the_r0405_results():
         assert res["answers"][t]["class_gmean_ratio"]["large"] > 2
     assert res["against_baseline"]["W2"]["verdicts"] == {"R-0405-s1": "better", "R-0405-s2": "neither",
                                                          "R-0405-s3": "worse"}
+    v = res["variants_against_bar"]
+    assert v["W2-NS"]["verdicts"] == {"R-0405-s1": "neither", "R-0405-s2": "worse", "R-0405-s3": "better"}
+    assert v["SR-4L12-NS"]["verdicts"] == {"R-0405-s1": "better", "R-0405-s2": "worse", "R-0405-s3": "worse"}
+    assert v["SR-4L12-NS"]["per_workload"]["R-0405-s2"]["guards_failed"] == ["jain"]
+    assert res["scores"]["W2"]["SR-4L12-NS"]["guard_failures"] == 1

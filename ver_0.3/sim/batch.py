@@ -16,7 +16,9 @@ refused. The config's `scheduler_parameters` (a list) go into every run's Schedu
 takes the policies of the config's stage N. --with-repeats adds, for the config's repeat
 workloads and policies, one run per repeat role in the same batch. A run of policy P on
 workload W goes to <run_root>/W/P (role matrix), W/P-pilot, W/P-repeat or W/P-repeat2.
-An adaptive policy may give `overrides` of its triggers file (sim.prepare_run).
+An adaptive policy may give `overrides` of its triggers file (sim.prepare_run). Any policy may
+give `no_reserve` (size QOS whose jobs never reserve) and an SR policy
+`reserve_promoted_only: false` (every other job may reserve too).
 
 For each run: prepare (sim.prepare_run), simulate (sim/run_sim.sh with the slurmsim:v03
 image), then check: sim.check_run for every run, and controller.summarize for adaptive runs
@@ -215,7 +217,9 @@ def run_one(cfg: dict, workload: str, policy: str, role: str, mon: Monitor | Non
                     t_start, policy="adaptive" if adaptive else None,
                     triggers=ROOT / "config" / pol.get("triggers", "triggers.yaml"),
                     trigger_overrides=pol.get("overrides"), cluster=cluster,
-                    scheduler_params=cfg.get("scheduler_parameters"))
+                    scheduler_params=cfg.get("scheduler_parameters"),
+                    no_reserve=pol.get("no_reserve"),
+                    reserve_promoted_only=pol.get("reserve_promoted_only", True))
         wait_start_slot(cfg.get("start_gap_s", 20))
         name = container_name(run_dir)
         if mon:

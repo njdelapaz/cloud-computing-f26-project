@@ -4,6 +4,7 @@
 # is the earlier version (every class at 4 h), kept as a record.
 #   .venv/bin/python -m sim.batch --config config/evaluation_sr_test_R0405.yaml --workloads all \
 #       --policies SR-4L12,SR-M4 --with-repeats --parallel 10
+#   (and --policies W2-NS,SR-4L12-NS, requested 2026-12-06)
 #   .venv/bin/python -m evaluation.metrics --config config/evaluation_sr_test_R0405.yaml --collect
 # Each replay workload starts at its manifest's time_start (the real start of its lead-in);
 # every run gets the cluster below.
@@ -21,13 +22,18 @@ policies:                    # SPEC §11.5, §11.6
   SR-4L12: {kind: adaptive, priority: B1, triggers: triggers_SR.yaml}   # today's SR-4: medium
                                          # at 4 h, large at 12 h, small never (2026-12-06)
   SR-M4: {kind: adaptive, priority: B1, triggers: triggers_SR_M4.yaml}  # medium at 4 h only
+  # Reservations limited by class (requested 2026-12-06; SPEC §11.6): small jobs never reserve
+  # (their QOS gets MinPrioThreshold=1000000), medium and large reserve from submission
+  W2-NS: {kind: static, priority: W2, no_reserve: [small]}              # W2 otherwise
+  SR-4L12-NS: {kind: adaptive, priority: B1, triggers: triggers_SR.yaml,  # SR-4L12's promotion,
+               no_reserve: [small], reserve_promoted_only: false}       # which only raises priority
 
 workloads: [R-0405-s1, R-0405-s2, R-0405-s3]
 
 # Noise band (SPEC §11.9): W* and each SR policy three times on the seed-1 workload, the matrix
 # run and two more. The first 13 runs (W2, the earlier SR-4, B1) and 10 for SR-4L12 and SR-M4.
 repeats:
-  policies: [W2, SR-4, SR-4L12, SR-M4]
+  policies: [W2, SR-4, SR-4L12, SR-M4, W2-NS, SR-4L12-NS]
   workloads: [R-0405-s1]
   roles: [repeat, repeat2]
 
@@ -59,6 +65,9 @@ bar: W2                      # W*
 tested: SR-4L12              # today's SR-4 (its bands also serve W2 against B1)
 also_tested: [SR-M4]         # requested 2026-12-06: answered by the same rules
 record: [SR-4]               # the earlier SR-4 (every class at 4 h): reported, not an answer
+variants: [W2-NS, SR-4L12-NS]   # reservations limited by class (2026-12-06): judged by the same
+                             # rules, against W2 and B1, beside the answer
+figure_order: [B1, W2, W2-NS, SR-4L12, SR-4L12-NS, SR-M4]   # evaluation/figures_tests.py
 baseline: B1                 # W2 and each SR policy are also compared with B1, by the same rules
 noise_workload: R-0405-s1    # W2 and each SR policy run three times here (matrix, repeat, repeat2)
 calm_limit_h: 2              # a class is judged where the bar's tail wait is at least 2 h

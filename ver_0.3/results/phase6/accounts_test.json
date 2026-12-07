@@ -29,6 +29,20 @@
      "wait_max_h": 12.275,
      "jobs_over_4h": 4864,
      "jobs_over_8h": 2464
+    },
+    "W2-NS": {
+     "jobs": 14460,
+     "wait_mean_h": 9.717,
+     "wait_max_h": 29.315,
+     "jobs_over_4h": 7861,
+     "jobs_over_8h": 6336
+    },
+    "SR-4L12-NS": {
+     "jobs": 14460,
+     "wait_mean_h": 9.4,
+     "wait_max_h": 26.848,
+     "jobs_over_4h": 7769,
+     "jobs_over_8h": 6245
     }
    },
    "account057": {
@@ -58,6 +72,20 @@
      "wait_mean_h": 0.29,
      "wait_max_h": 5.093,
      "jobs_over_4h": 7,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 3100,
+     "wait_mean_h": 0.753,
+     "wait_max_h": 5.741,
+     "jobs_over_4h": 169,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 3100,
+     "wait_mean_h": 0.941,
+     "wait_max_h": 6.326,
+     "jobs_over_4h": 315,
      "jobs_over_8h": 0
     }
    },
@@ -89,6 +117,20 @@
      "wait_max_h": 3.564,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1709,
+     "wait_mean_h": 0.783,
+     "wait_max_h": 8.883,
+     "jobs_over_4h": 72,
+     "jobs_over_8h": 40
+    },
+    "SR-4L12-NS": {
+     "jobs": 1709,
+     "wait_mean_h": 0.907,
+     "wait_max_h": 9.024,
+     "jobs_over_4h": 145,
+     "jobs_over_8h": 50
     }
    },
    "account065": {
@@ -119,6 +161,20 @@
      "wait_max_h": 12.242,
      "jobs_over_4h": 31,
      "jobs_over_8h": 2
+    },
+    "W2-NS": {
+     "jobs": 159,
+     "wait_mean_h": 1.557,
+     "wait_max_h": 16.516,
+     "jobs_over_4h": 24,
+     "jobs_over_8h": 6
+    },
+    "SR-4L12-NS": {
+     "jobs": 159,
+     "wait_mean_h": 1.545,
+     "wait_max_h": 18.721,
+     "jobs_over_4h": 24,
+     "jobs_over_8h": 6
     }
    },
    "account026": {
@@ -149,6 +205,20 @@
      "wait_max_h": 5.757,
      "jobs_over_4h": 3,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1551,
+     "wait_mean_h": 0.466,
+     "wait_max_h": 17.497,
+     "jobs_over_4h": 30,
+     "jobs_over_8h": 20
+    },
+    "SR-4L12-NS": {
+     "jobs": 1551,
+     "wait_mean_h": 0.436,
+     "wait_max_h": 20.691,
+     "jobs_over_4h": 26,
+     "jobs_over_8h": 20
     }
    },
    "account011": {
@@ -179,6 +249,20 @@
      "wait_max_h": 5.089,
      "jobs_over_4h": 9,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 51,
+     "wait_mean_h": 3.175,
+     "wait_max_h": 9.247,
+     "jobs_over_4h": 19,
+     "jobs_over_8h": 6
+    },
+    "SR-4L12-NS": {
+     "jobs": 51,
+     "wait_mean_h": 2.648,
+     "wait_max_h": 8.875,
+     "jobs_over_4h": 14,
+     "jobs_over_8h": 4
     }
    },
    "account033": {
@@ -208,6 +292,20 @@
      "wait_mean_h": 0.196,
      "wait_max_h": 4.745,
      "jobs_over_4h": 4,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 2314,
+     "wait_mean_h": 0.307,
+     "wait_max_h": 3.482,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 2314,
+     "wait_mean_h": 0.255,
+     "wait_max_h": 3.098,
+     "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
    },
@@ -239,6 +337,20 @@
      "wait_max_h": 5.479,
      "jobs_over_4h": 11,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 697,
+     "wait_mean_h": 0.193,
+     "wait_max_h": 2.392,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 697,
+     "wait_mean_h": 0.199,
+     "wait_max_h": 2.761,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account069": {
@@ -267,6 +379,20 @@
      "jobs": 68,
      "wait_mean_h": 0.969,
      "wait_max_h": 3.984,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 68,
+     "wait_mean_h": 0.111,
+     "wait_max_h": 1.593,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 68,
+     "wait_mean_h": 0.215,
+     "wait_max_h": 1.474,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -299,6 +425,20 @@
      "wait_max_h": 4.089,
      "jobs_over_4h": 1,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 3044,
+     "wait_mean_h": 0.187,
+     "wait_max_h": 3.152,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 3044,
+     "wait_mean_h": 0.237,
+     "wait_max_h": 3.492,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account009": {
@@ -327,6 +467,20 @@
      "jobs": 981,
      "wait_mean_h": 0.155,
      "wait_max_h": 0.828,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 981,
+     "wait_mean_h": 0.187,
+     "wait_max_h": 0.952,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 981,
+     "wait_mean_h": 0.225,
+     "wait_max_h": 1.161,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -359,6 +513,20 @@
      "wait_max_h": 2.358,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 627,
+     "wait_mean_h": 0.212,
+     "wait_max_h": 1.338,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 627,
+     "wait_mean_h": 0.255,
+     "wait_max_h": 1.761,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account077": {
@@ -387,6 +555,20 @@
      "jobs": 406,
      "wait_mean_h": 0.224,
      "wait_max_h": 2.32,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 406,
+     "wait_mean_h": 0.103,
+     "wait_max_h": 1.385,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 406,
+     "wait_mean_h": 0.123,
+     "wait_max_h": 1.743,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -419,6 +601,20 @@
      "wait_max_h": 1.847,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 306,
+     "wait_mean_h": 0.235,
+     "wait_max_h": 1.331,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 306,
+     "wait_mean_h": 0.462,
+     "wait_max_h": 3.528,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account083": {
@@ -447,6 +643,20 @@
      "jobs": 258,
      "wait_mean_h": 0.034,
      "wait_max_h": 0.145,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 258,
+     "wait_mean_h": 0.034,
+     "wait_max_h": 0.189,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 258,
+     "wait_mean_h": 0.055,
+     "wait_max_h": 0.288,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -479,6 +689,20 @@
      "wait_max_h": 0.4,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 254,
+     "wait_mean_h": 0.15,
+     "wait_max_h": 0.593,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 254,
+     "wait_mean_h": 0.098,
+     "wait_max_h": 0.679,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account043": {
@@ -507,6 +731,20 @@
      "jobs": 218,
      "wait_mean_h": 0.021,
      "wait_max_h": 0.499,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 218,
+     "wait_mean_h": 0.014,
+     "wait_max_h": 0.592,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 218,
+     "wait_mean_h": 0.021,
+     "wait_max_h": 0.306,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -539,6 +777,20 @@
      "wait_max_h": 0.064,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 119,
+     "wait_mean_h": 0.036,
+     "wait_max_h": 0.336,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 119,
+     "wait_mean_h": 0.011,
+     "wait_max_h": 0.103,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account037": {
@@ -569,6 +821,20 @@
      "wait_max_h": 1.166,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 95,
+     "wait_mean_h": 0.02,
+     "wait_max_h": 0.096,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 95,
+     "wait_mean_h": 0.277,
+     "wait_max_h": 1.092,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account046": {
@@ -596,6 +862,20 @@
     "SR-M4": {
      "jobs": 87,
      "wait_mean_h": 0.026,
+     "wait_max_h": 0.136,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 87,
+     "wait_mean_h": 0.013,
+     "wait_max_h": 0.058,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 87,
+     "wait_mean_h": 0.028,
      "wait_max_h": 0.136,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
@@ -629,6 +909,20 @@
      "wait_max_h": 0.182,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 73,
+     "wait_mean_h": 0.008,
+     "wait_max_h": 0.135,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 73,
+     "wait_mean_h": 0.013,
+     "wait_max_h": 0.196,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account075": {
@@ -657,6 +951,20 @@
      "jobs": 65,
      "wait_mean_h": 0.003,
      "wait_max_h": 0.043,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 65,
+     "wait_mean_h": 0.001,
+     "wait_max_h": 0.032,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 65,
+     "wait_mean_h": 0.003,
+     "wait_max_h": 0.046,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -689,6 +997,20 @@
      "wait_max_h": 0.05,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 60,
+     "wait_mean_h": 0.021,
+     "wait_max_h": 0.058,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 60,
+     "wait_mean_h": 0.054,
+     "wait_max_h": 0.09,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account056": {
@@ -717,6 +1039,20 @@
      "jobs": 46,
      "wait_mean_h": 0.012,
      "wait_max_h": 0.141,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 46,
+     "wait_mean_h": 0.004,
+     "wait_max_h": 0.043,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 46,
+     "wait_mean_h": 0.006,
+     "wait_max_h": 0.034,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -749,6 +1085,20 @@
      "wait_max_h": 0.012,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 45,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.001,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 45,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.001,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account025": {
@@ -777,6 +1127,20 @@
      "jobs": 37,
      "wait_mean_h": 0.002,
      "wait_max_h": 0.046,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 37,
+     "wait_mean_h": 0.001,
+     "wait_max_h": 0.015,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 37,
+     "wait_mean_h": 0.002,
+     "wait_max_h": 0.021,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -809,6 +1173,20 @@
      "wait_max_h": 0.679,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 25,
+     "wait_mean_h": 0.041,
+     "wait_max_h": 0.129,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 25,
+     "wait_mean_h": 0.034,
+     "wait_max_h": 0.126,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account055": {
@@ -834,6 +1212,20 @@
      "jobs_over_8h": 0
     },
     "SR-M4": {
+     "jobs": 21,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.001,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 21,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.001,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
      "jobs": 21,
      "wait_mean_h": 0.0,
      "wait_max_h": 0.001,
@@ -869,6 +1261,20 @@
      "wait_max_h": 0.055,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 20,
+     "wait_mean_h": 0.002,
+     "wait_max_h": 0.008,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 20,
+     "wait_mean_h": 0.001,
+     "wait_max_h": 0.005,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account041": {
@@ -897,6 +1303,20 @@
      "jobs": 18,
      "wait_mean_h": 0.033,
      "wait_max_h": 0.202,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 18,
+     "wait_mean_h": 0.007,
+     "wait_max_h": 0.056,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 18,
+     "wait_mean_h": 0.017,
+     "wait_max_h": 0.07,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -929,6 +1349,20 @@
      "wait_max_h": 0.084,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 13,
+     "wait_mean_h": 0.042,
+     "wait_max_h": 0.102,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 13,
+     "wait_mean_h": 0.022,
+     "wait_max_h": 0.094,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account082": {
@@ -957,6 +1391,20 @@
      "jobs": 10,
      "wait_mean_h": 0.023,
      "wait_max_h": 0.05,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 10,
+     "wait_mean_h": 0.034,
+     "wait_max_h": 0.056,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 10,
+     "wait_mean_h": 0.026,
+     "wait_max_h": 0.039,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -989,6 +1437,20 @@
      "wait_max_h": 0.063,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 6,
+     "wait_mean_h": 0.001,
+     "wait_max_h": 0.008,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 6,
+     "wait_mean_h": 0.09,
+     "wait_max_h": 0.109,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account017": {
@@ -1017,6 +1479,20 @@
      "jobs": 6,
      "wait_mean_h": 0.343,
      "wait_max_h": 0.67,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 6,
+     "wait_mean_h": 0.024,
+     "wait_max_h": 0.069,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 6,
+     "wait_mean_h": 0.034,
+     "wait_max_h": 0.061,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -1049,6 +1525,20 @@
      "wait_max_h": 0.005,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 5,
+     "wait_mean_h": 0.006,
+     "wait_max_h": 0.015,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 5,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account074": {
@@ -1077,6 +1567,20 @@
      "jobs": 5,
      "wait_mean_h": 0.002,
      "wait_max_h": 0.004,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 5,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 5,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -1109,6 +1613,20 @@
      "wait_max_h": 0.014,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 4,
+     "wait_mean_h": 0.004,
+     "wait_max_h": 0.01,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 4,
+     "wait_mean_h": 0.013,
+     "wait_max_h": 0.043,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account005": {
@@ -1137,6 +1655,20 @@
      "jobs": 3,
      "wait_mean_h": 0.159,
      "wait_max_h": 0.246,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.143,
+     "wait_max_h": 0.424,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.106,
+     "wait_max_h": 0.188,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -1169,6 +1701,20 @@
      "wait_max_h": 0.019,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.006,
+     "wait_max_h": 0.015,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.001,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account019": {
@@ -1194,6 +1740,20 @@
      "jobs_over_8h": 0
     },
     "SR-M4": {
+     "jobs": 1,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
      "jobs": 1,
      "wait_mean_h": 0.0,
      "wait_max_h": 0.0,
@@ -1229,6 +1789,20 @@
      "wait_max_h": 0.052,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.021,
+     "wait_max_h": 0.021,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.027,
+     "wait_max_h": 0.027,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account076": {
@@ -1257,6 +1831,20 @@
      "jobs": 1,
      "wait_mean_h": 1.319,
      "wait_max_h": 1.319,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.002,
+     "wait_max_h": 0.002,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -1291,6 +1879,20 @@
      "wait_max_h": 10.302,
      "jobs_over_4h": 118,
      "jobs_over_8h": 2
+    },
+    "W2-NS": {
+     "jobs": 135,
+     "wait_mean_h": 1.596,
+     "wait_max_h": 6.02,
+     "jobs_over_4h": 12,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 135,
+     "wait_mean_h": 1.469,
+     "wait_max_h": 4.718,
+     "jobs_over_4h": 9,
+     "jobs_over_8h": 0
     }
    },
    "account065": {
@@ -1320,6 +1922,20 @@
      "wait_mean_h": 2.941,
      "wait_max_h": 7.665,
      "jobs_over_4h": 67,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 134,
+     "wait_mean_h": 2.753,
+     "wait_max_h": 21.523,
+     "jobs_over_4h": 24,
+     "jobs_over_8h": 13
+    },
+    "SR-4L12-NS": {
+     "jobs": 134,
+     "wait_mean_h": 1.761,
+     "wait_max_h": 5.651,
+     "jobs_over_4h": 33,
      "jobs_over_8h": 0
     }
    },
@@ -1351,6 +1967,20 @@
      "wait_max_h": 5.442,
      "jobs_over_4h": 83,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 182,
+     "wait_mean_h": 0.951,
+     "wait_max_h": 3.981,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 182,
+     "wait_mean_h": 0.938,
+     "wait_max_h": 4.374,
+     "jobs_over_4h": 2,
+     "jobs_over_8h": 0
     }
    },
    "account079": {
@@ -1380,6 +2010,20 @@
      "wait_mean_h": 2.025,
      "wait_max_h": 5.359,
      "jobs_over_4h": 12,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 54,
+     "wait_mean_h": 0.544,
+     "wait_max_h": 1.774,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 54,
+     "wait_mean_h": 0.472,
+     "wait_max_h": 1.885,
+     "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
    },
@@ -1411,6 +2055,20 @@
      "wait_max_h": 6.738,
      "jobs_over_4h": 3,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 10,
+     "wait_mean_h": 0.153,
+     "wait_max_h": 0.453,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 10,
+     "wait_mean_h": 0.13,
+     "wait_max_h": 0.414,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account043": {
@@ -1440,6 +2098,64 @@
      "wait_mean_h": 3.65,
      "wait_max_h": 4.271,
      "jobs_over_4h": 2,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.71,
+     "wait_max_h": 0.992,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.678,
+     "wait_max_h": 0.805,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    }
+   },
+   "account085": {
+    "B1": {
+     "jobs": 18,
+     "wait_mean_h": 0.516,
+     "wait_max_h": 4.613,
+     "jobs_over_4h": 1,
+     "jobs_over_8h": 0
+    },
+    "W2": {
+     "jobs": 18,
+     "wait_mean_h": 0.315,
+     "wait_max_h": 2.885,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12": {
+     "jobs": 18,
+     "wait_mean_h": 0.422,
+     "wait_max_h": 2.51,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-M4": {
+     "jobs": 18,
+     "wait_mean_h": 0.395,
+     "wait_max_h": 1.912,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 18,
+     "wait_mean_h": 0.289,
+     "wait_max_h": 1.201,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 18,
+     "wait_mean_h": 0.4,
+     "wait_max_h": 4.071,
+     "jobs_over_4h": 1,
      "jobs_over_8h": 0
     }
    },
@@ -1471,34 +2187,18 @@
      "wait_max_h": 5.477,
      "jobs_over_4h": 2,
      "jobs_over_8h": 0
-    }
-   },
-   "account085": {
-    "B1": {
-     "jobs": 18,
-     "wait_mean_h": 0.516,
-     "wait_max_h": 4.613,
-     "jobs_over_4h": 1,
-     "jobs_over_8h": 0
     },
-    "W2": {
-     "jobs": 18,
-     "wait_mean_h": 0.315,
-     "wait_max_h": 2.885,
+    "W2-NS": {
+     "jobs": 8,
+     "wait_mean_h": 0.538,
+     "wait_max_h": 1.657,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     },
-    "SR-4L12": {
-     "jobs": 18,
-     "wait_mean_h": 0.422,
-     "wait_max_h": 2.51,
-     "jobs_over_4h": 0,
-     "jobs_over_8h": 0
-    },
-    "SR-M4": {
-     "jobs": 18,
-     "wait_mean_h": 0.395,
-     "wait_max_h": 1.912,
+    "SR-4L12-NS": {
+     "jobs": 8,
+     "wait_mean_h": 0.556,
+     "wait_max_h": 2.13,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -1531,6 +2231,20 @@
      "wait_max_h": 5.193,
      "jobs_over_4h": 1,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 14,
+     "wait_mean_h": 0.198,
+     "wait_max_h": 1.455,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 14,
+     "wait_mean_h": 0.234,
+     "wait_max_h": 1.57,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account045": {
@@ -1559,6 +2273,20 @@
      "jobs": 124,
      "wait_mean_h": 1.063,
      "wait_max_h": 2.192,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 124,
+     "wait_mean_h": 0.367,
+     "wait_max_h": 1.078,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 124,
+     "wait_mean_h": 0.38,
+     "wait_max_h": 0.969,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -1591,6 +2319,20 @@
      "wait_max_h": 2.732,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 106,
+     "wait_mean_h": 0.295,
+     "wait_max_h": 1.801,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 106,
+     "wait_mean_h": 0.394,
+     "wait_max_h": 1.657,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account042": {
@@ -1619,6 +2361,20 @@
      "jobs": 26,
      "wait_mean_h": 0.43,
      "wait_max_h": 2.828,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 26,
+     "wait_mean_h": 0.297,
+     "wait_max_h": 1.315,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 26,
+     "wait_mean_h": 0.251,
+     "wait_max_h": 0.981,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -1651,6 +2407,20 @@
      "wait_max_h": 0.101,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 9,
+     "wait_mean_h": 0.073,
+     "wait_max_h": 0.177,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 9,
+     "wait_mean_h": 0.175,
+     "wait_max_h": 0.354,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account041": {
@@ -1679,6 +2449,20 @@
      "jobs": 9,
      "wait_mean_h": 0.204,
      "wait_max_h": 0.83,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 9,
+     "wait_mean_h": 0.048,
+     "wait_max_h": 0.226,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 9,
+     "wait_mean_h": 0.044,
+     "wait_max_h": 0.188,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -1711,6 +2495,20 @@
      "wait_max_h": 2.447,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 4,
+     "wait_mean_h": 0.26,
+     "wait_max_h": 0.717,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 4,
+     "wait_mean_h": 0.581,
+     "wait_max_h": 1.23,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account013": {
@@ -1739,6 +2537,20 @@
      "jobs": 3,
      "wait_mean_h": 1.314,
      "wait_max_h": 2.538,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.585,
+     "wait_max_h": 1.106,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.46,
+     "wait_max_h": 0.811,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -1771,6 +2583,20 @@
      "wait_max_h": 0.069,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 2,
+     "wait_mean_h": 0.003,
+     "wait_max_h": 0.006,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 2,
+     "wait_mean_h": 0.004,
+     "wait_max_h": 0.006,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account086": {
@@ -1799,6 +2625,20 @@
      "jobs": 1,
      "wait_mean_h": 0.019,
      "wait_max_h": 0.019,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -1833,36 +2673,20 @@
      "wait_max_h": 38.429,
      "jobs_over_4h": 15,
      "jobs_over_8h": 5
-    }
-   },
-   "account033": {
-    "B1": {
-     "jobs": 24,
-     "wait_mean_h": 0.426,
-     "wait_max_h": 3.438,
+    },
+    "W2-NS": {
+     "jobs": 36,
+     "wait_mean_h": 1.229,
+     "wait_max_h": 4.387,
+     "jobs_over_4h": 1,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 36,
+     "wait_mean_h": 0.946,
+     "wait_max_h": 3.472,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
-    },
-    "W2": {
-     "jobs": 24,
-     "wait_mean_h": 0.8,
-     "wait_max_h": 7.654,
-     "jobs_over_4h": 2,
-     "jobs_over_8h": 0
-    },
-    "SR-4L12": {
-     "jobs": 24,
-     "wait_mean_h": 7.616,
-     "wait_max_h": 12.506,
-     "jobs_over_4h": 19,
-     "jobs_over_8h": 14
-    },
-    "SR-M4": {
-     "jobs": 24,
-     "wait_mean_h": 2.9,
-     "wait_max_h": 8.869,
-     "jobs_over_4h": 8,
-     "jobs_over_8h": 2
     }
    },
    "account042": {
@@ -1893,6 +2717,64 @@
      "wait_max_h": 32.435,
      "jobs_over_4h": 9,
      "jobs_over_8h": 9
+    },
+    "W2-NS": {
+     "jobs": 20,
+     "wait_mean_h": 2.55,
+     "wait_max_h": 13.146,
+     "jobs_over_4h": 3,
+     "jobs_over_8h": 2
+    },
+    "SR-4L12-NS": {
+     "jobs": 20,
+     "wait_mean_h": 1.58,
+     "wait_max_h": 8.086,
+     "jobs_over_4h": 3,
+     "jobs_over_8h": 1
+    }
+   },
+   "account033": {
+    "B1": {
+     "jobs": 24,
+     "wait_mean_h": 0.426,
+     "wait_max_h": 3.438,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2": {
+     "jobs": 24,
+     "wait_mean_h": 0.8,
+     "wait_max_h": 7.654,
+     "jobs_over_4h": 2,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12": {
+     "jobs": 24,
+     "wait_mean_h": 7.616,
+     "wait_max_h": 12.506,
+     "jobs_over_4h": 19,
+     "jobs_over_8h": 14
+    },
+    "SR-M4": {
+     "jobs": 24,
+     "wait_mean_h": 2.9,
+     "wait_max_h": 8.869,
+     "jobs_over_4h": 8,
+     "jobs_over_8h": 2
+    },
+    "W2-NS": {
+     "jobs": 24,
+     "wait_mean_h": 0.66,
+     "wait_max_h": 8.334,
+     "jobs_over_4h": 1,
+     "jobs_over_8h": 1
+    },
+    "SR-4L12-NS": {
+     "jobs": 24,
+     "wait_mean_h": 0.428,
+     "wait_max_h": 5.386,
+     "jobs_over_4h": 1,
+     "jobs_over_8h": 0
     }
    },
    "account058": {
@@ -1921,6 +2803,20 @@
      "jobs": 14,
      "wait_mean_h": 2.567,
      "wait_max_h": 7.003,
+     "jobs_over_4h": 4,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 14,
+     "wait_mean_h": 0.891,
+     "wait_max_h": 1.735,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 14,
+     "wait_mean_h": 2.814,
+     "wait_max_h": 4.414,
      "jobs_over_4h": 4,
      "jobs_over_8h": 0
     }
@@ -1953,6 +2849,20 @@
      "wait_max_h": 37.901,
      "jobs_over_4h": 3,
      "jobs_over_8h": 3
+    },
+    "W2-NS": {
+     "jobs": 3,
+     "wait_mean_h": 7.645,
+     "wait_max_h": 8.276,
+     "jobs_over_4h": 3,
+     "jobs_over_8h": 1
+    },
+    "SR-4L12-NS": {
+     "jobs": 3,
+     "wait_mean_h": 1.117,
+     "wait_max_h": 1.748,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account043": {
@@ -1982,6 +2892,20 @@
      "wait_mean_h": 7.749,
      "wait_max_h": 7.76,
      "jobs_over_4h": 3,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 3,
+     "wait_mean_h": 1.388,
+     "wait_max_h": 1.402,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.394,
+     "wait_max_h": 0.406,
+     "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
    },
@@ -2013,6 +2937,20 @@
      "wait_max_h": 12.225,
      "jobs_over_4h": 1,
      "jobs_over_8h": 1
+    },
+    "W2-NS": {
+     "jobs": 9,
+     "wait_mean_h": 0.543,
+     "wait_max_h": 1.421,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 9,
+     "wait_mean_h": 0.617,
+     "wait_max_h": 1.512,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account010": {
@@ -2043,6 +2981,20 @@
      "wait_max_h": 37.473,
      "jobs_over_4h": 1,
      "jobs_over_8h": 1
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.529,
+     "wait_max_h": 0.529,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.45,
+     "wait_max_h": 0.45,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account100": {
@@ -2073,6 +3025,20 @@
      "wait_max_h": 14.422,
      "jobs_over_4h": 1,
      "jobs_over_8h": 1
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 3.423,
+     "wait_max_h": 3.423,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1,
+     "wait_mean_h": 1.554,
+     "wait_max_h": 1.554,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account017": {
@@ -2103,6 +3069,20 @@
      "wait_max_h": 11.181,
      "jobs_over_4h": 1,
      "jobs_over_8h": 1
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.879,
+     "wait_max_h": 0.879,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.533,
+     "wait_max_h": 0.533,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account092": {
@@ -2131,6 +3111,20 @@
      "jobs": 6,
      "wait_mean_h": 0.0,
      "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 6,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 6,
+     "wait_mean_h": 0.029,
+     "wait_max_h": 0.145,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -2167,6 +3161,20 @@
      "wait_max_h": 11.694,
      "jobs_over_4h": 281,
      "jobs_over_8h": 105
+    },
+    "W2-NS": {
+     "jobs": 14453,
+     "wait_mean_h": 1.125,
+     "wait_max_h": 11.494,
+     "jobs_over_4h": 984,
+     "jobs_over_8h": 514
+    },
+    "SR-4L12-NS": {
+     "jobs": 14453,
+     "wait_mean_h": 0.933,
+     "wait_max_h": 11.876,
+     "jobs_over_4h": 661,
+     "jobs_over_8h": 404
     }
    },
    "account085": {
@@ -2196,6 +3204,20 @@
      "wait_mean_h": 0.318,
      "wait_max_h": 2.228,
      "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1668,
+     "wait_mean_h": 0.418,
+     "wait_max_h": 3.185,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1668,
+     "wait_mean_h": 0.478,
+     "wait_max_h": 5.019,
+     "jobs_over_4h": 3,
      "jobs_over_8h": 0
     }
    },
@@ -2227,6 +3249,20 @@
      "wait_max_h": 5.365,
      "jobs_over_4h": 7,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 168,
+     "wait_mean_h": 1.245,
+     "wait_max_h": 15.751,
+     "jobs_over_4h": 23,
+     "jobs_over_8h": 1
+    },
+    "SR-4L12-NS": {
+     "jobs": 168,
+     "wait_mean_h": 1.485,
+     "wait_max_h": 17.534,
+     "jobs_over_4h": 26,
+     "jobs_over_8h": 16
     }
    },
    "account057": {
@@ -2255,6 +3291,20 @@
      "jobs": 3009,
      "wait_mean_h": 0.081,
      "wait_max_h": 2.116,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 3009,
+     "wait_mean_h": 0.166,
+     "wait_max_h": 3.673,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 3009,
+     "wait_mean_h": 0.162,
+     "wait_max_h": 3.939,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -2287,6 +3337,20 @@
      "wait_max_h": 1.962,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 2351,
+     "wait_mean_h": 0.141,
+     "wait_max_h": 1.415,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 2351,
+     "wait_mean_h": 0.189,
+     "wait_max_h": 2.818,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account011": {
@@ -2315,6 +3379,64 @@
      "jobs": 47,
      "wait_mean_h": 0.052,
      "wait_max_h": 1.722,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 47,
+     "wait_mean_h": 0.432,
+     "wait_max_h": 4.265,
+     "jobs_over_4h": 4,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 47,
+     "wait_mean_h": 0.434,
+     "wait_max_h": 4.28,
+     "jobs_over_4h": 4,
+     "jobs_over_8h": 0
+    }
+   },
+   "account089": {
+    "B1": {
+     "jobs": 316,
+     "wait_mean_h": 0.314,
+     "wait_max_h": 3.168,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2": {
+     "jobs": 316,
+     "wait_mean_h": 0.107,
+     "wait_max_h": 1.345,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12": {
+     "jobs": 316,
+     "wait_mean_h": 0.09,
+     "wait_max_h": 0.493,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-M4": {
+     "jobs": 316,
+     "wait_mean_h": 0.087,
+     "wait_max_h": 0.461,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 316,
+     "wait_mean_h": 0.389,
+     "wait_max_h": 4.402,
+     "jobs_over_4h": 8,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 316,
+     "wait_mean_h": 0.219,
+     "wait_max_h": 2.007,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -2347,6 +3469,20 @@
      "wait_max_h": 1.942,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 2958,
+     "wait_mean_h": 0.114,
+     "wait_max_h": 0.784,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 2958,
+     "wait_mean_h": 0.157,
+     "wait_max_h": 2.5,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account026": {
@@ -2375,6 +3511,20 @@
      "jobs": 1595,
      "wait_mean_h": 0.048,
      "wait_max_h": 2.939,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1595,
+     "wait_mean_h": 0.098,
+     "wait_max_h": 3.688,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1595,
+     "wait_mean_h": 0.099,
+     "wait_max_h": 3.948,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -2407,6 +3557,20 @@
      "wait_max_h": 1.217,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1036,
+     "wait_mean_h": 0.147,
+     "wait_max_h": 0.995,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1036,
+     "wait_mean_h": 0.158,
+     "wait_max_h": 1.053,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account067": {
@@ -2435,6 +3599,20 @@
      "jobs": 748,
      "wait_mean_h": 0.137,
      "wait_max_h": 1.649,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 748,
+     "wait_mean_h": 0.123,
+     "wait_max_h": 2.074,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 748,
+     "wait_mean_h": 0.108,
+     "wait_max_h": 1.804,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -2467,6 +3645,20 @@
      "wait_max_h": 1.839,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 654,
+     "wait_mean_h": 0.214,
+     "wait_max_h": 1.687,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 654,
+     "wait_mean_h": 0.284,
+     "wait_max_h": 1.737,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account077": {
@@ -2497,34 +3689,18 @@
      "wait_max_h": 1.349,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
-    }
-   },
-   "account089": {
-    "B1": {
-     "jobs": 316,
-     "wait_mean_h": 0.314,
-     "wait_max_h": 3.168,
-     "jobs_over_4h": 0,
-     "jobs_over_8h": 0
     },
-    "W2": {
-     "jobs": 316,
-     "wait_mean_h": 0.107,
-     "wait_max_h": 1.345,
-     "jobs_over_4h": 0,
-     "jobs_over_8h": 0
-    },
-    "SR-4L12": {
-     "jobs": 316,
+    "W2-NS": {
+     "jobs": 402,
      "wait_mean_h": 0.09,
-     "wait_max_h": 0.493,
+     "wait_max_h": 1.158,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     },
-    "SR-M4": {
-     "jobs": 316,
-     "wait_mean_h": 0.087,
-     "wait_max_h": 0.461,
+    "SR-4L12-NS": {
+     "jobs": 402,
+     "wait_mean_h": 0.097,
+     "wait_max_h": 1.202,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -2557,6 +3733,20 @@
      "wait_max_h": 0.356,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 261,
+     "wait_mean_h": 0.052,
+     "wait_max_h": 0.306,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 261,
+     "wait_mean_h": 0.055,
+     "wait_max_h": 0.284,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account083": {
@@ -2585,6 +3775,20 @@
      "jobs": 247,
      "wait_mean_h": 0.024,
      "wait_max_h": 0.138,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 247,
+     "wait_mean_h": 0.013,
+     "wait_max_h": 0.117,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 247,
+     "wait_mean_h": 0.005,
+     "wait_max_h": 0.047,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -2617,6 +3821,20 @@
      "wait_max_h": 0.033,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 201,
+     "wait_mean_h": 0.01,
+     "wait_max_h": 0.611,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 201,
+     "wait_mean_h": 0.01,
+     "wait_max_h": 0.736,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account064": {
@@ -2645,6 +3863,20 @@
      "jobs": 107,
      "wait_mean_h": 0.016,
      "wait_max_h": 0.123,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 107,
+     "wait_mean_h": 0.011,
+     "wait_max_h": 0.195,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 107,
+     "wait_mean_h": 0.025,
+     "wait_max_h": 0.221,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -2677,6 +3909,20 @@
      "wait_max_h": 0.243,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 105,
+     "wait_mean_h": 0.802,
+     "wait_max_h": 1.856,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 105,
+     "wait_mean_h": 0.016,
+     "wait_max_h": 0.065,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account079": {
@@ -2705,6 +3951,20 @@
      "jobs": 105,
      "wait_mean_h": 0.016,
      "wait_max_h": 0.108,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 105,
+     "wait_mean_h": 0.009,
+     "wait_max_h": 0.114,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 105,
+     "wait_mean_h": 0.015,
+     "wait_max_h": 0.113,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -2737,6 +3997,20 @@
      "wait_max_h": 0.046,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 100,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.001,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 100,
+     "wait_mean_h": 0.001,
+     "wait_max_h": 0.017,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account069": {
@@ -2765,6 +4039,20 @@
      "jobs": 64,
      "wait_mean_h": 0.008,
      "wait_max_h": 0.091,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 64,
+     "wait_mean_h": 0.046,
+     "wait_max_h": 0.344,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 64,
+     "wait_mean_h": 0.062,
+     "wait_max_h": 0.591,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -2797,6 +4085,20 @@
      "wait_max_h": 0.082,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 60,
+     "wait_mean_h": 0.069,
+     "wait_max_h": 0.121,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 60,
+     "wait_mean_h": 0.003,
+     "wait_max_h": 0.01,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account054": {
@@ -2825,6 +4127,20 @@
      "jobs": 51,
      "wait_mean_h": 0.0,
      "wait_max_h": 0.003,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 51,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.001,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 51,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.001,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -2857,6 +4173,20 @@
      "wait_max_h": 0.02,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 49,
+     "wait_mean_h": 0.001,
+     "wait_max_h": 0.013,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 49,
+     "wait_mean_h": 0.001,
+     "wait_max_h": 0.009,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account056": {
@@ -2885,6 +4215,20 @@
      "jobs": 47,
      "wait_mean_h": 0.01,
      "wait_max_h": 0.048,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 47,
+     "wait_mean_h": 0.005,
+     "wait_max_h": 0.026,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 47,
+     "wait_mean_h": 0.003,
+     "wait_max_h": 0.025,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -2917,6 +4261,20 @@
      "wait_max_h": 0.026,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 44,
+     "wait_mean_h": 0.001,
+     "wait_max_h": 0.02,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 44,
+     "wait_mean_h": 0.001,
+     "wait_max_h": 0.023,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account055": {
@@ -2945,6 +4303,20 @@
      "jobs": 33,
      "wait_mean_h": 0.043,
      "wait_max_h": 0.104,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 33,
+     "wait_mean_h": 0.044,
+     "wait_max_h": 0.104,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 33,
+     "wait_mean_h": 0.046,
+     "wait_max_h": 0.103,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -2977,6 +4349,20 @@
      "wait_max_h": 0.032,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 31,
+     "wait_mean_h": 0.01,
+     "wait_max_h": 0.048,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 31,
+     "wait_mean_h": 0.016,
+     "wait_max_h": 0.076,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account006": {
@@ -3005,6 +4391,20 @@
      "jobs": 18,
      "wait_mean_h": 0.026,
      "wait_max_h": 0.091,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 18,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.003,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 18,
+     "wait_mean_h": 0.001,
+     "wait_max_h": 0.004,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -3037,6 +4437,20 @@
      "wait_max_h": 0.016,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 17,
+     "wait_mean_h": 0.002,
+     "wait_max_h": 0.008,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 17,
+     "wait_mean_h": 0.002,
+     "wait_max_h": 0.015,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account082": {
@@ -3065,6 +4479,20 @@
      "jobs": 17,
      "wait_mean_h": 0.062,
      "wait_max_h": 0.102,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 17,
+     "wait_mean_h": 0.063,
+     "wait_max_h": 0.129,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 17,
+     "wait_mean_h": 0.063,
+     "wait_max_h": 0.129,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -3097,6 +4525,20 @@
      "wait_max_h": 0.0,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 16,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.001,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 16,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.001,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account094": {
@@ -3125,6 +4567,20 @@
      "jobs": 14,
      "wait_mean_h": 0.037,
      "wait_max_h": 0.125,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 14,
+     "wait_mean_h": 0.028,
+     "wait_max_h": 0.125,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 14,
+     "wait_mean_h": 0.016,
+     "wait_max_h": 0.087,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -3157,6 +4613,20 @@
      "wait_max_h": 0.655,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 6,
+     "wait_mean_h": 0.159,
+     "wait_max_h": 0.763,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 6,
+     "wait_mean_h": 0.062,
+     "wait_max_h": 0.184,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account068": {
@@ -3185,6 +4655,20 @@
      "jobs": 6,
      "wait_mean_h": 0.01,
      "wait_max_h": 0.023,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 6,
+     "wait_mean_h": 0.005,
+     "wait_max_h": 0.018,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 6,
+     "wait_mean_h": 0.008,
+     "wait_max_h": 0.042,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -3217,6 +4701,20 @@
      "wait_max_h": 1.916,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 5,
+     "wait_mean_h": 0.127,
+     "wait_max_h": 0.578,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 5,
+     "wait_mean_h": 0.562,
+     "wait_max_h": 1.83,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account030": {
@@ -3245,6 +4743,20 @@
      "jobs": 4,
      "wait_mean_h": 0.031,
      "wait_max_h": 0.039,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 4,
+     "wait_mean_h": 0.027,
+     "wait_max_h": 0.056,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 4,
+     "wait_mean_h": 0.022,
+     "wait_max_h": 0.05,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -3277,6 +4789,20 @@
      "wait_max_h": 0.016,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.006,
+     "wait_max_h": 0.007,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.025,
+     "wait_max_h": 0.054,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account074": {
@@ -3305,6 +4831,20 @@
      "jobs": 3,
      "wait_mean_h": 0.043,
      "wait_max_h": 0.066,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.001,
+     "wait_max_h": 0.002,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -3337,6 +4877,20 @@
      "wait_max_h": 0.027,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 2,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 2,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account088": {
@@ -3367,6 +4921,20 @@
      "wait_max_h": 0.013,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 2,
+     "wait_mean_h": 0.003,
+     "wait_max_h": 0.006,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 2,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account100": {
@@ -3392,6 +4960,20 @@
      "jobs_over_8h": 0
     },
     "SR-M4": {
+     "jobs": 1,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
      "jobs": 1,
      "wait_mean_h": 0.0,
      "wait_max_h": 0.0,
@@ -3429,6 +5011,20 @@
      "wait_max_h": 5.716,
      "jobs_over_4h": 48,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 141,
+     "wait_mean_h": 1.633,
+     "wait_max_h": 12.064,
+     "jobs_over_4h": 22,
+     "jobs_over_8h": 4
+    },
+    "SR-4L12-NS": {
+     "jobs": 141,
+     "wait_mean_h": 1.246,
+     "wait_max_h": 4.747,
+     "jobs_over_4h": 17,
+     "jobs_over_8h": 0
     }
    },
    "account067": {
@@ -3458,6 +5054,20 @@
      "wait_mean_h": 2.123,
      "wait_max_h": 7.801,
      "jobs_over_4h": 39,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 148,
+     "wait_mean_h": 1.671,
+     "wait_max_h": 8.151,
+     "jobs_over_4h": 15,
+     "jobs_over_8h": 1
+    },
+    "SR-4L12-NS": {
+     "jobs": 148,
+     "wait_mean_h": 1.365,
+     "wait_max_h": 5.167,
+     "jobs_over_4h": 15,
      "jobs_over_8h": 0
     }
    },
@@ -3489,6 +5099,20 @@
      "wait_max_h": 4.96,
      "jobs_over_4h": 12,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 183,
+     "wait_mean_h": 0.625,
+     "wait_max_h": 3.621,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 183,
+     "wait_mean_h": 0.751,
+     "wait_max_h": 4.119,
+     "jobs_over_4h": 6,
+     "jobs_over_8h": 0
     }
    },
    "account079": {
@@ -3519,6 +5143,20 @@
      "wait_max_h": 4.932,
      "jobs_over_4h": 3,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 80,
+     "wait_mean_h": 0.106,
+     "wait_max_h": 0.757,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 80,
+     "wait_mean_h": 0.103,
+     "wait_max_h": 0.86,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account076": {
@@ -3547,6 +5185,20 @@
      "jobs": 10,
      "wait_mean_h": 1.282,
      "wait_max_h": 3.814,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 10,
+     "wait_mean_h": 0.863,
+     "wait_max_h": 2.363,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 10,
+     "wait_mean_h": 1.045,
+     "wait_max_h": 2.446,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -3579,6 +5231,20 @@
      "wait_max_h": 2.67,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 105,
+     "wait_mean_h": 0.097,
+     "wait_max_h": 1.155,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 105,
+     "wait_mean_h": 0.082,
+     "wait_max_h": 0.683,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account085": {
@@ -3609,6 +5275,20 @@
      "wait_max_h": 2.88,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 26,
+     "wait_mean_h": 0.266,
+     "wait_max_h": 3.607,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 26,
+     "wait_mean_h": 0.418,
+     "wait_max_h": 4.073,
+     "jobs_over_4h": 2,
+     "jobs_over_8h": 0
     }
    },
    "account045": {
@@ -3637,6 +5317,20 @@
      "jobs": 104,
      "wait_mean_h": 0.268,
      "wait_max_h": 0.785,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 104,
+     "wait_mean_h": 0.349,
+     "wait_max_h": 0.953,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 104,
+     "wait_mean_h": 0.261,
+     "wait_max_h": 0.835,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -3669,6 +5363,20 @@
      "wait_max_h": 0.652,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 28,
+     "wait_mean_h": 0.045,
+     "wait_max_h": 0.652,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 28,
+     "wait_mean_h": 0.058,
+     "wait_max_h": 0.687,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account021": {
@@ -3697,6 +5405,20 @@
      "jobs": 13,
      "wait_mean_h": 0.185,
      "wait_max_h": 0.668,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 13,
+     "wait_mean_h": 0.156,
+     "wait_max_h": 0.625,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 13,
+     "wait_mean_h": 0.144,
+     "wait_max_h": 0.587,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -3729,6 +5451,20 @@
      "wait_max_h": 1.031,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 13,
+     "wait_mean_h": 0.144,
+     "wait_max_h": 0.887,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 13,
+     "wait_mean_h": 0.147,
+     "wait_max_h": 0.928,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account011": {
@@ -3757,6 +5493,20 @@
      "jobs": 11,
      "wait_mean_h": 0.037,
      "wait_max_h": 0.401,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 11,
+     "wait_mean_h": 0.096,
+     "wait_max_h": 0.344,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 11,
+     "wait_mean_h": 0.144,
+     "wait_max_h": 0.349,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -3789,6 +5539,20 @@
      "wait_max_h": 0.417,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 7,
+     "wait_mean_h": 0.074,
+     "wait_max_h": 0.395,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 7,
+     "wait_mean_h": 0.101,
+     "wait_max_h": 0.578,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account041": {
@@ -3817,6 +5581,20 @@
      "jobs": 7,
      "wait_mean_h": 0.08,
      "wait_max_h": 0.291,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 7,
+     "wait_mean_h": 0.011,
+     "wait_max_h": 0.068,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 7,
+     "wait_mean_h": 0.016,
+     "wait_max_h": 0.072,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -3849,6 +5627,20 @@
      "wait_max_h": 0.027,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 5,
+     "wait_mean_h": 0.329,
+     "wait_max_h": 0.631,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 5,
+     "wait_mean_h": 0.353,
+     "wait_max_h": 0.672,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account030": {
@@ -3877,6 +5669,20 @@
      "jobs": 1,
      "wait_mean_h": 0.078,
      "wait_max_h": 0.078,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.063,
+     "wait_max_h": 0.063,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.095,
+     "wait_max_h": 0.095,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -3909,6 +5715,20 @@
      "wait_max_h": 0.084,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account083": {
@@ -3937,6 +5757,20 @@
      "jobs": 1,
      "wait_mean_h": 0.009,
      "wait_max_h": 0.009,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.003,
+     "wait_max_h": 0.003,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -3971,6 +5805,20 @@
      "wait_max_h": 8.924,
      "jobs_over_4h": 16,
      "jobs_over_8h": 6
+    },
+    "W2-NS": {
+     "jobs": 24,
+     "wait_mean_h": 3.899,
+     "wait_max_h": 7.002,
+     "jobs_over_4h": 15,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 24,
+     "wait_mean_h": 3.165,
+     "wait_max_h": 7.938,
+     "jobs_over_4h": 12,
+     "jobs_over_8h": 0
     }
    },
    "account013": {
@@ -4001,35 +5849,19 @@
      "wait_max_h": 5.783,
      "jobs_over_4h": 2,
      "jobs_over_8h": 0
-    }
-   },
-   "account010": {
-    "B1": {
-     "jobs": 2,
-     "wait_mean_h": 0.672,
-     "wait_max_h": 0.864,
-     "jobs_over_4h": 0,
+    },
+    "W2-NS": {
+     "jobs": 36,
+     "wait_mean_h": 0.588,
+     "wait_max_h": 4.537,
+     "jobs_over_4h": 1,
      "jobs_over_8h": 0
     },
-    "W2": {
-     "jobs": 2,
-     "wait_mean_h": 4.967,
-     "wait_max_h": 5.16,
-     "jobs_over_4h": 2,
-     "jobs_over_8h": 0
-    },
-    "SR-4L12": {
-     "jobs": 2,
-     "wait_mean_h": 14.925,
-     "wait_max_h": 15.117,
-     "jobs_over_4h": 2,
-     "jobs_over_8h": 2
-    },
-    "SR-M4": {
-     "jobs": 2,
-     "wait_mean_h": 5.799,
-     "wait_max_h": 5.992,
-     "jobs_over_4h": 2,
+    "SR-4L12-NS": {
+     "jobs": 36,
+     "wait_mean_h": 0.76,
+     "wait_max_h": 5.835,
+     "jobs_over_4h": 3,
      "jobs_over_8h": 0
     }
    },
@@ -4061,6 +5893,64 @@
      "wait_max_h": 19.489,
      "jobs_over_4h": 3,
      "jobs_over_8h": 1
+    },
+    "W2-NS": {
+     "jobs": 23,
+     "wait_mean_h": 1.045,
+     "wait_max_h": 6.996,
+     "jobs_over_4h": 1,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 23,
+     "wait_mean_h": 0.914,
+     "wait_max_h": 5.007,
+     "jobs_over_4h": 1,
+     "jobs_over_8h": 0
+    }
+   },
+   "account010": {
+    "B1": {
+     "jobs": 2,
+     "wait_mean_h": 0.672,
+     "wait_max_h": 0.864,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2": {
+     "jobs": 2,
+     "wait_mean_h": 4.967,
+     "wait_max_h": 5.16,
+     "jobs_over_4h": 2,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12": {
+     "jobs": 2,
+     "wait_mean_h": 14.925,
+     "wait_max_h": 15.117,
+     "jobs_over_4h": 2,
+     "jobs_over_8h": 2
+    },
+    "SR-M4": {
+     "jobs": 2,
+     "wait_mean_h": 5.799,
+     "wait_max_h": 5.992,
+     "jobs_over_4h": 2,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 2,
+     "wait_mean_h": 3.942,
+     "wait_max_h": 4.134,
+     "jobs_over_4h": 1,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 2,
+     "wait_mean_h": 3.031,
+     "wait_max_h": 3.223,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account069": {
@@ -4091,6 +5981,20 @@
      "wait_max_h": 11.533,
      "jobs_over_4h": 3,
      "jobs_over_8h": 3
+    },
+    "W2-NS": {
+     "jobs": 11,
+     "wait_mean_h": 0.096,
+     "wait_max_h": 0.669,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 11,
+     "wait_mean_h": 0.089,
+     "wait_max_h": 0.502,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account021": {
@@ -4121,6 +6025,20 @@
      "wait_max_h": 14.953,
      "jobs_over_4h": 1,
      "jobs_over_8h": 1
+    },
+    "W2-NS": {
+     "jobs": 2,
+     "wait_mean_h": 3.012,
+     "wait_max_h": 3.299,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 2,
+     "wait_mean_h": 2.538,
+     "wait_max_h": 2.722,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account033": {
@@ -4151,6 +6069,20 @@
      "wait_max_h": 4.338,
      "jobs_over_4h": 1,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 29,
+     "wait_mean_h": 0.124,
+     "wait_max_h": 1.014,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 29,
+     "wait_mean_h": 0.145,
+     "wait_max_h": 1.563,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account017": {
@@ -4179,6 +6111,20 @@
      "jobs": 4,
      "wait_mean_h": 2.563,
      "wait_max_h": 3.049,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 4,
+     "wait_mean_h": 1.992,
+     "wait_max_h": 2.044,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 4,
+     "wait_mean_h": 0.864,
+     "wait_max_h": 1.582,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -4211,6 +6157,20 @@
      "wait_max_h": 1.954,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.117,
+     "wait_max_h": 0.178,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.323,
+     "wait_max_h": 0.765,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account100": {
@@ -4241,6 +6201,20 @@
      "wait_max_h": 0.226,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.424,
+     "wait_max_h": 0.673,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.184,
+     "wait_max_h": 0.38,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account092": {
@@ -4266,6 +6240,20 @@
      "jobs_over_8h": 0
     },
     "SR-M4": {
+     "jobs": 2,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 2,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
      "jobs": 2,
      "wait_mean_h": 0.0,
      "wait_max_h": 0.0,
@@ -4301,6 +6289,20 @@
      "wait_max_h": 3.642,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 2.584,
+     "wait_max_h": 2.584,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1,
+     "wait_mean_h": 1.383,
+     "wait_max_h": 1.383,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account086": {
@@ -4329,6 +6331,20 @@
      "jobs": 1,
      "wait_mean_h": 0.032,
      "wait_max_h": 0.032,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.053,
+     "wait_max_h": 0.053,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -4365,6 +6381,20 @@
      "wait_max_h": 12.944,
      "jobs_over_4h": 697,
      "jobs_over_8h": 214
+    },
+    "W2-NS": {
+     "jobs": 14539,
+     "wait_mean_h": 8.925,
+     "wait_max_h": 25.549,
+     "jobs_over_4h": 9924,
+     "jobs_over_8h": 7793
+    },
+    "SR-4L12-NS": {
+     "jobs": 14539,
+     "wait_mean_h": 7.521,
+     "wait_max_h": 24.076,
+     "jobs_over_4h": 9840,
+     "jobs_over_8h": 7390
     }
    },
    "account057": {
@@ -4395,6 +6425,20 @@
      "wait_max_h": 4.087,
      "jobs_over_4h": 5,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 3049,
+     "wait_mean_h": 1.539,
+     "wait_max_h": 12.672,
+     "jobs_over_4h": 407,
+     "jobs_over_8h": 96
+    },
+    "SR-4L12-NS": {
+     "jobs": 3049,
+     "wait_mean_h": 1.07,
+     "wait_max_h": 12.857,
+     "jobs_over_4h": 189,
+     "jobs_over_8h": 91
     }
    },
    "account085": {
@@ -4424,6 +6468,20 @@
      "wait_mean_h": 0.413,
      "wait_max_h": 2.833,
      "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1708,
+     "wait_mean_h": 0.79,
+     "wait_max_h": 6.577,
+     "jobs_over_4h": 111,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1708,
+     "wait_mean_h": 0.723,
+     "wait_max_h": 7.804,
+     "jobs_over_4h": 84,
      "jobs_over_8h": 0
     }
    },
@@ -4455,6 +6513,20 @@
      "wait_max_h": 19.955,
      "jobs_over_4h": 22,
      "jobs_over_8h": 3
+    },
+    "W2-NS": {
+     "jobs": 145,
+     "wait_mean_h": 3.802,
+     "wait_max_h": 27.239,
+     "jobs_over_4h": 62,
+     "jobs_over_8h": 21
+    },
+    "SR-4L12-NS": {
+     "jobs": 145,
+     "wait_mean_h": 3.273,
+     "wait_max_h": 26.928,
+     "jobs_over_4h": 52,
+     "jobs_over_8h": 22
     }
    },
    "account026": {
@@ -4485,6 +6557,20 @@
      "wait_max_h": 3.98,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1532,
+     "wait_mean_h": 0.308,
+     "wait_max_h": 7.213,
+     "jobs_over_4h": 19,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1532,
+     "wait_mean_h": 0.253,
+     "wait_max_h": 8.206,
+     "jobs_over_4h": 9,
+     "jobs_over_8h": 2
     }
    },
    "account033": {
@@ -4515,6 +6601,20 @@
      "wait_max_h": 3.592,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 2327,
+     "wait_mean_h": 0.265,
+     "wait_max_h": 3.764,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 2327,
+     "wait_mean_h": 0.429,
+     "wait_max_h": 4.962,
+     "jobs_over_4h": 40,
+     "jobs_over_8h": 0
     }
    },
    "account077": {
@@ -4543,6 +6643,20 @@
      "jobs": 445,
      "wait_mean_h": 0.23,
      "wait_max_h": 2.165,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 445,
+     "wait_mean_h": 0.144,
+     "wait_max_h": 1.501,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 445,
+     "wait_mean_h": 0.174,
+     "wait_max_h": 1.843,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -4575,6 +6689,20 @@
      "wait_max_h": 2.772,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 38,
+     "wait_mean_h": 0.255,
+     "wait_max_h": 2.646,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 38,
+     "wait_mean_h": 0.319,
+     "wait_max_h": 3.211,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account069": {
@@ -4603,6 +6731,20 @@
      "jobs": 82,
      "wait_mean_h": 0.1,
      "wait_max_h": 0.435,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 82,
+     "wait_mean_h": 0.083,
+     "wait_max_h": 0.581,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 82,
+     "wait_mean_h": 0.22,
+     "wait_max_h": 1.123,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -4635,6 +6777,64 @@
      "wait_max_h": 2.195,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 657,
+     "wait_mean_h": 0.328,
+     "wait_max_h": 1.771,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 657,
+     "wait_mean_h": 0.272,
+     "wait_max_h": 1.916,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    }
+   },
+   "account002": {
+    "B1": {
+     "jobs": 2944,
+     "wait_mean_h": 0.19,
+     "wait_max_h": 1.672,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2": {
+     "jobs": 2944,
+     "wait_mean_h": 0.168,
+     "wait_max_h": 2.489,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12": {
+     "jobs": 2944,
+     "wait_mean_h": 0.33,
+     "wait_max_h": 3.524,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-M4": {
+     "jobs": 2944,
+     "wait_mean_h": 0.343,
+     "wait_max_h": 3.581,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 2944,
+     "wait_mean_h": 0.176,
+     "wait_max_h": 2.072,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 2944,
+     "wait_mean_h": 0.252,
+     "wait_max_h": 5.294,
+     "jobs_over_4h": 19,
+     "jobs_over_8h": 0
     }
    },
    "account067": {
@@ -4665,34 +6865,18 @@
      "wait_max_h": 4.39,
      "jobs_over_4h": 4,
      "jobs_over_8h": 0
-    }
-   },
-   "account002": {
-    "B1": {
-     "jobs": 2944,
-     "wait_mean_h": 0.19,
-     "wait_max_h": 1.672,
+    },
+    "W2-NS": {
+     "jobs": 733,
+     "wait_mean_h": 0.178,
+     "wait_max_h": 2.651,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     },
-    "W2": {
-     "jobs": 2944,
-     "wait_mean_h": 0.168,
-     "wait_max_h": 2.489,
-     "jobs_over_4h": 0,
-     "jobs_over_8h": 0
-    },
-    "SR-4L12": {
-     "jobs": 2944,
-     "wait_mean_h": 0.33,
-     "wait_max_h": 3.524,
-     "jobs_over_4h": 0,
-     "jobs_over_8h": 0
-    },
-    "SR-M4": {
-     "jobs": 2944,
-     "wait_mean_h": 0.343,
-     "wait_max_h": 3.581,
+    "SR-4L12-NS": {
+     "jobs": 733,
+     "wait_mean_h": 0.195,
+     "wait_max_h": 2.498,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -4725,6 +6909,20 @@
      "wait_max_h": 1.533,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1031,
+     "wait_mean_h": 0.215,
+     "wait_max_h": 1.219,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1031,
+     "wait_mean_h": 0.223,
+     "wait_max_h": 1.258,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account089": {
@@ -4753,6 +6951,20 @@
      "jobs": 352,
      "wait_mean_h": 0.275,
      "wait_max_h": 1.169,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 352,
+     "wait_mean_h": 0.257,
+     "wait_max_h": 1.601,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 352,
+     "wait_mean_h": 0.476,
+     "wait_max_h": 2.458,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -4785,6 +6997,20 @@
      "wait_max_h": 1.569,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 303,
+     "wait_mean_h": 0.043,
+     "wait_max_h": 0.366,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 303,
+     "wait_mean_h": 0.067,
+     "wait_max_h": 1.178,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account083": {
@@ -4813,6 +7039,20 @@
      "jobs": 237,
      "wait_mean_h": 0.018,
      "wait_max_h": 0.178,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 237,
+     "wait_mean_h": 0.022,
+     "wait_max_h": 0.208,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 237,
+     "wait_mean_h": 0.034,
+     "wait_max_h": 0.374,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -4845,6 +7085,20 @@
      "wait_max_h": 0.47,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 219,
+     "wait_mean_h": 0.053,
+     "wait_max_h": 0.626,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 219,
+     "wait_mean_h": 0.044,
+     "wait_max_h": 0.689,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account064": {
@@ -4873,6 +7127,20 @@
      "jobs": 100,
      "wait_mean_h": 0.029,
      "wait_max_h": 0.182,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 100,
+     "wait_mean_h": 0.018,
+     "wait_max_h": 0.217,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 100,
+     "wait_mean_h": 0.021,
+     "wait_max_h": 0.127,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -4905,6 +7173,20 @@
      "wait_max_h": 1.751,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 94,
+     "wait_mean_h": 0.053,
+     "wait_max_h": 0.152,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 94,
+     "wait_mean_h": 0.114,
+     "wait_max_h": 2.486,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account046": {
@@ -4933,6 +7215,20 @@
      "jobs": 92,
      "wait_mean_h": 0.005,
      "wait_max_h": 0.081,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 92,
+     "wait_mean_h": 0.024,
+     "wait_max_h": 0.124,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 92,
+     "wait_mean_h": 0.016,
+     "wait_max_h": 0.092,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -4965,6 +7261,20 @@
      "wait_max_h": 0.121,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 76,
+     "wait_mean_h": 0.017,
+     "wait_max_h": 0.423,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 76,
+     "wait_mean_h": 0.01,
+     "wait_max_h": 0.207,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account098": {
@@ -4993,6 +7303,20 @@
      "jobs": 63,
      "wait_mean_h": 0.059,
      "wait_max_h": 0.132,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 63,
+     "wait_mean_h": 0.023,
+     "wait_max_h": 0.067,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 63,
+     "wait_mean_h": 0.061,
+     "wait_max_h": 0.121,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -5025,6 +7349,20 @@
      "wait_max_h": 0.022,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 56,
+     "wait_mean_h": 0.001,
+     "wait_max_h": 0.029,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 56,
+     "wait_mean_h": 0.002,
+     "wait_max_h": 0.018,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account056": {
@@ -5053,6 +7391,20 @@
      "jobs": 45,
      "wait_mean_h": 0.009,
      "wait_max_h": 0.069,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 45,
+     "wait_mean_h": 0.004,
+     "wait_max_h": 0.052,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 45,
+     "wait_mean_h": 0.006,
+     "wait_max_h": 0.035,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -5085,6 +7437,20 @@
      "wait_max_h": 1.358,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 42,
+     "wait_mean_h": 0.058,
+     "wait_max_h": 0.177,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 42,
+     "wait_mean_h": 0.195,
+     "wait_max_h": 1.167,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account054": {
@@ -5113,6 +7479,20 @@
      "jobs": 37,
      "wait_mean_h": 0.004,
      "wait_max_h": 0.021,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 37,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.002,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 37,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.01,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -5145,6 +7525,20 @@
      "wait_max_h": 0.016,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 27,
+     "wait_mean_h": 0.003,
+     "wait_max_h": 0.031,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 27,
+     "wait_mean_h": 0.001,
+     "wait_max_h": 0.006,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account055": {
@@ -5173,6 +7567,20 @@
      "jobs": 20,
      "wait_mean_h": 0.011,
      "wait_max_h": 0.039,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 20,
+     "wait_mean_h": 0.012,
+     "wait_max_h": 0.04,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 20,
+     "wait_mean_h": 0.006,
+     "wait_max_h": 0.036,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -5205,6 +7613,20 @@
      "wait_max_h": 0.065,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 18,
+     "wait_mean_h": 0.008,
+     "wait_max_h": 0.067,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 18,
+     "wait_mean_h": 0.007,
+     "wait_max_h": 0.052,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account041": {
@@ -5233,6 +7655,20 @@
      "jobs": 17,
      "wait_mean_h": 0.017,
      "wait_max_h": 0.099,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 17,
+     "wait_mean_h": 0.004,
+     "wait_max_h": 0.033,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 17,
+     "wait_mean_h": 0.004,
+     "wait_max_h": 0.019,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -5265,6 +7701,20 @@
      "wait_max_h": 0.012,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 14,
+     "wait_mean_h": 0.033,
+     "wait_max_h": 0.1,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 14,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.001,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account082": {
@@ -5293,6 +7743,20 @@
      "jobs": 14,
      "wait_mean_h": 0.054,
      "wait_max_h": 0.098,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 14,
+     "wait_mean_h": 0.081,
+     "wait_max_h": 0.12,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 14,
+     "wait_mean_h": 0.01,
+     "wait_max_h": 0.027,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -5325,6 +7789,20 @@
      "wait_max_h": 0.272,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 9,
+     "wait_mean_h": 0.034,
+     "wait_max_h": 0.069,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 9,
+     "wait_mean_h": 0.007,
+     "wait_max_h": 0.014,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account074": {
@@ -5353,6 +7831,20 @@
      "jobs": 7,
      "wait_mean_h": 0.014,
      "wait_max_h": 0.049,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 7,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 7,
+     "wait_mean_h": 0.002,
+     "wait_max_h": 0.016,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -5385,6 +7877,20 @@
      "wait_max_h": 0.123,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 6,
+     "wait_mean_h": 0.033,
+     "wait_max_h": 0.124,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 6,
+     "wait_mean_h": 0.019,
+     "wait_max_h": 0.071,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account017": {
@@ -5413,6 +7919,20 @@
      "jobs": 6,
      "wait_mean_h": 1.448,
      "wait_max_h": 1.756,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 6,
+     "wait_mean_h": 0.017,
+     "wait_max_h": 0.039,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 6,
+     "wait_mean_h": 2.762,
+     "wait_max_h": 3.409,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -5445,6 +7965,20 @@
      "wait_max_h": 0.001,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 5,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.001,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 5,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account088": {
@@ -5473,6 +8007,20 @@
      "jobs": 3,
      "wait_mean_h": 0.002,
      "wait_max_h": 0.003,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.001,
+     "wait_max_h": 0.002,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 3,
+     "wait_mean_h": 0.015,
+     "wait_max_h": 0.017,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -5505,6 +8053,20 @@
      "wait_max_h": 0.012,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 2,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 2,
+     "wait_mean_h": 0.001,
+     "wait_max_h": 0.001,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account008": {
@@ -5535,6 +8097,20 @@
      "wait_max_h": 0.028,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.004,
+     "wait_max_h": 0.004,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.02,
+     "wait_max_h": 0.02,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account028": {
@@ -5563,6 +8139,20 @@
      "jobs": 1,
      "wait_mean_h": 0.008,
      "wait_max_h": 0.008,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -5597,6 +8187,20 @@
      "wait_max_h": 7.743,
      "jobs_over_4h": 61,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 144,
+     "wait_mean_h": 3.279,
+     "wait_max_h": 11.203,
+     "jobs_over_4h": 41,
+     "jobs_over_8h": 34
+    },
+    "SR-4L12-NS": {
+     "jobs": 144,
+     "wait_mean_h": 2.134,
+     "wait_max_h": 6.714,
+     "jobs_over_4h": 43,
+     "jobs_over_8h": 0
     }
    },
    "account065": {
@@ -5626,6 +8230,20 @@
      "wait_mean_h": 2.622,
      "wait_max_h": 6.358,
      "jobs_over_4h": 56,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 125,
+     "wait_mean_h": 3.273,
+     "wait_max_h": 15.258,
+     "jobs_over_4h": 37,
+     "jobs_over_8h": 15
+    },
+    "SR-4L12-NS": {
+     "jobs": 125,
+     "wait_mean_h": 1.75,
+     "wait_max_h": 5.604,
+     "jobs_over_4h": 33,
      "jobs_over_8h": 0
     }
    },
@@ -5657,6 +8275,20 @@
      "wait_max_h": 5.076,
      "jobs_over_4h": 28,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 185,
+     "wait_mean_h": 0.595,
+     "wait_max_h": 3.098,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 185,
+     "wait_mean_h": 0.627,
+     "wait_max_h": 3.018,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account079": {
@@ -5687,34 +8319,18 @@
      "wait_max_h": 5.977,
      "jobs_over_4h": 9,
      "jobs_over_8h": 0
-    }
-   },
-   "account021": {
-    "B1": {
-     "jobs": 13,
-     "wait_mean_h": 0.318,
-     "wait_max_h": 1.272,
+    },
+    "W2-NS": {
+     "jobs": 54,
+     "wait_mean_h": 0.181,
+     "wait_max_h": 0.931,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     },
-    "W2": {
-     "jobs": 13,
-     "wait_mean_h": 0.175,
-     "wait_max_h": 0.583,
-     "jobs_over_4h": 0,
-     "jobs_over_8h": 0
-    },
-    "SR-4L12": {
-     "jobs": 13,
-     "wait_mean_h": 2.88,
-     "wait_max_h": 5.083,
-     "jobs_over_4h": 7,
-     "jobs_over_8h": 0
-    },
-    "SR-M4": {
-     "jobs": 13,
-     "wait_mean_h": 0.454,
-     "wait_max_h": 1.83,
+    "SR-4L12-NS": {
+     "jobs": 54,
+     "wait_mean_h": 0.31,
+     "wait_max_h": 1.954,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -5747,6 +8363,64 @@
      "wait_max_h": 4.867,
      "jobs_over_4h": 1,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 6,
+     "wait_mean_h": 1.076,
+     "wait_max_h": 5.706,
+     "jobs_over_4h": 1,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 6,
+     "wait_mean_h": 1.301,
+     "wait_max_h": 4.441,
+     "jobs_over_4h": 1,
+     "jobs_over_8h": 0
+    }
+   },
+   "account021": {
+    "B1": {
+     "jobs": 13,
+     "wait_mean_h": 0.318,
+     "wait_max_h": 1.272,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2": {
+     "jobs": 13,
+     "wait_mean_h": 0.175,
+     "wait_max_h": 0.583,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12": {
+     "jobs": 13,
+     "wait_mean_h": 2.88,
+     "wait_max_h": 5.083,
+     "jobs_over_4h": 7,
+     "jobs_over_8h": 0
+    },
+    "SR-M4": {
+     "jobs": 13,
+     "wait_mean_h": 0.454,
+     "wait_max_h": 1.83,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 13,
+     "wait_mean_h": 0.304,
+     "wait_max_h": 1.219,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 13,
+     "wait_mean_h": 0.285,
+     "wait_max_h": 0.635,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account042": {
@@ -5775,6 +8449,20 @@
      "jobs": 25,
      "wait_mean_h": 0.526,
      "wait_max_h": 2.08,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 25,
+     "wait_mean_h": 0.526,
+     "wait_max_h": 2.252,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 25,
+     "wait_mean_h": 0.416,
+     "wait_max_h": 1.252,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -5807,6 +8495,20 @@
      "wait_max_h": 4.473,
      "jobs_over_4h": 1,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 20,
+     "wait_mean_h": 0.302,
+     "wait_max_h": 2.343,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 20,
+     "wait_mean_h": 0.328,
+     "wait_max_h": 2.01,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account030": {
@@ -5837,6 +8539,20 @@
      "wait_max_h": 6.048,
      "jobs_over_4h": 3,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 5,
+     "wait_mean_h": 0.514,
+     "wait_max_h": 1.345,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 5,
+     "wait_mean_h": 0.54,
+     "wait_max_h": 1.465,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account045": {
@@ -5865,6 +8581,20 @@
      "jobs": 110,
      "wait_mean_h": 0.473,
      "wait_max_h": 1.185,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 110,
+     "wait_mean_h": 0.386,
+     "wait_max_h": 1.136,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 110,
+     "wait_mean_h": 0.401,
+     "wait_max_h": 1.081,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -5897,6 +8627,20 @@
      "wait_max_h": 3.532,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 101,
+     "wait_mean_h": 0.261,
+     "wait_max_h": 1.565,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 101,
+     "wait_mean_h": 0.32,
+     "wait_max_h": 1.476,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account085": {
@@ -5925,6 +8669,20 @@
      "jobs": 29,
      "wait_mean_h": 0.138,
      "wait_max_h": 0.31,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 29,
+     "wait_mean_h": 0.118,
+     "wait_max_h": 0.411,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 29,
+     "wait_mean_h": 0.088,
+     "wait_max_h": 0.332,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -5957,6 +8715,20 @@
      "wait_max_h": 1.852,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 9,
+     "wait_mean_h": 0.049,
+     "wait_max_h": 0.367,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 9,
+     "wait_mean_h": 0.01,
+     "wait_max_h": 0.071,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account011": {
@@ -5985,6 +8757,20 @@
      "jobs": 7,
      "wait_mean_h": 0.091,
      "wait_max_h": 0.343,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 7,
+     "wait_mean_h": 0.131,
+     "wait_max_h": 0.362,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 7,
+     "wait_mean_h": 0.538,
+     "wait_max_h": 1.299,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -6017,6 +8803,20 @@
      "wait_max_h": 0.287,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 7,
+     "wait_mean_h": 0.308,
+     "wait_max_h": 1.348,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 7,
+     "wait_mean_h": 0.347,
+     "wait_max_h": 1.347,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account043": {
@@ -6045,6 +8845,20 @@
      "jobs": 4,
      "wait_mean_h": 0.829,
      "wait_max_h": 1.529,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 4,
+     "wait_mean_h": 0.331,
+     "wait_max_h": 0.856,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 4,
+     "wait_mean_h": 0.448,
+     "wait_max_h": 0.982,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -6079,6 +8893,20 @@
      "wait_max_h": 37.949,
      "jobs_over_4h": 10,
      "jobs_over_8h": 10
+    },
+    "W2-NS": {
+     "jobs": 44,
+     "wait_mean_h": 1.398,
+     "wait_max_h": 6.596,
+     "jobs_over_4h": 4,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 44,
+     "wait_mean_h": 2.196,
+     "wait_max_h": 12.884,
+     "jobs_over_4h": 7,
+     "jobs_over_8h": 5
     }
    },
    "account042": {
@@ -6109,6 +8937,20 @@
      "wait_max_h": 37.701,
      "jobs_over_4h": 9,
      "jobs_over_8h": 7
+    },
+    "W2-NS": {
+     "jobs": 26,
+     "wait_mean_h": 1.418,
+     "wait_max_h": 5.263,
+     "jobs_over_4h": 3,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 26,
+     "wait_mean_h": 1.465,
+     "wait_max_h": 4.377,
+     "jobs_over_4h": 2,
+     "jobs_over_8h": 0
     }
    },
    "account058": {
@@ -6139,6 +8981,20 @@
      "wait_max_h": 15.2,
      "jobs_over_4h": 9,
      "jobs_over_8h": 9
+    },
+    "W2-NS": {
+     "jobs": 23,
+     "wait_mean_h": 1.802,
+     "wait_max_h": 3.964,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 23,
+     "wait_mean_h": 1.655,
+     "wait_max_h": 3.703,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account069": {
@@ -6169,6 +9025,20 @@
      "wait_max_h": 27.437,
      "jobs_over_4h": 11,
      "jobs_over_8h": 11
+    },
+    "W2-NS": {
+     "jobs": 11,
+     "wait_mean_h": 1.233,
+     "wait_max_h": 5.012,
+     "jobs_over_4h": 1,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 11,
+     "wait_mean_h": 0.932,
+     "wait_max_h": 3.592,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account033": {
@@ -6199,6 +9069,20 @@
      "wait_max_h": 9.081,
      "jobs_over_4h": 3,
      "jobs_over_8h": 2
+    },
+    "W2-NS": {
+     "jobs": 29,
+     "wait_mean_h": 0.644,
+     "wait_max_h": 9.191,
+     "jobs_over_4h": 1,
+     "jobs_over_8h": 1
+    },
+    "SR-4L12-NS": {
+     "jobs": 29,
+     "wait_mean_h": 0.308,
+     "wait_max_h": 2.561,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account021": {
@@ -6229,6 +9113,20 @@
      "wait_max_h": 27.664,
      "jobs_over_4h": 2,
      "jobs_over_8h": 2
+    },
+    "W2-NS": {
+     "jobs": 3,
+     "wait_mean_h": 1.594,
+     "wait_max_h": 2.868,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 3,
+     "wait_mean_h": 1.488,
+     "wait_max_h": 3.379,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account067": {
@@ -6259,6 +9157,20 @@
      "wait_max_h": 23.984,
      "jobs_over_4h": 1,
      "jobs_over_8h": 1
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.779,
+     "wait_max_h": 0.779,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.829,
+     "wait_max_h": 0.829,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account079": {
@@ -6289,6 +9201,20 @@
      "wait_max_h": 17.992,
      "jobs_over_4h": 1,
      "jobs_over_8h": 1
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 3.133,
+     "wait_max_h": 3.133,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1,
+     "wait_mean_h": 3.346,
+     "wait_max_h": 3.346,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account017": {
@@ -6317,6 +9243,20 @@
      "jobs": 1,
      "wait_mean_h": 1.201,
      "wait_max_h": 1.201,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.756,
+     "wait_max_h": 0.756,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 1,
+     "wait_mean_h": 1.048,
+     "wait_max_h": 1.048,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
     }
@@ -6349,6 +9289,20 @@
      "wait_max_h": 0.475,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 4,
+     "wait_mean_h": 0.316,
+     "wait_max_h": 0.545,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 4,
+     "wait_mean_h": 0.175,
+     "wait_max_h": 0.271,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account100": {
@@ -6379,6 +9333,20 @@
      "wait_max_h": 0.011,
      "jobs_over_4h": 0,
      "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 2,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
+     "jobs": 2,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
     }
    },
    "account078": {
@@ -6404,6 +9372,20 @@
      "jobs_over_8h": 0
     },
     "SR-M4": {
+     "jobs": 1,
+     "wait_mean_h": 0.0,
+     "wait_max_h": 0.0,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "W2-NS": {
+     "jobs": 1,
+     "wait_mean_h": 0.795,
+     "wait_max_h": 0.795,
+     "jobs_over_4h": 0,
+     "jobs_over_8h": 0
+    },
+    "SR-4L12-NS": {
      "jobs": 1,
      "wait_mean_h": 0.0,
      "wait_max_h": 0.0,

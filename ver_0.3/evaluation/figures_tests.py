@@ -18,7 +18,10 @@ Colors: the dataviz reference categorical slots 1-4 in fixed order, by policy: W
 SR-4L12 orange (2), SR-M4 aqua (3), B1 yellow (4). Validated in the bar order B1, W2, SR-4L12,
 SR-M4 on the light surface: all checks pass (worst adjacent CVD Delta E 9.2); yellow and aqua
 are below 3:1 contrast, so every figure has a legend and the numbers are tables in SPEC §11.9
-and comparison.json. Classes keep the earlier figures' colors (figures_setup).
+and comparison.json. The variants with reservations limited by class (W2-NS, SR-4L12-NS) take
+their parent's color with diagonal stripes (dashed lines): no six-color order of slots 1-6
+passes the palette check with each variant beside its parent. Classes keep the earlier figures'
+colors (figures_setup).
 """
 from __future__ import annotations
 
@@ -36,11 +39,13 @@ import yaml  # noqa: E402
 
 from evaluation.figures import INK, INK2, SURFACE, figure  # noqa: E402
 from evaluation.figures_setup import CLASS_COLOR  # noqa: E402
-from evaluation.sr_tests import CFG, tested  # noqa: E402
+from evaluation.sr_tests import CFG, shown  # noqa: E402
 from evaluation.starvation import SIZES, promotion_rows  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-COLOR = {"W2": "#2a78d6", "SR-4L12": "#eb6834", "SR-M4": "#1baf7a", "B1": "#eda100"}
+COLOR = {"W2": "#2a78d6", "SR-4L12": "#eb6834", "SR-M4": "#1baf7a", "B1": "#eda100",
+         "W2-NS": "#2a78d6", "SR-4L12-NS": "#eb6834"}
+HATCH = {"W2-NS": "///", "SR-4L12-NS": "///"}         # a variant: its parent's color, striped
 GRID = "#e4e3df"
 
 
@@ -49,14 +54,18 @@ def seed_label(wl: str) -> str:
 
 
 def order(cfg: dict) -> list[str]:
-    return [cfg["baseline"], cfg["bar"], *tested(cfg)]
+    return cfg.get("figure_order", shown(cfg))
+
+
+def adaptive(cfg: dict) -> list[str]:
+    return [p for p in order(cfg) if cfg["policies"][p]["kind"] == "adaptive"]
 
 
 def fig_tails(df: pd.DataFrame, cfg: dict, res: dict, out: Path) -> None:
     pols, wls = order(cfg), cfg["workloads"]
     m = df[(df["role"] == "matrix") & df["ok"].astype(bool)].set_index(["workload", "policy"])
     bar, g = cfg["bar"], cfg["guards"]
-    fig, axes = figure(2, 3, 13, 7.4)
+    fig, axes = figure(2, 3, 15, 7.6)
     w = 0.8 / len(pols)
     for k, q in enumerate(SIZES):
         for row, (col, scale, label) in enumerate([(f"wait_tail_h_{q}", 1, "tail wait, hours"),
@@ -65,7 +74,8 @@ def fig_tails(df: pd.DataFrame, cfg: dict, res: dict, out: Path) -> None:
             for i, p in enumerate(pols):
                 x = np.arange(len(wls)) + (i - (len(pols) - 1) / 2) * w
                 y = [m.loc[(wl, p), col] * scale if (wl, p) in m.index else np.nan for wl in wls]
-                ax.bar(x, y, width=w, color=COLOR[p], edgecolor=SURFACE, linewidth=1.5, label=p)
+                ax.bar(x, y, width=w, color=COLOR[p], edgecolor=SURFACE, linewidth=1.2, hatch=HATCH.get(p),
+                       label=p)
                 if row == 0 and p != cfg["baseline"]:           # seed 1's three runs: their range
                     r = df[(df["workload"] == cfg["noise_workload"]) & (df["policy"] == p) & df["ok"].astype(bool)][col]
                     j = wls.index(cfg["noise_workload"])
@@ -102,7 +112,8 @@ def fig_days(days: pd.DataFrame, cfg: dict, out: Path) -> None:
             for p in pols:
                 d = days[(days["workload"] == wl) & (days["policy"] == p) & (days["qos"] == q)].sort_values("day")
                 ax.plot(d["day"] + 1, d["wait_mean_min"] / 60, color=COLOR[p], linewidth=2, marker="o",
-                        markersize=5, markeredgecolor=SURFACE, markeredgewidth=1, label=p)
+                        markersize=5, markeredgecolor=SURFACE, markeredgewidth=1, label=p,
+                        linestyle=(0, (4, 2)) if p in HATCH else "-")
             ax.set_ylim(0, top)
             ax.set_xticks(range(1, 8))
             if r == 0:
@@ -121,7 +132,7 @@ def fig_days(days: pd.DataFrame, cfg: dict, out: Path) -> None:
 def fig_accounts(acc: pd.DataFrame, cfg: dict, out: Path, top: int = 6) -> None:
     pols = order(cfg)
     a = acc[(acc["role"] == "matrix") & acc["policy"].isin(pols)]
-    fig, axes = figure(1, 3, 14, 6.2)
+    fig, axes = figure(1, 3, 15, 8.4)
     hgt = 0.8 / len(pols)
     for ax, q in zip(axes[0], SIZES):
         t = a[a["qos"] == q].pivot_table(index="account", columns="policy", values="jobs_over_4h",
@@ -132,9 +143,10 @@ def fig_accounts(acc: pd.DataFrame, cfg: dict, out: Path, top: int = 6) -> None:
         ax.set_ylim(-0.6, top - 0.4)
         for i, p in enumerate(pols):
             off = ((len(pols) - 1) / 2 - i) * hgt
-            ax.barh(y + off, t[p], height=hgt, color=COLOR[p], edgecolor=SURFACE, linewidth=1.2, label=p)
+            ax.barh(y + off, t[p], height=hgt, color=COLOR[p], edgecolor=SURFACE, linewidth=1.0,
+                    hatch=HATCH.get(p), label=p)
             for yi, v in zip(y + off, t[p]):
-                ax.text(v, yi, f" {int(v)}", va="center", fontsize=7, color=INK2)
+                ax.text(v, yi, f" {int(v)}", va="center", fontsize=6.5, color=INK2)
         ax.set_yticks(y, t.index)
         ax.xaxis.grid(True, color=GRID, linewidth=0.8)
         ax.yaxis.grid(False)
@@ -152,10 +164,10 @@ def fig_promotions(cfg: dict, out: Path) -> None:
     wls = cfg["workloads"]
     days_n = {wl: json.loads((ROOT / "workloads" / "traces" / wl / "manifest.json").read_text())["measured_days"]
               for wl in wls}
-    groups = [(t, wl) for t in tested(cfg) for wl in wls]
+    groups = [(t, wl) for t in adaptive(cfg) for wl in wls]
     rows = {(t, wl): promotion_rows(cfg, t, wl) for t, wl in groups}
     labels = [f"{t}\n{seed_label(wl)}" for t, wl in groups]
-    fig, axes = figure(1, 2, 13, 4.6)
+    fig, axes = figure(1, 2, 15, 4.8)
     ax = axes[0][0]
     bottom = np.zeros(len(groups))
     for q in SIZES:
@@ -167,7 +179,7 @@ def fig_promotions(cfg: dict, out: Path) -> None:
         bottom += v
     for i, b in enumerate(bottom):
         ax.text(i, b + 0.5, f"{b:.1f}", ha="center", fontsize=9, color=INK2)
-    ax.set_xticks(range(len(groups)), labels, fontsize=8)
+    ax.set_xticks(range(len(groups)), labels, fontsize=7)
     ax.set_ylabel("promotions per measured day", color=INK2, fontsize=9)
     ax.set_title("Measured jobs promoted, by class", color=INK, fontsize=11, loc="left")
     ax.legend(frameon=False, fontsize=9)
@@ -178,7 +190,7 @@ def fig_promotions(cfg: dict, out: Path) -> None:
                     flierprops={"marker": "o", "markersize": 3, "markerfacecolor": INK2, "markeredgewidth": 0})
     for box in bp["boxes"]:
         box.set(facecolor="#c9c8c3", edgecolor=SURFACE)
-    ax.set_xticks(range(1, len(groups) + 1), labels, fontsize=8)
+    ax.set_xticks(range(1, len(groups) + 1), labels, fontsize=7)
     ax.set_ylabel("hours from promotion to start", color=INK2, fontsize=9)
     ax.set_title("Time from promotion (medium at 4 h, large at 12 h) to start", color=INK, fontsize=11, loc="left")
     fig.tight_layout()

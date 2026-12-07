@@ -13,6 +13,9 @@ passed, on the test window's three seeds:
                    (judged where B1's tail is at least calm_limit_h, guards against B1) and the
                    same bands: each tested policy's own, and for W* the first tested policy's
                    (the answer's). Reported beside the answer; it does not change it.
+  the variants     the policies in `variants` (reservations limited by class, requested
+                   2026-12-06: W2-NS, SR-4L12-NS) against W* and B1 by the same rule, with their
+                   own bands; reported beside the answer.
   the record       the policies in `record` (the earlier SR-4, every class at 4 h) against W*,
                    by the same rule with their own bands; reported only.
   scores           each policy's all-class score against W* and against B1, as W* was chosen:
@@ -24,7 +27,8 @@ passed, on the test window's three seeds:
 Writes to the metrics_out folder: comparison.json (the above), days_test.csv (the week day by
 day: per policy, seed, class and measured day, the jobs submitted that day, their mean wait,
 tail wait and jobs over 4 h), accounts_test.json (every class by account: B1's, W*'s and each SR
-policy's side by side) and promotions_test.json (each SR policy's promotions, also by class).
+policy's and each variant's side by side) and promotions_test.json (each adaptive policy's
+promotions, also by class).
 """
 from __future__ import annotations
 
@@ -48,6 +52,15 @@ EXTRA_RUN = ["util", "jain_bsld", "wait_mean_min"]
 
 def tested(cfg: dict) -> list[str]:
     return [cfg["tested"], *cfg.get("also_tested", [])]
+
+
+def variants(cfg: dict) -> list[str]:
+    return list(cfg.get("variants", []))
+
+
+def shown(cfg: dict) -> list[str]:
+    """B1, W*, the tested policies and the variants: those with days, accounts and figures."""
+    return [cfg["baseline"], cfg["bar"], *tested(cfg), *variants(cfg)]
 
 
 def answer(verdicts: dict) -> str:
@@ -92,26 +105,31 @@ def analyse(df: pd.DataFrame, cfg: dict) -> dict:
     df["ok"] = df["ok"].astype(bool)
     m = matrix(df)
     bar, base = cfg["bar"], cfg["baseline"]
-    tests, record = tested(cfg), cfg.get("record", [])
-    bands = {t: noise_bands(df, {**cfg, "reference": bar, "tested": t}) for t in [*tests, *record]}
+    tests, vars_, record = tested(cfg), variants(cfg), cfg.get("record", [])
+    bands = {t: noise_bands(df, {**cfg, "reference": bar, "tested": t}) for t in [*tests, *vars_, *record]}
     answers = {}
     for t in tests:
         a = against(m, cfg, t, bar, bands[t])
         answers[t] = {"answer": answer(a["verdicts"]) if a["complete"] else None,
                       "noise_bands": bands[t], **a}
+    var = {}
+    for v in vars_:
+        a = against(m, cfg, v, bar, bands[v])
+        var[v] = {"answer": answer(a["verdicts"]) if a["complete"] else None, "noise_bands": bands[v], **a}
     baseline = {bar: against(m, cfg, bar, base, bands[tests[0]]),
-                **{t: against(m, cfg, t, base, bands[t]) for t in tests}}
+                **{t: against(m, cfg, t, base, bands[t]) for t in [*tests, *vars_]}}
     rec = {}
     for r in record:
         a = against(m, cfg, r, bar, bands[r])
         rec[r] = {"answer": answer(a["verdicts"]) if a["complete"] else None, "noise_bands": bands[r], **a}
-    pols = [base, bar, *tests, *record]
+    pols = [base, bar, *tests, *vars_, *record]
     scores = {ref: {p: {k: s[k] for k in ("score", "judged_pairs", "guard_failures")}
                     for p, s in w_scores(df, {**cfg, "reference": ref,
                                               "bar_candidates": [x for x in pols if x != ref]}).items()}
               for ref in (bar, base)}
-    return {"bar": bar, "baseline": base, "tested": tests, "record": record,
-            "answers": answers, "against_baseline": baseline, "record_against_bar": rec,
+    return {"bar": bar, "baseline": base, "tested": tests, "variants": vars_, "record": record,
+            "answers": answers, "variants_against_bar": var, "against_baseline": baseline,
+            "record_against_bar": rec,
             "scores": scores, "extras": extras(m, cfg, pols),
             "runs": {"total": int(len(df)), "ok": int(df["ok"].sum()),
                      "by_policy": {p: int((df["policy"] == p).sum()) for p in pols}}}
@@ -184,16 +202,20 @@ def main() -> None:
     out = ROOT / Path(cfg["metrics_out"]).parent
     res = analyse(pd.read_csv(ROOT / cfg["metrics_out"]), cfg)
     (out / "comparison.json").write_text(json.dumps(res, indent=2) + "\n")
-    pols = [cfg["baseline"], cfg["bar"], *tested(cfg)]
+    pols = shown(cfg)
     days(cfg, pols).round(4).to_csv(out / "days_test.csv", index=False)
     acc = pd.read_csv(ROOT / cfg["accounts_out"])
     (out / "accounts_test.json").write_text(json.dumps(accounts_side_by_side(acc, pols), indent=1) + "\n")
     (out / "promotions_test.json").write_text(
-        json.dumps({t: promotions_by_class(cfg, t) for t in tested(cfg)}, indent=1) + "\n")
+        json.dumps({t: promotions_by_class(cfg, t) for t in pols
+                    if cfg["policies"][t]["kind"] == "adaptive"}, indent=1) + "\n")
     for t, r in res["answers"].items():
         b = r["noise_bands"]
         print(f"{t} vs {res['bar']}: answer {r['answer']}; verdicts {r['verdicts']}; bands "
               f"{ {q: round(b[q]['band'], 2) for q in SIZES} }; class ratio "
+              f"{ {q: (round(v, 2) if v else None) for q, v in r['class_gmean_ratio'].items()} }")
+    for t, r in res["variants_against_bar"].items():
+        print(f"variant {t} vs {res['bar']}: answer {r['answer']}; verdicts {r['verdicts']}; class ratio "
               f"{ {q: (round(v, 2) if v else None) for q, v in r['class_gmean_ratio'].items()} }")
     for t, r in res["against_baseline"].items():
         print(f"{t} vs {res['baseline']}: {r['verdicts']}; class ratio "

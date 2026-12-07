@@ -2030,7 +2030,24 @@ W2 and B1, so 4 h promotes a third to a half of them. A threshold per class is a
   `bf_min_prio_reserve` applies to every job. A large job then starts only when it happens to
   fit. Under B1 and W2 any job may hold a reservation, and under SR-4 large jobs get one at
   12 h.
-- **Status:** it is defined and tested, but no run config uses it yet.
+- **Status:** run on `R-0405` (§11.9).
+
+**Reservations limited by class (requested 2026-12-06): policies W2-NS and SR-4L12-NS.** Under
+SR, no job reserves until it is promoted, so large jobs lose their reservations for their first
+12 h, or for good under SR-M4 (§11.9). These two variants take reservations away from small
+jobs only:
+- **Small jobs never reserve.** Their QOS gets `MinPrioThreshold=1000000` (sacctmgr's
+  spelling: `MinPrioThresh`), Slurm's per-QOS form
+  of `bf_min_prio_reserve`. Like SR's unpromoted jobs, they start whenever they fit, never hold
+  a reservation, and do not stop the main scheduler (`backfill.c`, `job_scheduler.c`; the runs
+  enforce limits, so the threshold applies).
+- **Medium and large jobs reserve from submission,** as under W2 and B1.
+- **W2-NS:** W2's weights otherwise; static.
+- **SR-4L12-NS:** SR-4L12's promotion (medium at 4 h, large at 12 h, small never) on B1's
+  weights, without `bf_min_prio_reserve`. Promotion then only raises a starving job's priority
+  to the front of the queue.
+- **Setting:** `no_reserve: [small]` and, for SR, `reserve_promoted_only: false` on the policy
+  in the run config (`sim/prepare_run.py`, `sim/batch.py`).
 
 What this does to scheduling:
 - Only a promoted job holds a reservation.
@@ -2414,6 +2431,50 @@ question (§11.1) is SR-4 against the best wait-time weights.
   - the large class's extra waits are spread over its accounts. Under SR-4L12: account058
     rises from 11 to 38, account013 from 6 to 43, account042 from 5 to 24.
 
+**Reservations limited by class (task 6.8a, requested 2026-12-06).** W2-NS and SR-4L12-NS
+(§11.6) on `R-0405`, each on the three seeds and twice more on seed 1: all 10 runs pass. They
+are judged by the workload rule against W2 and B1, beside the answer, which they do not change.
+- **The reservation check** (SR-4L12-NS's seed-1 logs, jobs past 4 h not yet promoted): 0 of
+  9,167 small jobs held a planned start, against 60 of 75 medium and 5 of 5 large.
+- **The first launch failed** (every run stopped in 2 minutes): sacctmgr refuses the option
+  spelled `MinPrioThreshold` and takes `MinPrioThresh`, so the small QOS was never created.
+
+Seeds 1 / 2 / 3, small / medium / large, with W2 for reference:
+
+| Policy | Tail `S_c` (h) | Mean wait (min) | Utilization | Jain (bsld) |
+|---|---|---|---|---|
+| W2 | 28.5/14.7/7.4 · 10.0/10.9/5.2 · 30.5/16.9/7.0 | 304/55/76 · 40/46/58 · 265/92/77 | 0.908 · 0.847 · 0.892 | 0.44 · 0.43 · 0.34 |
+| W2-NS | 29.0/16.5/9.2 · 9.9/8.7/6.9 · 24.5/14.4/6.6 | 285/64/82 · 37/46/72 · 268/79/75 | 0.906 · 0.847 · 0.887 | 0.45 · 0.35 · 0.36 |
+| SR-4L12-NS | 26.6/5.2/6.1 · 9.9/4.9/7.1 · 22.4/6.5/11.8 | 278/53/65 · 32/40/63 · 226/55/83 | 0.908 · 0.847 · 0.891 | 0.49 · 0.37 · 0.45 |
+
+| | W2-NS | SR-4L12-NS |
+|---|---|---|
+| Against W2, seeds 1 / 2 / 3 | neither, worse, better: **partly** | better, worse, worse: **partly** |
+| Against B1, seeds 1 / 2 / 3 | neither, worse, better | better, worse, worse |
+| Tail ratio to W2, small / medium / large | 0.93 / 0.91 / 1.15 | 0.88 / 0.39 / 1.24 |
+| All-class score against W2 (guard failures) | 0.99 (1) | 0.75 (1) |
+| Noise bands, small / medium / large | 0.06 / 0.22 / 0.28 | 0.04 / 0.20 / 0.48 |
+
+- **SR-4L12-NS, seed by seed:**
+  - seed 1, better: medium tail 65% shorter, small 6% (band 4%), large 18% shorter; every
+    guard holds;
+  - seed 2, worse only by the Jain guard: 0.374 against W2's 0.425, a drop of 0.051 (limit
+    0.05). The medium tail is 55% shorter, and the large tail 37% longer, inside its band;
+  - seed 3, worse: large tail 11.8 h against 7.0 h (69% longer, band 48%). Four account013
+    jobs (20 cores, 25 GB) held reservations planned 6–18 h ahead but started only after
+    promotion at 12.2 h, then within 0.7 h. Small tail 27% and medium 62% shorter.
+- **SR-4L12-NS's mean waits:** no class's mean wait rises past its guard on any seed, unlike
+  SR-4L12's. Medium mean waits fall: 53 / 40 / 55 minutes against W2's 55 / 46 / 92.
+- **SR-4L12-NS's promotions:** 43–112 a run (medium 43–106, large 0–6), against 151–555
+  under SR-4L12. Promoted jobs start soon: median 0.1–0.4 h, longest 2.6 h.
+- **W2-NS:** stopping small jobs from reserving changes little on its own; the small tail is
+  0.93 of W2's. It is worse on seed 2 by the large tail (32% longer, band 28%) and Jain (0.353).
+  So the small class's gain under SR-4L12 and SR-M4 came mostly from medium and large jobs not
+  reserving.
+- **Reading:** SR-4L12-NS keeps most of SR's gain for medium jobs without its cost to large
+  jobs on two seeds of three, but loses most of the small class's gain. Its two failures are a
+  Jain drop just past the limit and a seed where the 12 h large threshold sets the large tail.
+
 ### 11.10 Outputs
 
 - `config/priority/W1`–`W3` (`.conf`, `.static`, `.qos`); `config/triggers_SR.yaml`;
@@ -2425,8 +2486,8 @@ question (§11.1) is SR-4 against the best wait-time weights.
   `results/phase6/`.
 - `evaluation/metrics.py`: the starvation measures. `evaluation/starvation.py` → for the
   initial test `results/phase6/initial.json` (the choice of `W*`, and SR-4 against it), for the
-  tests `evaluation/sr_tests.py` → `comparison.json` (the answer for SR-4 and SR-M4, each and
-  `W*` against B1, and the extras), `days_test.csv`, `accounts_test.json` and
+  tests `evaluation/sr_tests.py` → `comparison.json` (the answer for SR-4 and SR-M4, the
+  variants W2-NS and SR-4L12-NS, each and `W*` against B1, and the extras), `days_test.csv`, `accounts_test.json` and
   `promotions_test.json`. Every class by account for the initial test is in
   `accounts_initial.json`, with its promotions in `promotions.json`. Figures:
   `evaluation/figures_initial.py` and `evaluation/figures_tests.py`.

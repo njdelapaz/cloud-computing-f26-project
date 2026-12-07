@@ -266,6 +266,49 @@ def test_scheduler_parameters_share_one_line_with_sr():
         shutil.rmtree(ROOT / "results/_test")
 
 
+
+def test_no_reserve_sets_the_small_qos_threshold():
+    from sim.prepare_run import NO_RESERVE_PRIORITY, sacctmgr_script
+    pairs = [("account1", "user1")]
+    s = sacctmgr_script(pairs, {"small": 0, "medium": 0, "large": 0}, no_reserve=["small"]).splitlines()
+    assert f"add qos name=small Priority=0 MinPrioThresh={NO_RESERVE_PRIORITY}" in s
+    assert "add qos name=medium Priority=0" in s and "add qos name=large Priority=0" in s
+    assert "list qos format=Name,Priority,MinPrioThres" in s
+    plain = sacctmgr_script(pairs, {"small": 0, "medium": 0, "large": 0})
+    assert "MinPrioThresh" not in plain
+    with pytest.raises(ValueError, match="unknown QOS"):
+        sacctmgr_script(pairs, {"small": 0}, no_reserve=["tiny"])
+
+
+def test_reservations_limited_by_class_runs():
+    """W2-NS: W2 with small jobs never reserving. SR-4L12-NS: SR-4L12's promotion without
+    bf_min_prio_reserve, so medium and large jobs reserve from submission and small never."""
+    from sim.prepare_run import prepare_run
+    cfg = yaml.safe_load((ROOT / "config/evaluation_sr_test_R0405.yaml").read_text())
+    try:
+        for name in ("W2-NS", "SR-4L12-NS", "SR-4L12"):
+            pol = cfg["policies"][name]
+            kw = {"policy": "adaptive", "triggers": ROOT / "config" / pol["triggers"]} \
+                if pol["kind"] == "adaptive" else {}
+            out = prepare_run(Path(f"results/_test/{name}"), ROOT / "sim/smoke/events.txt",
+                              ROOT / "sim/smoke/accounts.txt", ROOT / f"config/priority/{pol['priority']}.conf",
+                              cluster="htc32", scheduler_params=cfg["scheduler_parameters"],
+                              no_reserve=pol.get("no_reserve"),
+                              reserve_promoted_only=pol.get("reserve_promoted_only", True), **kw)
+            sched = [l for l in (out / "etc/slurm.conf").read_text().splitlines()
+                     if l.startswith("SchedulerParameters=")]
+            qos = (out / "etc/sacctmgr.script").read_text()
+            assert ("MinPrioThresh=1000000" in qos) == name.endswith("-NS")
+            assert qos.count("MinPrioThresh") == (1 if name.endswith("-NS") else 0)
+            want = "bf_window=10080" + (",bf_min_prio_reserve=1000000" if name == "SR-4L12" else "")
+            assert sched == [f"SchedulerParameters={want}"]
+        params = json.loads((ROOT / "results/_test/SR-4L12-NS/policy/params.json").read_text())
+        assert params["promote_classes"] == ["medium", "large"]
+        assert params["promote_after_s"] == {"medium": 14400, "large": 43200}
+    finally:
+        shutil.rmtree(ROOT / "results/_test")
+
+
 # --------------------------------------------------------------------------- week scan (task 6.7)
 def test_week_scan_starts_keep_the_whole_window_eligible():
     from workloads import scan_weeks as sw

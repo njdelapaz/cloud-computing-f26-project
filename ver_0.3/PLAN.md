@@ -633,6 +633,15 @@ accounted for and `results/phase6/metrics_R0405.csv` is committed.
 **Done when:** the answer and figures are committed, and the result is in SPEC §11 and
 `PROGRESS.md`.
 
+### 6.8a Reservations limited by class (requested 2026-12-06)
+- W2-NS and SR-4L12-NS (SPEC §11.6): small jobs never reserve; medium and large jobs reserve
+  from submission. Each on the three `R-0405` seeds with the seed-1 repeats: 10 runs, against
+  W2's and B1's runs there.
+- Compared with W2 and B1 by the §11.9 rules, beside SR-4L12 and SR-M4.
+
+**Done when:** the 10 runs are accounted for, the comparison is in SPEC §11.9 and
+`PROGRESS.md`, and the results are committed.
+
 ### 6.9 Report
 - Add Phase 6 to `REPORT.md`.
 

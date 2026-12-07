@@ -74,21 +74,35 @@ def read_qos(path: Path | None) -> dict[str, int]:
     return pri
 
 
+NO_RESERVE_PRIORITY = 1_000_000   # SR's top priority: no job outside a promotion reaches it
+
+
 def sacctmgr_script(pairs: list[tuple[str, str]], qos_priority: dict[str, int] | None = None,
-                    cluster: str = "sim16") -> str:
+                    cluster: str = "sim16", no_reserve: list[str] | None = None) -> str:
     """Equal shares (SPEC §2.3) and the size-class QOS with this configuration's priorities.
 
     Every account has RawShares=1 under root and every user RawShares=1. The size QOS have
     identical (unset) limits; they only carry priority. Every user may use every QOS.
+    no_reserve: size QOS whose jobs never hold a backfill reservation (requested 2026-12-06,
+    SPEC §11.6): MinPrioThresh=NO_RESERVE_PRIORITY (MinPrioThreshold), Slurm's per-QOS form of
+    bf_min_prio_reserve. Their jobs start whenever they fit, never reserve, and do not stop the
+    main scheduler (backfill.c, job_scheduler.c; AccountingStorageEnforce includes limits).
     """
     qos_priority = qos_priority if qos_priority is not None else read_qos(None)
+    no_reserve = list(no_reserve or [])
+    unknown = [q for q in no_reserve if q not in qos_priority]
+    if unknown:
+        raise ValueError(f"no_reserve: unknown QOS {unknown}")
     qos_list = ",".join(["normal", *qos_priority])
     accounts = sorted({a for a, _ in pairs})
     first_account: dict[str, str] = {}
     for a, u in pairs:
         first_account.setdefault(u, a)
     out = ["modify QOS set normal Priority=0"]
-    out += [f"add qos name={q} Priority={v}" for q, v in qos_priority.items()]
+    out += [f"add qos name={q} Priority={v}"
+            + (f" MinPrioThresh={NO_RESERVE_PRIORITY}" if q in no_reserve else "")   # sacctmgr's
+            # spelling: it compares the whole option name, so "MinPrioThreshold" is refused
+            for q, v in qos_priority.items()]
     out.append(f"add cluster Name={cluster} Fairshare=1 QOS={qos_list}")
     out += [f"add account name={a} Fairshare=1" for a in accounts]
     out.append("add user name=slurm DefaultAccount=root AdminLevel=Administrator")
@@ -96,7 +110,7 @@ def sacctmgr_script(pairs: list[tuple[str, str]], qos_priority: dict[str, int] |
         out.append(f"add user name={u} DefaultAccount={first_account[u]} Account={a} Fairshare=1")
     out.append(f"modify user set qoslevel={qos_list}")
     out.append("list associations format=Account,Cluster,User,Fairshare,QOS tree withd")
-    out.append("list qos format=Name,Priority")
+    out.append("list qos format=Name,Priority,MinPrioThres")
     return "\n".join(out) + "\n"
 
 
@@ -216,13 +230,17 @@ def prepare_run(run_dir: Path, events: Path, accounts: Path, priority: Path,
                 time_start: int = 1_704_067_200, extra_conf: list[str] | None = None,
                 policy: str | None = None, triggers: Path = TRIGGERS,
                 trigger_overrides: dict | None = None, cluster: str = clusters.DEFAULT,
-                scheduler_params: list[str] | None = None) -> Path:
+                scheduler_params: list[str] | None = None, no_reserve: list[str] | None = None,
+                reserve_promoted_only: bool = True) -> Path:
     """extra_conf: lines appended to slurm.conf (e.g. 'DebugFlags=Priority').
 
     cluster: a cluster in config/clusters.yaml; its node and partition lines go into
     slurm.conf (sim16, the 16 x 32-core nodes, by default).
     scheduler_params: SchedulerParameters entries for every run (e.g. 'bf_window=10080');
     SR adds bf_min_prio_reserve, and all go on one SchedulerParameters line.
+    no_reserve: size QOS whose jobs never reserve (sacctmgr_script). reserve_promoted_only:
+    for SR, False leaves out bf_min_prio_reserve, so every job not in no_reserve may reserve
+    and promotion only raises priority (requested 2026-12-06).
 
     policy: None (no hook), "scheduled" (configurations available for set_priority_config
     events) or "adaptive" (policy ticks too, with parameters from `triggers`, after
@@ -253,7 +271,7 @@ def prepare_run(run_dir: Path, events: Path, accounts: Path, priority: Path,
     pairs = read_accounts(accounts)
     (etc / "users.sim").write_text(users_sim(pairs))
     qos_priority = read_qos(Path(priority).with_suffix(".qos"))
-    (etc / "sacctmgr.script").write_text(sacctmgr_script(pairs, qos_priority))
+    (etc / "sacctmgr.script").write_text(sacctmgr_script(pairs, qos_priority, no_reserve=no_reserve))
     shutil.copy(priority, etc / "priority_weights.conf")
     shutil.copy(events, run_dir / "events.txt")
     if policy:
@@ -266,9 +284,11 @@ def prepare_run(run_dir: Path, events: Path, accounts: Path, priority: Path,
     sched = list(scheduler_params or [])
     params_path = run_dir / "policy" / "params.json"
     params = json.loads(params_path.read_text()) if params_path.exists() else {}
-    if params.get("signal") == "starvation":
+    if params.get("signal") == "starvation" and reserve_promoted_only:
         # SR (SPEC §11.6): only jobs at or above the promoted priority reserve, and only they
         # stop the main scheduler; the same number the policy promotes to.
+        if no_reserve and int(params["top_priority"]) != NO_RESERVE_PRIORITY:
+            raise ValueError("no_reserve assumes SR's top priority is NO_RESERVE_PRIORITY")
         sched.append(f"bf_min_prio_reserve={int(params['top_priority'])}")
     if sched:
         with open(etc / "slurm.conf", "a") as f:
