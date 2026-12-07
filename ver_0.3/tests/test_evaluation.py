@@ -661,3 +661,12 @@ def test_sr_tests_on_the_r0405_results():
     assert res["against_baseline"]["SR-4L8-NS"]["verdicts"] == v["SR-4L8-NS"]["verdicts"]
     assert res["scores"]["W2"]["SR-4L8-NS"]["guard_failures"] == 0
     assert res["scores"]["W2"]["SR-4L8-NS"]["score"] < res["scores"]["W2"]["SR-4L12-NS"]["score"]
+    # the B1-baseline report (REPORT_R0405.md): every policy, the record SR-4 included, against B1
+    ab = res["against_baseline"]
+    assert set(ab) == {"W2", "W2-NS", "SR-4", "SR-4L12", "SR-M4", "SR-4L12-NS", "SR-4L8-NS"}
+    assert set(ab["SR-4"]["verdicts"].values()) == {"worse"}
+    assert ab["SR-4L8-NS"]["verdicts"] == {"R-0405-s1": "better", "R-0405-s2": "better", "R-0405-s3": "worse"}
+    assert not any("better" in ab[p]["verdicts"].values() and set(ab[p]["verdicts"].values()) == {"better"}
+                   for p in ab)                                      # no policy better on every seed
+    b = sr_tests.baseline_bands(res)
+    assert b["W2"] == b["SR-4L12"] and set(b) >= set(ab)

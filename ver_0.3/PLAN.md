@@ -655,6 +655,16 @@ accounted for and `results/phase6/metrics_R0405.csv` is committed.
 
 **Done when:** `REPORT.md` is updated and committed.
 
+### 6.10 Report against B1 (requested 2026-12-07)
+- A standalone report, `REPORT_R0405.md`: W2 and every SR policy run on `R-0405` (SR-4,
+  SR-4L12, SR-M4, W2-NS, SR-4L12-NS, SR-4L8-NS) against the baseline B1, answering "Do any of
+  these policies improve job starvation on the cluster?" by the SPEC §11.9 rule with B1 in the
+  bar's place.
+- The record SR-4 is judged against B1 too (`evaluation/sr_tests.py`); a figure of each policy's
+  tail and mean wait relative to B1 (`evaluation/figures_b1.py` → `fig_vs_b1.png`).
+
+**Done when:** the report and figure are committed.
+
 **Phase 6 exit:** 6.2–6.9 done; R-A to R-I answered or kept at their defaults; `PROGRESS.md`
 updated.
 

@@ -1372,6 +1372,112 @@
           }
         }
       }
+    },
+    "SR-4": {
+      "tested": "SR-4",
+      "reference": "B1",
+      "complete": true,
+      "verdicts": {
+        "R-0405-s1": "worse",
+        "R-0405-s2": "worse",
+        "R-0405-s3": "worse"
+      },
+      "better_on": 0,
+      "class_gmean_ratio": {
+        "small": 0.4054797186643752,
+        "medium": 0.5520353555016837,
+        "large": 1.694414083486079
+      },
+      "per_workload": {
+        "R-0405-s1": {
+          "verdict": "worse",
+          "tail_relative": {
+            "small": -0.6986964280922094,
+            "medium": -0.46938859337454564,
+            "large": 0.5101562092054579
+          },
+          "classes_better": [
+            "small",
+            "medium"
+          ],
+          "classes_worse": [
+            "large"
+          ],
+          "guards_failed": [
+            "wait_medium",
+            "wait_large"
+          ],
+          "tail_h": {
+            "small": 8.98198,
+            "medium": 10.3344,
+            "large": 11.2791
+          },
+          "bar_tail_h": {
+            "small": 29.8104,
+            "medium": 19.4764,
+            "large": 7.46883
+          }
+        },
+        "R-0405-s2": {
+          "verdict": "worse",
+          "tail_relative": {
+            "small": -0.45303109176091994,
+            "medium": -0.47006401572502454,
+            "large": 0.8272980278306137
+          },
+          "classes_better": [
+            "small",
+            "medium"
+          ],
+          "classes_worse": [
+            "large"
+          ],
+          "guards_failed": [
+            "wait_medium",
+            "wait_large",
+            "jain"
+          ],
+          "tail_h": {
+            "small": 5.43226,
+            "medium": 5.98515,
+            "large": 9.12644
+          },
+          "bar_tail_h": {
+            "small": 9.93157,
+            "medium": 11.2941,
+            "large": 4.9945
+          }
+        },
+        "R-0405-s3": {
+          "verdict": "worse",
+          "tail_relative": {
+            "small": -0.5954795430294076,
+            "medium": -0.40172523108752967,
+            "large": 0.7628988699886265
+          },
+          "classes_better": [
+            "small",
+            "medium"
+          ],
+          "classes_worse": [
+            "large"
+          ],
+          "guards_failed": [
+            "wait_medium",
+            "wait_large"
+          ],
+          "tail_h": {
+            "small": 10.8422,
+            "medium": 10.7571,
+            "large": 11.2996
+          },
+          "bar_tail_h": {
+            "small": 26.8026,
+            "medium": 17.9802,
+            "large": 6.40967
+          }
+        }
+      }
     }
   },
   "record_against_bar": {

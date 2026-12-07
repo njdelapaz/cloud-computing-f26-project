@@ -16,8 +16,8 @@ passed, on the test window's three seeds:
   the variants     the policies in `variants` (reservations limited by class, requested
                    2026-12-06: W2-NS, SR-4L12-NS) against W* and B1 by the same rule, with their
                    own bands; reported beside the answer.
-  the record       the policies in `record` (the earlier SR-4, every class at 4 h) against W*,
-                   by the same rule with their own bands; reported only.
+  the record       the policies in `record` (the earlier SR-4, every class at 4 h) against W*
+                   and B1, by the same rule with their own bands; reported only.
   scores           each policy's all-class score against W* and against B1, as W* was chosen:
                    the geometric mean over the judged pairs of workload and class of S_c / S_c(ref),
                    with its guard failures.
@@ -61,6 +61,17 @@ def variants(cfg: dict) -> list[str]:
 def shown(cfg: dict) -> list[str]:
     """B1, W*, the tested policies and the variants: those with days, accounts and figures."""
     return [cfg["baseline"], cfg["bar"], *tested(cfg), *variants(cfg)]
+
+
+def baseline_bands(res: dict) -> dict[str, dict[str, float]]:
+    """From analyse()'s result: each policy's noise band per class, as the rule applies it
+    against B1 (each policy's own; for W*, the first tested policy's)."""
+    out = {}
+    for key in ("answers", "variants_against_bar", "record_against_bar"):
+        for p, r in res[key].items():
+            out[p] = {q: r["noise_bands"][q]["band"] for q in SIZES}
+    out[res["bar"]] = out[res["tested"][0]]
+    return out
 
 
 def answer(verdicts: dict) -> str:
@@ -117,7 +128,7 @@ def analyse(df: pd.DataFrame, cfg: dict) -> dict:
         a = against(m, cfg, v, bar, bands[v])
         var[v] = {"answer": answer(a["verdicts"]) if a["complete"] else None, "noise_bands": bands[v], **a}
     baseline = {bar: against(m, cfg, bar, base, bands[tests[0]]),
-                **{t: against(m, cfg, t, base, bands[t]) for t in [*tests, *vars_]}}
+                **{t: against(m, cfg, t, base, bands[t]) for t in [*tests, *vars_, *record]}}
     rec = {}
     for r in record:
         a = against(m, cfg, r, bar, bands[r])

@@ -2539,7 +2539,9 @@ Seeds 1 / 2 / 3, small / medium / large:
   `accounts_initial.json`, with its promotions in `promotions.json`. Figures:
   `evaluation/figures_initial.py` and `evaluation/figures_tests.py`.
 - The week-long test window in `config/replay.yaml`.
-- `REPORT.md`: Phase 6.
+- `REPORT.md`: Phase 6. `REPORT_R0405.md` (requested 2026-12-07): every policy run on `R-0405`
+  against B1, with `evaluation/figures_b1.py` → `results/phase6/fig_vs_b1.png`; the record SR-4
+  is judged against B1 too.
 
 ### 11.11 Open questions
 
