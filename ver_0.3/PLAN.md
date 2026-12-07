@@ -642,6 +642,14 @@ accounted for and `results/phase6/metrics_R0405.csv` is committed.
 **Done when:** the 10 runs are accounted for, the comparison is in SPEC §11.9 and
 `PROGRESS.md`, and the results are committed.
 
+### 6.8b Large jobs promoted at 8 h (requested 2026-12-06)
+- SR-4L8-NS (SPEC §11.6): SR-4L12-NS with large jobs promoted at 8 h instead of 12 h. On the
+  three `R-0405` seeds with the seed-1 repeats: 5 runs.
+- Compared with W2 and B1 by the §11.9 rules, beside SR-4L12-NS.
+
+**Done when:** the 5 runs are accounted for, the comparison is in SPEC §11.9 and
+`PROGRESS.md`, and the results are committed.
+
 ### 6.9 Report
 - Add Phase 6 to `REPORT.md`.
 

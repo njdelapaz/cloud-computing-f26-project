@@ -20,8 +20,9 @@ SR-M4 on the light surface: all checks pass (worst adjacent CVD Delta E 9.2); ye
 are below 3:1 contrast, so every figure has a legend and the numbers are tables in SPEC §11.9
 and comparison.json. The variants with reservations limited by class (W2-NS, SR-4L12-NS) take
 their parent's color with diagonal stripes (dashed lines): no six-color order of slots 1-6
-passes the palette check with each variant beside its parent. Classes keep the earlier figures'
-colors (figures_setup).
+passes the palette check with each variant beside its parent. SR-4L8-NS, SR-4L12-NS with large
+jobs promoted at 8 h, is orange with cross-hatching (dotted lines). Classes keep the earlier
+figures' colors (figures_setup).
 """
 from __future__ import annotations
 
@@ -44,8 +45,9 @@ from evaluation.starvation import SIZES, promotion_rows  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 COLOR = {"W2": "#2a78d6", "SR-4L12": "#eb6834", "SR-M4": "#1baf7a", "B1": "#eda100",
-         "W2-NS": "#2a78d6", "SR-4L12-NS": "#eb6834"}
-HATCH = {"W2-NS": "///", "SR-4L12-NS": "///"}         # a variant: its parent's color, striped
+         "W2-NS": "#2a78d6", "SR-4L12-NS": "#eb6834", "SR-4L8-NS": "#eb6834"}
+HATCH = {"W2-NS": "///", "SR-4L12-NS": "///", "SR-4L8-NS": "xxx"}   # a variant: its parent's color, striped
+DASH = {"W2-NS": (0, (4, 2)), "SR-4L12-NS": (0, (4, 2)), "SR-4L8-NS": (0, (1, 1.5))}
 GRID = "#e4e3df"
 
 
@@ -113,7 +115,7 @@ def fig_days(days: pd.DataFrame, cfg: dict, out: Path) -> None:
                 d = days[(days["workload"] == wl) & (days["policy"] == p) & (days["qos"] == q)].sort_values("day")
                 ax.plot(d["day"] + 1, d["wait_mean_min"] / 60, color=COLOR[p], linewidth=2, marker="o",
                         markersize=5, markeredgecolor=SURFACE, markeredgewidth=1, label=p,
-                        linestyle=(0, (4, 2)) if p in HATCH else "-")
+                        linestyle=DASH.get(p, "-"))
             ax.set_ylim(0, top)
             ax.set_xticks(range(1, 8))
             if r == 0:
@@ -167,7 +169,7 @@ def fig_promotions(cfg: dict, out: Path) -> None:
     groups = [(t, wl) for t in adaptive(cfg) for wl in wls]
     rows = {(t, wl): promotion_rows(cfg, t, wl) for t, wl in groups}
     labels = [f"{t}\n{seed_label(wl)}" for t, wl in groups]
-    fig, axes = figure(1, 2, 15, 4.8)
+    fig, axes = figure(1, 2, 15, 5.2)
     ax = axes[0][0]
     bottom = np.zeros(len(groups))
     for q in SIZES:
@@ -179,7 +181,7 @@ def fig_promotions(cfg: dict, out: Path) -> None:
         bottom += v
     for i, b in enumerate(bottom):
         ax.text(i, b + 0.5, f"{b:.1f}", ha="center", fontsize=9, color=INK2)
-    ax.set_xticks(range(len(groups)), labels, fontsize=7)
+    ax.set_xticks(range(len(groups)), labels, fontsize=7, rotation=30, ha="right", rotation_mode="anchor")
     ax.set_ylabel("promotions per measured day", color=INK2, fontsize=9)
     ax.set_title("Measured jobs promoted, by class", color=INK, fontsize=11, loc="left")
     ax.legend(frameon=False, fontsize=9)
@@ -190,9 +192,10 @@ def fig_promotions(cfg: dict, out: Path) -> None:
                     flierprops={"marker": "o", "markersize": 3, "markerfacecolor": INK2, "markeredgewidth": 0})
     for box in bp["boxes"]:
         box.set(facecolor="#c9c8c3", edgecolor=SURFACE)
-    ax.set_xticks(range(1, len(groups) + 1), labels, fontsize=7)
+    ax.set_xticks(range(1, len(groups) + 1), labels, fontsize=7, rotation=30, ha="right", rotation_mode="anchor")
     ax.set_ylabel("hours from promotion to start", color=INK2, fontsize=9)
-    ax.set_title("Time from promotion (medium at 4 h, large at 12 h) to start", color=INK, fontsize=11, loc="left")
+    ax.set_title("Time from promotion (medium at 4 h, large at 12 h; 8 h in SR-4L8-NS) to start", color=INK,
+                 fontsize=11, loc="left")
     fig.tight_layout()
     fig.savefig(out / "fig_promotions_test.png", dpi=150, facecolor=SURFACE)
     plt.close(fig)

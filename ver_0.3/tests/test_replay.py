@@ -282,11 +282,12 @@ def test_no_reserve_sets_the_small_qos_threshold():
 
 def test_reservations_limited_by_class_runs():
     """W2-NS: W2 with small jobs never reserving. SR-4L12-NS: SR-4L12's promotion without
-    bf_min_prio_reserve, so medium and large jobs reserve from submission and small never."""
+    bf_min_prio_reserve, so medium and large jobs reserve from submission and small never.
+    SR-4L8-NS: the same with large jobs promoted at 8 h."""
     from sim.prepare_run import prepare_run
     cfg = yaml.safe_load((ROOT / "config/evaluation_sr_test_R0405.yaml").read_text())
     try:
-        for name in ("W2-NS", "SR-4L12-NS", "SR-4L12"):
+        for name in ("W2-NS", "SR-4L12-NS", "SR-4L8-NS", "SR-4L12"):
             pol = cfg["policies"][name]
             kw = {"policy": "adaptive", "triggers": ROOT / "config" / pol["triggers"]} \
                 if pol["kind"] == "adaptive" else {}
@@ -294,7 +295,8 @@ def test_reservations_limited_by_class_runs():
                               ROOT / "sim/smoke/accounts.txt", ROOT / f"config/priority/{pol['priority']}.conf",
                               cluster="htc32", scheduler_params=cfg["scheduler_parameters"],
                               no_reserve=pol.get("no_reserve"),
-                              reserve_promoted_only=pol.get("reserve_promoted_only", True), **kw)
+                              reserve_promoted_only=pol.get("reserve_promoted_only", True),
+                              trigger_overrides=pol.get("overrides"), **kw)
             sched = [l for l in (out / "etc/slurm.conf").read_text().splitlines()
                      if l.startswith("SchedulerParameters=")]
             qos = (out / "etc/sacctmgr.script").read_text()
@@ -305,6 +307,8 @@ def test_reservations_limited_by_class_runs():
         params = json.loads((ROOT / "results/_test/SR-4L12-NS/policy/params.json").read_text())
         assert params["promote_classes"] == ["medium", "large"]
         assert params["promote_after_s"] == {"medium": 14400, "large": 43200}
+        params = json.loads((ROOT / "results/_test/SR-4L8-NS/policy/params.json").read_text())
+        assert params["promote_after_s"] == {"medium": 14400, "large": 28800}
     finally:
         shutil.rmtree(ROOT / "results/_test")
 

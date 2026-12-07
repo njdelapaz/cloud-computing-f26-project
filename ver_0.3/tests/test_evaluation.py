@@ -634,7 +634,7 @@ def test_sr_tests_accounts_side_by_side():
 def test_sr_tests_config_names_runs_that_exist():
     cfg = yaml.safe_load(sr_tests.CFG.read_text())
     assert sr_tests.tested(cfg) == ["SR-4L12", "SR-M4"] and cfg["record"] == ["SR-4"]
-    assert sr_tests.variants(cfg) == ["W2-NS", "SR-4L12-NS"]
+    assert sr_tests.variants(cfg) == ["W2-NS", "SR-4L12-NS", "SR-4L8-NS"]
     for p in [cfg["bar"], cfg["baseline"], *sr_tests.tested(cfg), *sr_tests.variants(cfg), *cfg["record"]]:
         assert p in cfg["policies"]
     assert {cfg["bar"], *sr_tests.tested(cfg), *sr_tests.variants(cfg)} <= set(cfg["repeats"]["policies"])
@@ -656,3 +656,8 @@ def test_sr_tests_on_the_r0405_results():
     assert v["SR-4L12-NS"]["verdicts"] == {"R-0405-s1": "better", "R-0405-s2": "worse", "R-0405-s3": "worse"}
     assert v["SR-4L12-NS"]["per_workload"]["R-0405-s2"]["guards_failed"] == ["jain"]
     assert res["scores"]["W2"]["SR-4L12-NS"]["guard_failures"] == 1
+    assert v["SR-4L8-NS"]["verdicts"] == {"R-0405-s1": "better", "R-0405-s2": "better", "R-0405-s3": "worse"}
+    assert v["SR-4L8-NS"]["per_workload"]["R-0405-s3"]["classes_worse"] == ["large"]
+    assert res["against_baseline"]["SR-4L8-NS"]["verdicts"] == v["SR-4L8-NS"]["verdicts"]
+    assert res["scores"]["W2"]["SR-4L8-NS"]["guard_failures"] == 0
+    assert res["scores"]["W2"]["SR-4L8-NS"]["score"] < res["scores"]["W2"]["SR-4L12-NS"]["score"]

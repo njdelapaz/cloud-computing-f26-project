@@ -2046,8 +2046,11 @@ jobs only:
 - **SR-4L12-NS:** SR-4L12's promotion (medium at 4 h, large at 12 h, small never) on B1's
   weights, without `bf_min_prio_reserve`. Promotion then only raises a starving job's priority
   to the front of the queue.
+- **SR-4L8-NS** (requested 2026-12-06, after SR-4L12-NS's seed-3 large tail sat at the 12 h
+  threshold, §11.9): SR-4L12-NS with large jobs promoted at 8 h; medium still at 4 h.
 - **Setting:** `no_reserve: [small]` and, for SR, `reserve_promoted_only: false` on the policy
-  in the run config (`sim/prepare_run.py`, `sim/batch.py`).
+  in the run config (`sim/prepare_run.py`, `sim/batch.py`); SR-4L8-NS also overrides
+  `promote_after_s`.
 
 What this does to scheduling:
 - Only a promoted job holds a reservation.
@@ -2475,6 +2478,49 @@ Seeds 1 / 2 / 3, small / medium / large, with W2 for reference:
   jobs on two seeds of three, but loses most of the small class's gain. Its two failures are a
   Jain drop just past the limit and a seed where the 12 h large threshold sets the large tail.
 
+**Large jobs promoted at 8 h (task 6.8b, requested 2026-12-06).** SR-4L8-NS (§11.6) on
+`R-0405`, on the three seeds and twice more on seed 1: all 5 runs pass (102–109 minutes). It
+is judged like the other variants.
+
+Seeds 1 / 2 / 3, small / medium / large:
+
+| Policy | Tail `S_c` (h) | Mean wait (min) | Utilization | Jain (bsld) |
+|---|---|---|---|---|
+| W2 | 28.5/14.7/7.4 · 10.0/10.9/5.2 · 30.5/16.9/7.0 | 304/55/76 · 40/46/58 · 265/92/77 | 0.908 · 0.847 · 0.892 | 0.44 · 0.43 · 0.34 |
+| SR-4L12-NS | 26.6/5.2/6.1 · 9.9/4.9/7.1 · 22.4/6.5/11.8 | 278/53/65 · 32/40/63 · 226/55/83 | 0.908 · 0.847 · 0.891 | 0.49 · 0.37 · 0.45 |
+| SR-4L8-NS | 26.5/6.0/6.4 · 10.2/4.6/5.1 · 21.9/7.3/10.0 | 264/55/83 · 42/38/58 · 217/55/86 | 0.909 · 0.846 · 0.889 | 0.47 · 0.44 · 0.51 |
+
+| | SR-4L12-NS | SR-4L8-NS |
+|---|---|---|
+| Against W2, seeds 1 / 2 / 3 | better, worse, worse: **partly** | better, better, worse: **partly** |
+| Against B1, seeds 1 / 2 / 3 | better, worse, worse | better, better, worse |
+| Tail ratio to W2, small / medium / large | 0.88 / 0.39 / 1.24 | 0.88 / 0.42 / 1.07 |
+| All-class score against W2 (guard failures) | 0.75 (1) | **0.73 (0)** |
+| All-class score against B1 (guard failures) | 0.74 (1) | 0.72 (0) |
+| Noise bands, small / medium / large | 0.04 / 0.20 / 0.48 | 0.04 / 0.20 / 0.29 |
+
+- **SR-4L8-NS, seed by seed:**
+  - seed 1, better: medium tail 60% shorter, small 7% (band 4%), large 14% shorter, inside
+    its band; every guard holds;
+  - seed 2, better: medium tail 58% shorter; small and large within 2% of W2's. Jain is 0.437
+    against W2's 0.425, so the guard SR-4L12-NS failed here holds. On seed 1 Jain moves by
+    0.02 between runs of one policy;
+  - seed 3, worse: large tail 10.0 h against W2's 7.0 h (42% longer, band 29%), down from
+    SR-4L12-NS's 11.8 h. The same four account013 jobs (20 cores, 25 GB) are the tail. They
+    are promoted at 8.2 h, while 22 promoted medium jobs are also waiting, and start 0.9–3.8 h
+    later (waits 9.1–12.0 h, against 12.3–12.9 h under SR-4L12-NS). Small tail 28% and
+    medium 57% shorter.
+- **No guard fails on any seed** against W2 or B1. Large mean waits are within 12% of W2's
+  (83 / 58 / 86 minutes against 76 / 58 / 77); medium mean waits are 55 / 38 / 55 against
+  W2's 55 / 46 / 92.
+- **Promotions:** 28–114 a run (medium 28–107, large 0–7). Promoted jobs start soon: median
+  0.2–0.4 h, longest 3.8 h (seed 3's large jobs).
+- **Reading:** promoting large jobs at 8 h instead of 12 h keeps SR-4L12-NS's gains for
+  medium jobs, brings the large tail closer to W2's (ratio 1.07 against 1.24) and removes the
+  one guard failure. SR-4L8-NS is the best policy on `R-0405` and the only SR policy with no
+  guard failure, but it is still better than W2 on two seeds of three, not all three: on seed 3
+  four large jobs still wait 9–12 h.
+
 ### 11.10 Outputs
 
 - `config/priority/W1`–`W3` (`.conf`, `.static`, `.qos`); `config/triggers_SR.yaml`;
@@ -2487,7 +2533,7 @@ Seeds 1 / 2 / 3, small / medium / large, with W2 for reference:
 - `evaluation/metrics.py`: the starvation measures. `evaluation/starvation.py` → for the
   initial test `results/phase6/initial.json` (the choice of `W*`, and SR-4 against it), for the
   tests `evaluation/sr_tests.py` → `comparison.json` (the answer for SR-4 and SR-M4, the
-  variants W2-NS and SR-4L12-NS, each and `W*` against B1, and the extras), `days_test.csv`, `accounts_test.json` and
+  variants W2-NS, SR-4L12-NS and SR-4L8-NS, each and `W*` against B1, and the extras), `days_test.csv`, `accounts_test.json` and
   `promotions_test.json`. Every class by account for the initial test is in
   `accounts_initial.json`, with its promotions in `promotions.json`. Figures:
   `evaluation/figures_initial.py` and `evaluation/figures_tests.py`.
