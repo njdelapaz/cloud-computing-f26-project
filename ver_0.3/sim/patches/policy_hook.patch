@@ -1,8 +1,24 @@
+Policy hook for the UB Slurm Simulator (SPEC §7, §11.7), against slurm_simulator commit
+f99a71eb2073266bba3869aa2a0ccd51c58c9bb7.
+
+Copyright (C) 2026 the cloud-computing-f26-project authors. A modification of Slurm, licensed
+like it: GPL version 2 or (at your option) any later version, with Slurm's permission to link
+with OpenSSL. The license is in COPYING next to this file. No warranty.
+
 diff --git a/contribs/sim/sim_conf.c b/contribs/sim/sim_conf.c
-index cf56aa320d..469da5adde 100644
+index cf56aa3..fcb40f6 100644
 --- a/contribs/sim/sim_conf.c
 +++ b/contribs/sim/sim_conf.c
-@@ -36,6 +36,10 @@ int read_sim_conf(void) {
+@@ -1,3 +1,8 @@
++/*
++ * Modified on 2026-11-26 and 2026-12-05 by the cloud-computing-f26-project authors, for the
++ * ver_0.3 policy hook (sim_policy.c). Licensed like Slurm: GPL version 2 or later, with the
++ * OpenSSL exception; see COPYING.
++ */
+ #include "config.h"
+ 
+ #include <pwd.h>
+@@ -36,6 +41,10 @@ int read_sim_conf(void) {
  			{"FirstJobDelay", S_P_DOUBLE },
  			{"CompJobDelay", S_P_DOUBLE },
  			{"TimeLimitDelay", S_P_DOUBLE },
@@ -13,7 +29,7 @@ index cf56aa320d..469da5adde 100644
  			{ NULL } };
  	s_p_hashtbl_t *tbl = NULL;
  	char *conf_path = NULL;
-@@ -47,6 +51,7 @@ int read_sim_conf(void) {
+@@ -47,6 +56,7 @@ int read_sim_conf(void) {
  	double timelimit_delay;
  	double time_start;
  	double time_stop;
@@ -21,7 +37,7 @@ index cf56aa320d..469da5adde 100644
  
  	/* Set initial values */
  	if (slurm_sim_conf == NULL) {
-@@ -58,6 +63,10 @@ int read_sim_conf(void) {
+@@ -58,6 +68,10 @@ int read_sim_conf(void) {
  
  	slurm_sim_conf->shared_memory_name = NULL;
  	slurm_sim_conf->events_file = NULL;
@@ -32,7 +48,7 @@ index cf56aa320d..469da5adde 100644
  
  
  	/* Get the slurmdbd.conf path and validate the file */
-@@ -110,6 +119,12 @@ int read_sim_conf(void) {
+@@ -110,6 +124,12 @@ int read_sim_conf(void) {
  		if (s_p_get_double(&timelimit_delay, "TimeLimitDelay", tbl)) {
  			slurm_sim_conf->timelimit_delay = (int64_t)(timelimit_delay*1.0e6);
  		}
@@ -46,10 +62,19 @@ index cf56aa320d..469da5adde 100644
  		s_p_hashtbl_destroy(tbl);
  	}
 diff --git a/contribs/sim/sim_conf.h b/contribs/sim/sim_conf.h
-index 5603efb2d6..9fabb0cdef 100644
+index 5603efb..89e464b 100644
 --- a/contribs/sim/sim_conf.h
 +++ b/contribs/sim/sim_conf.h
-@@ -26,6 +26,12 @@ typedef struct slurm_sim_conf {
+@@ -1,3 +1,8 @@
++/*
++ * Modified on 2026-11-26 and 2026-12-05 by the cloud-computing-f26-project authors, for the
++ * ver_0.3 policy hook (sim_policy.c). Licensed like Slurm: GPL version 2 or later, with the
++ * OpenSSL exception; see COPYING.
++ */
+ #ifndef _SIM_CONF_H
+ #define _SIM_CONF_H
+ 
+@@ -26,6 +31,12 @@ typedef struct slurm_sim_conf {
  	int64_t    comp_job_delay; /* delay between job is complete and epilog complete, usec*/
  	int64_t    timelimit_delay; /* delay between job reaching timelimit is complete and epilog complete, usec*/
  
@@ -63,10 +88,19 @@ index 5603efb2d6..9fabb0cdef 100644
  
  /* simulator configuration */
 diff --git a/contribs/sim/sim_events.c b/contribs/sim/sim_events.c
-index 6bd53ffe45..65f4e1ab42 100644
+index 6bd53ff..a51bcaf 100644
 --- a/contribs/sim/sim_events.c
 +++ b/contribs/sim/sim_events.c
-@@ -56,6 +56,7 @@ void sim_insert_event2(sim_event_t * event)
+@@ -1,3 +1,8 @@
++/*
++ * Modified on 2026-11-26 and 2026-12-05 by the cloud-computing-f26-project authors, for the
++ * ver_0.3 policy hook (sim_policy.c). Licensed like Slurm: GPL version 2 or later, with the
++ * OpenSSL exception; see COPYING.
++ */
+ #include "slurm/slurm.h"
+ 
+ #include "../../src/common/xmalloc.h"
+@@ -56,6 +61,7 @@ void sim_insert_event2(sim_event_t * event)
          //case SIM_RUN_BACKFILL_SCHEDULER:
  		case SIM_PRIORITY_DECAY:
  		case SIM_SET_DB_INDEX:
@@ -74,7 +108,7 @@ index 6bd53ffe45..65f4e1ab42 100644
              sim_n_cyclic_events++;
              break;
          default:
-@@ -81,6 +82,7 @@ extern sim_event_t * sim_pop_next_event()
+@@ -81,6 +87,7 @@ extern sim_event_t * sim_pop_next_event()
          //case SIM_RUN_BACKFILL_SCHEDULER:
  		case SIM_PRIORITY_DECAY:
  		case SIM_SET_DB_INDEX:
@@ -82,7 +116,7 @@ index 6bd53ffe45..65f4e1ab42 100644
              sim_n_cyclic_events--;
              break;
          default:
-@@ -379,6 +381,10 @@ int sim_insert_event_by_cmdline(char *cmdline) {
+@@ -379,6 +386,10 @@ int sim_insert_event_by_cmdline(char *cmdline) {
  			++iarg;
  			if(xstrcmp(event_argv[iarg], "submit_batch_job")==0) {
  				event->type = SIM_SUBMIT_BATCH_JOB;
@@ -93,7 +127,7 @@ index 6bd53ffe45..65f4e1ab42 100644
  			}
  		}
  	}
-@@ -410,6 +416,18 @@ int sim_insert_event_by_cmdline(char *cmdline) {
+@@ -410,6 +421,18 @@ int sim_insert_event_by_cmdline(char *cmdline) {
  	// parse event details
  	if(event->type == SIM_SUBMIT_BATCH_JOB) {
  		event->payload = sim_submit_batch_job_get_payload(event_details);
@@ -113,10 +147,19 @@ index 6bd53ffe45..65f4e1ab42 100644
  
  	//xfree(event_details);
 diff --git a/contribs/sim/sim_events.h b/contribs/sim/sim_events.h
-index 6d6440413f..af5e31e64e 100644
+index 6d64404..11e1272 100644
 --- a/contribs/sim/sim_events.h
 +++ b/contribs/sim/sim_events.h
-@@ -18,6 +18,9 @@ typedef enum {
+@@ -1,3 +1,8 @@
++/*
++ * Modified on 2026-11-26 and 2026-12-05 by the cloud-computing-f26-project authors, for the
++ * ver_0.3 policy hook (sim_policy.c). Licensed like Slurm: GPL version 2 or later, with the
++ * OpenSSL exception; see COPYING.
++ */
+ #ifndef _SIM_EVENTS_H
+ #define _SIM_EVENTS_H
+ 
+@@ -18,6 +23,9 @@ typedef enum {
  	SIM_ACCOUNTING_UPDATE,
  	SIM_PRIORITY_DECAY,
  	SIM_SET_DB_INDEX,
@@ -128,10 +171,15 @@ index 6d6440413f..af5e31e64e 100644
  typedef struct sim_event_submit_batch_job {
 diff --git a/contribs/sim/sim_policy.c b/contribs/sim/sim_policy.c
 new file mode 100644
-index 0000000000..a01292303f
+index 0000000..e8c3961
 --- /dev/null
 +++ b/contribs/sim/sim_policy.c
-@@ -0,0 +1,524 @@
+@@ -0,0 +1,529 @@
++/*
++ * Copyright (C) 2026 the cloud-computing-f26-project authors. Written 2026-11-26, changed
++ * 2026-12-05. Not part of Slurm, but licensed like it: GPL version 2 or (at your option) any
++ * later version, with Slurm's permission to link with OpenSSL; see COPYING. No warranty.
++ */
 +/*
 + * ver_0.3 policy hook (SPEC §7): a periodic policy tick and an in-place switch of the
 + * priority configuration (PriorityWeight* values and the size-QOS priorities).
@@ -657,10 +705,19 @@ index 0000000000..a01292303f
 +	}
 +}
 diff --git a/contribs/sim/slurmctld_controller.c b/contribs/sim/slurmctld_controller.c
-index 7fdd5867ea..4e184d7707 100644
+index 7fdd586..4c6d67f 100644
 --- a/contribs/sim/slurmctld_controller.c
 +++ b/contribs/sim/slurmctld_controller.c
-@@ -29,6 +29,7 @@ extern void sim_slurmctld_event_main_loop();
+@@ -1,3 +1,8 @@
++/*
++ * Modified on 2026-11-26 and 2026-12-05 by the cloud-computing-f26-project authors, for the
++ * ver_0.3 policy hook (sim_policy.c). Licensed like Slurm: GPL version 2 or later, with the
++ * OpenSSL exception; see COPYING.
++ */
+ /*
+  * this source wrap slurmctld/controller.c during slurmctld building
+  * contains main simulated event loop
+@@ -29,6 +34,7 @@ extern void sim_slurmctld_event_main_loop();
  #include "../../contribs/sim/sim.h"
  #include "../../contribs/sim/slurmctld_sim.h"
  #include "../../contribs/sim/sim_comm.h"
@@ -668,7 +725,7 @@ index 7fdd5867ea..4e184d7707 100644
  
  #include <inttypes.h>
  #include <signal.h>
-@@ -416,6 +417,7 @@ int _event_ended(slurm_sim_rt_event_t event_type, const char *s_event_type, cons
+@@ -416,6 +422,7 @@ int _event_ended(slurm_sim_rt_event_t event_type, const char *s_event_type, cons
  
  void sim_events_first_loop()
  {
@@ -676,7 +733,7 @@ index 7fdd5867ea..4e184d7707 100644
  	//time_t start_time;
  	//int jobs_submit_count=0;
  
-@@ -507,6 +509,7 @@ int64_t sim_events_loop()
+@@ -507,6 +514,7 @@ int64_t sim_events_loop()
  				break;
  			case SIM_SUBMIT_BATCH_JOB:
  				event_started(SUBMIT_JOB_SSIM_RT_EVENT);
@@ -684,7 +741,7 @@ index 7fdd5867ea..4e184d7707 100644
  				submit_job((sim_event_submit_batch_job_t*)event->payload);
  				event_ended(SUBMIT_JOB_SSIM_RT_EVENT);
  				break;
-@@ -540,6 +543,19 @@ int64_t sim_events_loop()
+@@ -540,6 +548,19 @@ int64_t sim_events_loop()
  				}
  				sim_insert_event(event->when + 5*USEC_IN_SEC, SIM_SET_DB_INDEX,NULL);
  				break;

@@ -112,13 +112,16 @@ The folder is mounted into each container, so none of these needs a new image. O
   back. Giving the run's command again fixes it, or:
   `docker run --rm -v "$PWD":/work --entrypoint chown slurmsim:v03 -R --reference=/work/sim /work/results`
 
-## Sources
+## Sources and licenses
 
-- **Simulator:** the UB Slurm Simulator, <https://github.com/ubccr-slurm-simulator>:
-  `slurm_simulator` (Slurm 23.11, GPL-2.0-or-later) and `slurm_sim_tools`, which states no
-  license. The package downloads both. `sim/patches/policy_hook.patch` is this project's change
-  to the first. The saved image contains both sources, so check `slurm_sim_tools`' terms before
-  publishing that image.
-- **Workload:** derived from the IN2P3 Computing Center 2024 workload dataset (Cochard & Simon,
-  arXiv:2606.05914), whose accounts and users are anonymized. Check its terms before
-  republishing the workloads.
+`NOTICE.md` has the full terms.
+
+- **Job trace:** the workloads are adapted from the CC-IN2P3 2024 Workload Dataset (Guillaume
+  Cochard and Bertrand Simon, <https://doi.org/10.5281/zenodo.18668107>), licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Keep this credit if you pass them
+  on. The jobs were filtered, thinned to 1 in 28 and converted to simulator events.
+- **Simulator:** the UB Slurm Simulator, <https://github.com/ubccr-slurm-simulator>, which
+  `setup.sh` downloads. `slurm_simulator` is Slurm 23.11, under the GPL version 2 or later, and
+  so is this project's patch to it, `sim/patches/policy_hook.patch`.
+- **The image:** it contains a copy of `slurm_sim_tools`, which states no license. Do not
+  publish the image without its authors' permission.

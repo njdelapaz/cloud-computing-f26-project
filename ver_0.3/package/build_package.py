@@ -30,7 +30,7 @@ WORKLOADS = ["R-0405-s1", "R-0405-s2", "R-0405-s3"]
 
 FILES = [                                       # globs, at the same paths in the package
     # the simulator image
-    "sim/Dockerfile", "sim/Dockerfile.dockerignore", "sim/entrypoint.sh", "sim/patches/*.patch",
+    "sim/Dockerfile", "sim/Dockerfile.dockerignore", "sim/entrypoint.sh", "sim/patches/*",
     # prepare, run and check a simulation
     "sim/__init__.py", "sim/batch.py", "sim/prepare_run.py", "sim/cluster.py", "sim/check_run.py",
     "sim/run_sim.sh", "sim/etc/*.in",
@@ -39,6 +39,8 @@ FILES = [                                       # globs, at the same paths in th
     "controller/summarize.py",
     # metrics of finished runs
     "evaluation/__init__.py", "evaluation/metrics.py", "sim/runstats.py",
+    # credits and licenses
+    "NOTICE.md",
     # settings
     "config/clusters.yaml", "config/weights.yaml", "config/priority/[!.]*",
     "config/triggers_SR.yaml", "config/triggers_SR_M4.yaml", CONFIG,

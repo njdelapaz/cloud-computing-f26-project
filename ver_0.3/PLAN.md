@@ -671,6 +671,8 @@ accounted for and `results/phase6/metrics_R0405.csv` is committed.
   third-party sources are downloaded at their pinned commits during setup; the image the
   results came from can be shipped beside it (`--with-image`).
 - Runs work whatever the host user's ID (`sim/entrypoint.sh`, `sim/run_sim.sh`, `sim/batch.py`).
+- `NOTICE.md`: credit for the job trace (CC BY 4.0) and the simulator's licenses; GPL notices on
+  the Slurm patch.
 
 **Done when:** an unpacked package sets itself up and passes its quick test, as the usual user
 ID, another ID and root; and the code is committed.

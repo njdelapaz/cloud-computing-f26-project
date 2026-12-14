@@ -105,7 +105,7 @@ Include priority_weights.conf      # PriorityWeight{Age,QOS,Fairshare,JobSize,TR
 `dataset/01.tsv` … `06.tsv`: one file per month, from 2024-01-01 to 2024-06-30. There are
 23,539,150 jobs in about 3.1 GB of tab-separated text with a header row. The files are the
 first half of the public IN2P3 Computing Center 2024 workload dataset (Cochard & Simon,
-arXiv:2606.05914), which documents the fields. Each monthly file holds the jobs that *ended*
+arXiv:2606.05914; doi:10.5281/zenodo.18668107, CC BY 4.0, see `NOTICE.md`), which documents the fields. Each monthly file holds the jobs that *ended*
 that month, cut at local (Europe/Paris) midnight. Timestamps are epoch seconds.
 
 | Column | Meaning | Use |

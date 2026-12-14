@@ -11,7 +11,7 @@ Everything here runs from `ver_0.3/`.
 | Slurm version (from `slurmctld.log`) | `23.11.0-0rc1` (the branch name says 23-02; the binary reports 23.11.0rc1) |
 | Image | `slurmsim:v03`, rebuilt in task 6.3 (2026-12-06) with the promotion additions to the hook, id `sha256:25e10d45447a…`. Earlier builds are kept: `slurmsim:v03-phase5` (`sha256:e74713c5ab32…`, Phases 3–5 and the replay checks of 2026-12-05) and `slurmsim:v03-phase2` (`sha256:03f8899bf9eb…`, the hook of task 2.4). The Phase 1 runs used `sha256:daeb30c6…`, the same build without the patch |
 | Image contents | Ubuntu 22.04, MariaDB, Python 3.10 with the `slurmsim` runner, Slurm built with `--enable-simulator` |
-| Patch | `sim/patches/policy_hook.patch` (policy hook, SPEC §7), applied to the pinned source during the build |
+| Patch | `sim/patches/policy_hook.patch` (policy hook, SPEC §7), applied to the pinned source during the build. License notices were added on 2026-12-13, after the image was built: comments only, the code is the same |
 
 Fetch the sources (gitignored) and build the image:
 

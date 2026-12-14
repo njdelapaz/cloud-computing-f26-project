@@ -13,6 +13,10 @@ different clusters and workloads and answer different questions; they are not co
 each other (requested). All paths are relative to `ver_0.3/`, and the codes are explained in
 §10.
 
+The workloads are adapted from the CC-IN2P3 2024 Workload Dataset (Cochard & Simon,
+[doi:10.5281/zenodo.18668107](https://doi.org/10.5281/zenodo.18668107)), licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [NOTICE.md](NOTICE.md) lists the changes.
+
 **Status, 2026-12-07.** Complete.
 - **Boosts:** the setup chose a setting, the tests judged it on new months, and the answer is
   **no** (§4.3, SPEC §10.6).

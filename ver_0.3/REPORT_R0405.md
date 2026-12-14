@@ -7,6 +7,10 @@ Seven policies are compared with B1, the cluster's base priority setting, on one
 each other. All paths are relative to `ver_0.3/`. The full design is in SPEC §11, and the wider
 Phase 6 report is in [REPORT.md](REPORT.md) §5.
 
+The workloads are adapted from the CC-IN2P3 2024 Workload Dataset (Cochard & Simon,
+[doi:10.5281/zenodo.18668107](https://doi.org/10.5281/zenodo.18668107)), licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); [NOTICE.md](NOTICE.md) lists the changes.
+
 ## Answer
 
 **No policy improves starvation on every seed.** By the rule below, a policy improves

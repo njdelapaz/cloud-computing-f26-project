@@ -74,4 +74,6 @@ def test_package_is_complete_and_repeatable(tmp_path):
         names = tar.getnames()
         assert len(names) == n and all(x.startswith(f"{bp.TOP}/") for x in names)
         assert tar.getmember(f"{bp.TOP}/setup.sh").mode == 0o755
+        # the trace's credit (CC BY 4.0) and the patch's license (GPL) go with them
+        assert {f"{bp.TOP}/NOTICE.md", f"{bp.TOP}/sim/patches/COPYING"} <= set(names)
         assert tar.getmember(f"{bp.TOP}/sim/run_sim.sh").mode == 0o755
