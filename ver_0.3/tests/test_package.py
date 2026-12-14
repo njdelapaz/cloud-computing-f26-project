@@ -1,5 +1,6 @@
-"""The package for other machines (package/build_package.py, PLAN 6.11)."""
+"""The package for other machines (package/build_package.py in the repository's top folder, PLAN 6.11)."""
 import ast
+import importlib.util
 import re
 import tarfile
 from pathlib import Path
@@ -7,9 +8,10 @@ from pathlib import Path
 import pytest
 import yaml
 
-from package import build_package as bp
-
 ROOT = Path(__file__).resolve().parents[1]
+_spec = importlib.util.spec_from_file_location("build_package", ROOT.parent / "package" / "build_package.py")
+bp = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(bp)
 LOCAL = ("sim", "controller", "workloads", "evaluation")
 PIP = {"numpy", "pandas", "yaml", "pyarrow"}
 
@@ -42,7 +44,7 @@ def test_every_packaged_module_finds_its_imports_in_the_package():
 
 def test_every_policy_has_its_settings_in_the_package():
     files = packaged()
-    for cfg in (ROOT / bp.CONFIG, ROOT / "package/smoke.yaml"):
+    for cfg in (ROOT / bp.CONFIG, bp.HERE / "smoke.yaml"):
         for name, pol in yaml.safe_load(cfg.read_text())["policies"].items():
             assert f"config/priority/{pol['priority']}.conf" in files, name
             if pol["kind"] == "adaptive":
@@ -50,7 +52,7 @@ def test_every_policy_has_its_settings_in_the_package():
 
 
 def test_setup_uses_the_commits_the_simulator_notes_pin():
-    notes, setup = (ROOT / "sim/README.md").read_text(), (ROOT / "package/setup.sh").read_text()
+    notes, setup = (ROOT / "sim/README.md").read_text(), (bp.HERE / "setup.sh").read_text()
     for repo in ("slurm_simulator", "slurm_sim_tools"):
         commit = re.search(rf"fetch {repo} ([0-9a-f]{{40}})", setup).group(1)
         assert f"git -C third_party/{repo} checkout {commit}" in notes

@@ -666,7 +666,8 @@ accounted for and `results/phase6/metrics_R0405.csv` is committed.
 **Done when:** the report and figure are committed.
 
 ### 6.11 Package for other machines (requested 2026-12-13)
-- `package/build_package.py` → `dist/slurmsim-R0405-<commit>.tar.gz`: the code, settings and
+- `package/build_package.py`, in the repository's top folder (moved there 2026-12-13, requested)
+  → `ver_0.3/dist/slurmsim-R0405-<commit>.tar.gz`: the code, settings and
   built workloads the `R-0405` runs need, with `setup.sh`, a quick test and a README. The two
   third-party sources are downloaded at their pinned commits during setup; the image the
   results came from can be shipped beside it (`--with-image`).

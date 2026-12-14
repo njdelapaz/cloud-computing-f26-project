@@ -1,14 +1,15 @@
 """Build the package that runs the R-0405 simulations on another machine (PLAN 6.11).
 
-Usage: .venv/bin/python -m package.build_package [--with-image] [--out dist]
+Usage, from ver_0.3/: .venv/bin/python ../package/build_package.py [--with-image] [--out DIR]
 
-Writes dist/slurmsim-R0405-<commit>.tar.gz: the files below, the built R-0405 workloads, a
+The code and workloads come from ver_0.3/; this folder adds the files a package has at its top.
+Writes ver_0.3/dist/slurmsim-R0405-<commit>.tar.gz: the files below, the built R-0405 workloads, a
 36-job smoke workload, and package/'s README.md, setup.sh and requirements.txt at the top.
 The two third-party sources are not in it: setup.sh downloads them at their pinned commits.
 --with-image also saves the simulator image the results came from, which a machine can load
-instead of building its own (dist/slurmsim-v03-image.tar.gz, about 0.7 GB).
+instead of building its own (ver_0.3/dist/slurmsim-v03-image.tar.gz, about 0.7 GB).
 
-tests/test_package.py checks that FILES covers everything the packaged commands import.
+ver_0.3/tests/test_package.py checks that FILES covers everything the packaged commands import.
 """
 from __future__ import annotations
 
@@ -21,8 +22,8 @@ import subprocess
 import tarfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-HERE = ROOT / "package"
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent / "ver_0.3"
 TOP = "slurmsim-R0405"
 IMAGE = "slurmsim:v03"
 CONFIG = "config/evaluation_sr_test_R0405.yaml"
@@ -84,8 +85,8 @@ def git(*args: str) -> str:
 
 
 def version() -> str:
-    """The commit, with -dirty when anything in this folder differs from it."""
-    return git("rev-parse", "--short", "HEAD") + ("-dirty" if git("status", "--porcelain", "--", ".") else "")
+    """The commit, with -dirty when anything in ver_0.3/ or this folder differs from it."""
+    return git("rev-parse", "--short", "HEAD") + ("-dirty" if git("status", "--porcelain", "--", ".", str(HERE)) else "")
 
 
 def write_package(path: Path, ver: str, mtime: int) -> int:
