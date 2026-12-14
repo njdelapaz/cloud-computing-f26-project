@@ -1,0 +1,130 @@
+{
+ "R-0303-s1": {
+  "promoted": 489,
+  "promoted_measured": 168,
+  "per_measured_day": 84.0,
+  "by_class": {
+   "small": 361,
+   "large": 78,
+   "medium": 50
+  },
+  "by_account": {
+   "account026": 264,
+   "account065": 62,
+   "account098": 54,
+   "account085": 51,
+   "account017": 23,
+   "account097": 11,
+   "account079": 10,
+   "account033": 9,
+   "account077": 3,
+   "account013": 1,
+   "account029": 1
+  },
+  "measured_by_class": {
+   "small": 92,
+   "large": 65,
+   "medium": 11
+  },
+  "measured_by_account": {
+   "account098": 54,
+   "account085": 51,
+   "account026": 24,
+   "account097": 11,
+   "account017": 10,
+   "account079": 10,
+   "account033": 3,
+   "account077": 3,
+   "account065": 1,
+   "account013": 1
+  },
+  "waited_at_promotion_h_median": 4.081944444444445,
+  "promotion_to_start_h": {
+   "median": 1.9847222222222223,
+   "p90": 6.265444444444444,
+   "max": 11.321666666666667
+  },
+  "held_a_planned_start": 320,
+  "started_by_planned_start": 320
+ },
+ "R-0303-s2": {
+  "promoted": 116,
+  "promoted_measured": 61,
+  "per_measured_day": 30.5,
+  "by_class": {
+   "large": 70,
+   "medium": 32,
+   "small": 14
+  },
+  "by_account": {
+   "account065": 43,
+   "account098": 34,
+   "account017": 31,
+   "account021": 5,
+   "account001": 1,
+   "account033": 1,
+   "account079": 1
+  },
+  "measured_by_class": {
+   "large": 57,
+   "medium": 3,
+   "small": 1
+  },
+  "measured_by_account": {
+   "account098": 34,
+   "account017": 18,
+   "account021": 5,
+   "account065": 2,
+   "account033": 1,
+   "account079": 1
+  },
+  "waited_at_promotion_h_median": 4.065833333333333,
+  "promotion_to_start_h": {
+   "median": 7.075,
+   "p90": 11.829305555555557,
+   "max": 46.890277777777776
+  },
+  "held_a_planned_start": 109,
+  "started_by_planned_start": 109
+ },
+ "R-0303-s3": {
+  "promoted": 299,
+  "promoted_measured": 65,
+  "per_measured_day": 32.5,
+  "by_class": {
+   "small": 212,
+   "large": 64,
+   "medium": 23
+  },
+  "by_account": {
+   "account085": 116,
+   "account026": 77,
+   "account098": 42,
+   "account065": 27,
+   "account017": 19,
+   "account079": 10,
+   "account001": 4,
+   "account021": 3,
+   "account033": 1
+  },
+  "measured_by_class": {
+   "large": 54,
+   "medium": 11
+  },
+  "measured_by_account": {
+   "account098": 42,
+   "account079": 10,
+   "account017": 9,
+   "account021": 3,
+   "account065": 1
+  },
+  "waited_at_promotion_h_median": 4.071111111111111,
+  "promotion_to_start_h": {
+   "median": 0.495,
+   "p90": 3.4651111111111104,
+   "max": 28.982222222222223
+  },
+  "held_a_planned_start": 195,
+  "started_by_planned_start": 195
+ }
+}

@@ -9,9 +9,9 @@ Everything here runs from `ver_0.3/`.
 | `third_party/slurm_simulator` | branch `slurm-23-02-sim`, commit `f99a71eb2073266bba3869aa2a0ccd51c58c9bb7` |
 | `third_party/slurm_sim_tools` | branch `v3.0-branch`, commit `21ba58d5b88b2a208a4b2db8b2b31c86d41a3847` |
 | Slurm version (from `slurmctld.log`) | `23.11.0-0rc1` (the branch name says 23-02; the binary reports 23.11.0rc1) |
-| Image | `slurmsim:v03`, id `sha256:03f8899bf9eb4f6c11aa5b40cd08ded2e2e4b61bcd89288e5c55f51643a592aa` (with the policy hook, since task 2.4; the Phase 1 runs used `sha256:daeb30c6…`, the same build without the patch) |
+| Image | `slurmsim:v03`, rebuilt in task 6.3 (2026-12-06) with the promotion additions to the hook, id `sha256:25e10d45447a…`. Earlier builds are kept: `slurmsim:v03-phase5` (`sha256:e74713c5ab32…`, Phases 3–5 and the replay checks of 2026-12-05) and `slurmsim:v03-phase2` (`sha256:03f8899bf9eb…`, the hook of task 2.4). The Phase 1 runs used `sha256:daeb30c6…`, the same build without the patch |
 | Image contents | Ubuntu 22.04, MariaDB, Python 3.10 with the `slurmsim` runner, Slurm built with `--enable-simulator` |
-| Patch | `sim/patches/policy_hook.patch` (policy hook, SPEC §7), applied to the pinned source during the build |
+| Patch | `sim/patches/policy_hook.patch` (policy hook, SPEC §7), applied to the pinned source during the build. License notices were added on 2026-12-13, after the image was built: comments only, the code is the same |
 
 Fetch the sources (gitignored) and build the image:
 
@@ -48,6 +48,12 @@ docker build -f sim/Dockerfile -t slurmsim:v03 .
    The runner's outputs go to `RUN_DIR/out/`: `slurm_acct.out` (sacct), `slurmctld.log`,
    `jobcomp.log` and others. Its console output goes to `RUN_DIR/run.log`.
 
+   The container starts with `sim/entrypoint.sh` from this folder, not the copy in the image
+   (2026-12-13). The simulator runs as `slurm`, ID 1000 in the image and in each run's
+   `users.sim`; Slurm needs the two to agree. When the run folder belongs to another ID, the
+   entrypoint hands it to `slurm` for the run and gives it back afterwards. On a host whose user
+   is ID 1000, nothing changes.
+
 3. **Check that every job ran as specified**:
 
    ```bash
@@ -64,6 +70,11 @@ docker build -f sim/Dockerfile -t slurmsim:v03 .
   ```
 
 - `accounts.txt`: one `account<TAB>user` association per line.
+
+## Running on another machine
+
+`.venv/bin/python -m package.build_package` writes a package with everything the `R-0405` runs
+need, a setup script and instructions (`package/README.md`; PLAN 6.11).
 
 ## Smoke test (task 1.2)
 
@@ -109,6 +120,13 @@ this simulator unless the RPC thread is re-enabled.
 - a count of every submitted job by its `-q` QOS, kept for the arrivals signal (SPEC §8.3,
   task 3.3), since finished jobs leave the job list after `MinJobAge`;
 - a `-dt <s> -e set_priority_config | <id>` event, for fixed-time switches;
+- for selective reservations (SPEC §11.7, task 6.3): each waiting job's `priority` and
+  `planned_start` in `state.json` (`planned_start` is the start time backfill set when it
+  reserved for the job, 0 when none); a `"priorities": {"<job id>": <priority>}` map in
+  `decision.json`, set directly on each listed job that is still pending (as `scontrol update
+  JobId=.. Priority=..`, so multifactor leaves it fixed) and logged per tick as `priorities
+  asked=.. set=.. skipped=..`; and a `-dt <s> -e set_job_priority | <job id> <priority>` event
+  that does the same for one job at a fixed time;
 - an apply step. It validates `policy/configs/<id>.{conf,qos}`, sets the QOS priorities
   through the accounting manager, sets the `PriorityWeight*` values and reloads the priority
   plugin, then recomputes every waiting job's priority at once.
@@ -232,6 +250,8 @@ way (3-5 s), and a job meant to run to its time limit can be killed a few second
 | `sim/priority_log.py` | Parser for the priority debug log (hourly queue snapshots) |
 | `.venv/bin/python -m controller.calibrate RUN_DIR` | Task 2.2: trigger percentiles from a neutral (C0) run, written to `config/triggers.yaml` |
 | `.venv/bin/python -m sim.apply_test` | Task 2.5: scheduled switches and failure handling of the policy hook |
+| `.venv/bin/python -m sim.phase6_checks {apply,hookoff,sr}` | Task 6.3: a scheduled promotion, the rebuilt image with the hook off against the previous one, and a whole replay run under SR-4 |
+| `.venv/bin/python -m sim.replay_check` | A replay workload under B1 on its own cluster: run check, node capacities, waits against the trace's |
 | `.venv/bin/python -m controller.summarize RUN_DIR` | Task 2.6: adaptive-run checks (ticks logged, switches applied, replay, run check) and switch statistics |
 | `python3 -m controller.replay POLICY_DIR` | Re-run the policy over a run's `controller.jsonl` and compare decisions |
 

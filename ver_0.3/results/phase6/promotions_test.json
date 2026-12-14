@@ -1,0 +1,667 @@
+{
+ "SR-4L12": {
+  "R-0405-s1": {
+   "promoted": 384,
+   "promoted_measured": 303,
+   "per_measured_day": 43.3,
+   "by_class": {
+    "medium": 355,
+    "large": 29
+   },
+   "by_account": {
+    "account067": 128,
+    "account065": 106,
+    "account069": 83,
+    "account079": 31,
+    "account058": 9,
+    "account013": 7,
+    "account021": 5,
+    "account033": 4,
+    "account042": 3,
+    "account037": 2,
+    "account041": 2,
+    "account043": 2,
+    "account017": 1,
+    "account010": 1
+   },
+   "measured_by_class": {
+    "medium": 275,
+    "large": 28
+   },
+   "measured_by_account": {
+    "account067": 110,
+    "account065": 77,
+    "account069": 76,
+    "account079": 9,
+    "account058": 9,
+    "account013": 7,
+    "account021": 5,
+    "account033": 4,
+    "account042": 3,
+    "account043": 2,
+    "account010": 1
+   },
+   "waited_at_promotion_h_median": 4.069027777777778,
+   "promotion_to_start_h": {
+    "median": 0.6286111111111111,
+    "p90": 1.6566944444444445,
+    "max": 6.204166666666667
+   },
+   "held_a_planned_start": 321,
+   "started_by_planned_start": 321,
+   "class": {
+    "large": {
+     "promoted": 29,
+     "waited_at_promotion_h_median": 12.073611111111111,
+     "promotion_to_start_h": {
+      "median": 2.078333333333333,
+      "p90": 3.496111111111111,
+      "max": 6.204166666666667
+     },
+     "started_by_planned_start": 26
+    },
+    "medium": {
+     "promoted": 355,
+     "waited_at_promotion_h_median": 4.059722222222222,
+     "promotion_to_start_h": {
+      "median": 0.6258333333333334,
+      "p90": 1.4287222222222231,
+      "max": 3.6444444444444444
+     },
+     "started_by_planned_start": 295
+    }
+   }
+  },
+  "R-0405-s2": {
+   "promoted": 151,
+   "promoted_measured": 123,
+   "per_measured_day": 17.6,
+   "by_class": {
+    "medium": 144,
+    "large": 7
+   },
+   "by_account": {
+    "account067": 67,
+    "account065": 43,
+    "account069": 20,
+    "account079": 4,
+    "account076": 3,
+    "account085": 3,
+    "account058": 3,
+    "account037": 2,
+    "account100": 2,
+    "account010": 2,
+    "account042": 1,
+    "account021": 1
+   },
+   "measured_by_class": {
+    "medium": 116,
+    "large": 7
+   },
+   "measured_by_account": {
+    "account067": 45,
+    "account065": 43,
+    "account069": 19,
+    "account079": 4,
+    "account076": 3,
+    "account058": 3,
+    "account100": 2,
+    "account010": 2,
+    "account042": 1,
+    "account021": 1
+   },
+   "waited_at_promotion_h_median": 4.054722222222222,
+   "promotion_to_start_h": {
+    "median": 0.4741666666666667,
+    "p90": 1.0319444444444446,
+    "max": 3.0322222222222224
+   },
+   "held_a_planned_start": 116,
+   "started_by_planned_start": 116,
+   "class": {
+    "large": {
+     "promoted": 7,
+     "waited_at_promotion_h_median": 12.054444444444444,
+     "promotion_to_start_h": {
+      "median": 1.0841666666666667,
+      "p90": 2.7582222222222224,
+      "max": 3.0322222222222224
+     },
+     "started_by_planned_start": 6
+    },
+    "medium": {
+     "promoted": 144,
+     "waited_at_promotion_h_median": 4.053750000000001,
+     "promotion_to_start_h": {
+      "median": 0.47375,
+      "p90": 0.9587500000000002,
+      "max": 1.6775
+     },
+     "started_by_planned_start": 110
+    }
+   }
+  },
+  "R-0405-s3": {
+   "promoted": 555,
+   "promoted_measured": 296,
+   "per_measured_day": 42.3,
+   "by_class": {
+    "medium": 330,
+    "large": 225
+   },
+   "by_account": {
+    "account043": 185,
+    "account067": 131,
+    "account065": 95,
+    "account069": 78,
+    "account079": 19,
+    "account058": 13,
+    "account013": 11,
+    "account021": 9,
+    "account042": 8,
+    "account017": 3,
+    "account033": 3
+   },
+   "measured_by_class": {
+    "medium": 259,
+    "large": 37
+   },
+   "measured_by_account": {
+    "account067": 94,
+    "account069": 75,
+    "account065": 74,
+    "account058": 13,
+    "account013": 11,
+    "account079": 9,
+    "account021": 9,
+    "account042": 8,
+    "account033": 3
+   },
+   "waited_at_promotion_h_median": 4.111666666666666,
+   "promotion_to_start_h": {
+    "median": 1.0619444444444444,
+    "p90": 1.541166666666667,
+    "max": 9.275555555555556
+   },
+   "held_a_planned_start": 491,
+   "started_by_planned_start": 491,
+   "class": {
+    "large": {
+     "promoted": 225,
+     "waited_at_promotion_h_median": 12.068055555555556,
+     "promotion_to_start_h": {
+      "median": 1.1480555555555556,
+      "p90": 1.9457777777777772,
+      "max": 9.275555555555556
+     },
+     "started_by_planned_start": 204
+    },
+    "medium": {
+     "promoted": 330,
+     "waited_at_promotion_h_median": 4.055555555555555,
+     "promotion_to_start_h": {
+      "median": 0.6066666666666667,
+      "p90": 1.5133333333333334,
+      "max": 3.9955555555555557
+     },
+     "started_by_planned_start": 287
+    }
+   }
+  }
+ },
+ "SR-M4": {
+  "R-0405-s1": {
+   "promoted": 342,
+   "promoted_measured": 285,
+   "per_measured_day": 40.7,
+   "by_class": {
+    "medium": 342
+   },
+   "by_account": {
+    "account067": 129,
+    "account065": 88,
+    "account069": 81,
+    "account079": 32,
+    "account100": 3,
+    "account021": 3,
+    "account043": 2,
+    "account076": 2,
+    "account037": 1,
+    "account033": 1
+   },
+   "measured_by_class": {
+    "medium": 285
+   },
+   "measured_by_account": {
+    "account067": 118,
+    "account069": 80,
+    "account065": 67,
+    "account079": 12,
+    "account021": 3,
+    "account076": 2,
+    "account043": 2,
+    "account033": 1
+   },
+   "waited_at_promotion_h_median": 4.061944444444444,
+   "promotion_to_start_h": {
+    "median": 0.5865277777777778,
+    "p90": 1.3330277777777781,
+    "max": 6.166944444444445
+   },
+   "held_a_planned_start": 300,
+   "started_by_planned_start": 300,
+   "class": {
+    "medium": {
+     "promoted": 342,
+     "waited_at_promotion_h_median": 4.061944444444444,
+     "promotion_to_start_h": {
+      "median": 0.5865277777777778,
+      "p90": 1.3330277777777781,
+      "max": 6.166944444444445
+     },
+     "started_by_planned_start": 300
+    }
+   }
+  },
+  "R-0405-s2": {
+   "promoted": 122,
+   "promoted_measured": 99,
+   "per_measured_day": 14.1,
+   "by_class": {
+    "medium": 122
+   },
+   "by_account": {
+    "account067": 54,
+    "account065": 46,
+    "account069": 13,
+    "account085": 3,
+    "account037": 3,
+    "account079": 3
+   },
+   "measured_by_class": {
+    "medium": 99
+   },
+   "measured_by_account": {
+    "account065": 46,
+    "account067": 38,
+    "account069": 12,
+    "account079": 3
+   },
+   "waited_at_promotion_h_median": 4.052361111111111,
+   "promotion_to_start_h": {
+    "median": 0.5134722222222222,
+    "p90": 0.9741666666666667,
+    "max": 3.6633333333333336
+   },
+   "held_a_planned_start": 103,
+   "started_by_planned_start": 103,
+   "class": {
+    "medium": {
+     "promoted": 122,
+     "waited_at_promotion_h_median": 4.052361111111111,
+     "promotion_to_start_h": {
+      "median": 0.5134722222222222,
+      "p90": 0.9741666666666667,
+      "max": 3.6633333333333336
+     },
+     "started_by_planned_start": 103
+    }
+   }
+  },
+  "R-0405-s3": {
+   "promoted": 207,
+   "promoted_measured": 156,
+   "per_measured_day": 22.3,
+   "by_class": {
+    "medium": 207
+   },
+   "by_account": {
+    "account067": 77,
+    "account065": 74,
+    "account069": 31,
+    "account079": 20,
+    "account030": 3,
+    "account033": 1,
+    "account013": 1
+   },
+   "measured_by_class": {
+    "medium": 156
+   },
+   "measured_by_account": {
+    "account067": 59,
+    "account065": 55,
+    "account069": 28,
+    "account079": 9,
+    "account030": 3,
+    "account033": 1,
+    "account013": 1
+   },
+   "waited_at_promotion_h_median": 4.059166666666667,
+   "promotion_to_start_h": {
+    "median": 0.5152777777777777,
+    "p90": 1.3810000000000002,
+    "max": 3.605277777777778
+   },
+   "held_a_planned_start": 166,
+   "started_by_planned_start": 166,
+   "class": {
+    "medium": {
+     "promoted": 207,
+     "waited_at_promotion_h_median": 4.059166666666667,
+     "promotion_to_start_h": {
+      "median": 0.5152777777777777,
+      "p90": 1.3810000000000002,
+      "max": 3.605277777777778
+     },
+     "started_by_planned_start": 166
+    }
+   }
+  }
+ },
+ "SR-4L12-NS": {
+  "R-0405-s1": {
+   "promoted": 60,
+   "promoted_measured": 41,
+   "per_measured_day": 5.9,
+   "by_class": {
+    "medium": 60
+   },
+   "by_account": {
+    "account065": 39,
+    "account067": 8,
+    "account069": 6,
+    "account037": 4,
+    "account079": 2,
+    "account085": 1
+   },
+   "measured_by_class": {
+    "medium": 41
+   },
+   "measured_by_account": {
+    "account065": 30,
+    "account067": 8,
+    "account069": 2,
+    "account085": 1
+   },
+   "waited_at_promotion_h_median": 4.079444444444444,
+   "promotion_to_start_h": {
+    "median": 0.14666666666666667,
+    "p90": 1.1765277777777778,
+    "max": 1.6141666666666667
+   },
+   "held_a_planned_start": 59,
+   "started_by_planned_start": 59,
+   "class": {
+    "medium": {
+     "promoted": 60,
+     "waited_at_promotion_h_median": 4.079444444444444,
+     "promotion_to_start_h": {
+      "median": 0.14666666666666667,
+      "p90": 1.1765277777777778,
+      "max": 1.6141666666666667
+     },
+     "started_by_planned_start": 59
+    }
+   }
+  },
+  "R-0405-s2": {
+   "promoted": 43,
+   "promoted_measured": 40,
+   "per_measured_day": 5.7,
+   "by_class": {
+    "medium": 43
+   },
+   "by_account": {
+    "account065": 17,
+    "account067": 15,
+    "account069": 6,
+    "account085": 5
+   },
+   "measured_by_class": {
+    "medium": 40
+   },
+   "measured_by_account": {
+    "account065": 17,
+    "account067": 15,
+    "account069": 6,
+    "account085": 2
+   },
+   "waited_at_promotion_h_median": 4.0936111111111115,
+   "promotion_to_start_h": {
+    "median": 0.09638888888888889,
+    "p90": 0.7100000000000002,
+    "max": 1.073888888888889
+   },
+   "held_a_planned_start": 40,
+   "started_by_planned_start": 40,
+   "class": {
+    "medium": {
+     "promoted": 43,
+     "waited_at_promotion_h_median": 4.0936111111111115,
+     "promotion_to_start_h": {
+      "median": 0.09638888888888889,
+      "p90": 0.7100000000000002,
+      "max": 1.073888888888889
+     },
+     "started_by_planned_start": 40
+    }
+   }
+  },
+  "R-0405-s3": {
+   "promoted": 112,
+   "promoted_measured": 81,
+   "per_measured_day": 11.6,
+   "by_class": {
+    "medium": 106,
+    "large": 6
+   },
+   "by_account": {
+    "account065": 46,
+    "account067": 43,
+    "account013": 7,
+    "account085": 5,
+    "account079": 4,
+    "account069": 3,
+    "account033": 2,
+    "account037": 2
+   },
+   "measured_by_class": {
+    "medium": 77,
+    "large": 4
+   },
+   "measured_by_account": {
+    "account067": 43,
+    "account065": 33,
+    "account013": 5
+   },
+   "waited_at_promotion_h_median": 4.095416666666667,
+   "promotion_to_start_h": {
+    "median": 0.3680555555555556,
+    "p90": 1.5807222222222224,
+    "max": 2.6222222222222222
+   },
+   "held_a_planned_start": 90,
+   "started_by_planned_start": 90,
+   "class": {
+    "large": {
+     "promoted": 6,
+     "waited_at_promotion_h_median": 12.16638888888889,
+     "promotion_to_start_h": {
+      "median": 0.1761111111111111,
+      "p90": 0.4716666666666667,
+      "max": 0.7180555555555556
+     },
+     "started_by_planned_start": 4
+    },
+    "medium": {
+     "promoted": 106,
+     "waited_at_promotion_h_median": 4.092638888888889,
+     "promotion_to_start_h": {
+      "median": 0.3761111111111111,
+      "p90": 1.7144444444444444,
+      "max": 2.6222222222222222
+     },
+     "started_by_planned_start": 86
+    }
+   }
+  }
+ },
+ "SR-4L8-NS": {
+  "R-0405-s1": {
+   "promoted": 57,
+   "promoted_measured": 39,
+   "per_measured_day": 5.6,
+   "by_class": {
+    "medium": 56,
+    "large": 1
+   },
+   "by_account": {
+    "account065": 31,
+    "account069": 12,
+    "account067": 9,
+    "account037": 4,
+    "account042": 1
+   },
+   "measured_by_class": {
+    "medium": 38,
+    "large": 1
+   },
+   "measured_by_account": {
+    "account065": 26,
+    "account067": 9,
+    "account069": 3,
+    "account042": 1
+   },
+   "waited_at_promotion_h_median": 4.073055555555555,
+   "promotion_to_start_h": {
+    "median": 0.24972222222222223,
+    "p90": 1.5739999999999998,
+    "max": 2.9427777777777777
+   },
+   "held_a_planned_start": 56,
+   "started_by_planned_start": 56,
+   "class": {
+    "large": {
+     "promoted": 1,
+     "waited_at_promotion_h_median": 8.073611111111111,
+     "promotion_to_start_h": {
+      "median": 0.10083333333333333,
+      "p90": 0.10083333333333333,
+      "max": 0.10083333333333333
+     },
+     "started_by_planned_start": 1
+    },
+    "medium": {
+     "promoted": 56,
+     "waited_at_promotion_h_median": 4.06875,
+     "promotion_to_start_h": {
+      "median": 0.2504166666666667,
+      "p90": 1.5870833333333334,
+      "max": 2.9427777777777777
+     },
+     "started_by_planned_start": 55
+    }
+   }
+  },
+  "R-0405-s2": {
+   "promoted": 28,
+   "promoted_measured": 21,
+   "per_measured_day": 3.0,
+   "by_class": {
+    "medium": 28
+   },
+   "by_account": {
+    "account065": 13,
+    "account067": 8,
+    "account037": 4,
+    "account085": 3
+   },
+   "measured_by_class": {
+    "medium": 21
+   },
+   "measured_by_account": {
+    "account065": 13,
+    "account067": 8
+   },
+   "waited_at_promotion_h_median": 4.078611111111112,
+   "promotion_to_start_h": {
+    "median": 0.15638888888888888,
+    "p90": 0.6621944444444445,
+    "max": 0.7238888888888889
+   },
+   "held_a_planned_start": 25,
+   "started_by_planned_start": 25,
+   "class": {
+    "medium": {
+     "promoted": 28,
+     "waited_at_promotion_h_median": 4.078611111111112,
+     "promotion_to_start_h": {
+      "median": 0.15638888888888888,
+      "p90": 0.6621944444444445,
+      "max": 0.7238888888888889
+     },
+     "started_by_planned_start": 25
+    }
+   }
+  },
+  "R-0405-s3": {
+   "promoted": 114,
+   "promoted_measured": 80,
+   "per_measured_day": 11.4,
+   "by_class": {
+    "medium": 107,
+    "large": 7
+   },
+   "by_account": {
+    "account067": 46,
+    "account065": 40,
+    "account013": 8,
+    "account079": 6,
+    "account085": 5,
+    "account069": 5,
+    "account033": 2,
+    "account037": 2
+   },
+   "measured_by_class": {
+    "medium": 75,
+    "large": 5
+   },
+   "measured_by_account": {
+    "account067": 45,
+    "account065": 27,
+    "account013": 6,
+    "account069": 2
+   },
+   "waited_at_promotion_h_median": 4.095416666666667,
+   "promotion_to_start_h": {
+    "median": 0.40194444444444444,
+    "p90": 2.7098055555555556,
+    "max": 3.8272222222222223
+   },
+   "held_a_planned_start": 100,
+   "started_by_planned_start": 100,
+   "class": {
+    "large": {
+     "promoted": 7,
+     "waited_at_promotion_h_median": 8.16638888888889,
+     "promotion_to_start_h": {
+      "median": 1.4094444444444445,
+      "p90": 3.152222222222223,
+      "max": 3.8272222222222223
+     },
+     "started_by_planned_start": 6
+    },
+    "medium": {
+     "promoted": 107,
+     "waited_at_promotion_h_median": 4.0925,
+     "promotion_to_start_h": {
+      "median": 0.3441666666666667,
+      "p90": 2.573555555555557,
+      "max": 3.513888888888889
+     },
+     "started_by_planned_start": 94
+    }
+   }
+  }
+ }
+}

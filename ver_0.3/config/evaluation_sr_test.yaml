@@ -1,0 +1,61 @@
+# Phase 6 tests (SPEC §11.9): the bar W* = W2 (accepted 2026-12-06, §11.8) against SR-4 on the
+# week-long replay window R-0123 (config/replay.yaml; R-0405, the first pick, was set aside:
+# config/evaluation_sr_test_R0405.yaml) on the htc32 cluster (config/clusters.yaml).
+#   .venv/bin/python -m sim.batch --config config/evaluation_sr_test.yaml --workloads all \
+#       --with-repeats --parallel 10
+#   .venv/bin/python -m evaluation.metrics --config config/evaluation_sr_test.yaml --collect
+# Each replay workload starts at its manifest's time_start (the real start of its lead-in);
+# every run gets the cluster below.
+
+cluster: htc32
+scheduler_parameters: [bf_window=10080]   # R-F: a 7-day backfill window for every policy
+policies:                    # SPEC §11.5, §11.6
+  W2: {kind: static, priority: W2}       # W*: age 10,000 over 8 h
+  SR-4: {kind: adaptive, priority: B1, triggers: triggers_SR.yaml}   # medium at 4 h, large at
+                                         # 12 h, small never (2026-12-06)
+  B1: {kind: static, priority: B1}       # the baseline (requested 2026-12-06): SR-4's own
+                                         # weights without promotion; no repeats
+
+workloads: [R-0123-s1, R-0123-s2, R-0123-s3]
+
+# Noise band (SPEC §11.9): W* and SR-4 three times on the seed-1 workload, the matrix run and
+# two more. With B1 on the three seeds: 13 runs in all.
+repeats:
+  policies: [W2, SR-4]
+  workloads: [R-0123-s1]
+  roles: [repeat, repeat2]
+
+run_root: results/phase6/runs
+log: results/phase6/batches.jsonl
+dtstart: 60
+run_timeout_h: 10            # real time; a two-day R-0303 run took 40-50 minutes with 16 at
+                             # once, and a week has 2.4 times the simulated time and 1.8 times
+                             # the jobs
+start_gap_s: 20              # seconds between container starts (avoids a startup race)
+summary_window_h: 204        # controller.summarize: the submission span (12 h + 7 days + 24 h)
+metrics_out: results/phase6/metrics_test.csv
+accounts_out: results/phase6/accounts_test.csv
+
+metrics:
+  bsld_tau_s: 600
+  jain_min_jobs: 20          # the overall Jain over accounts (SPEC §10.5)
+  measured_only: true        # the seven measured days' jobs (not warm start, backlog, lead-in, lead-out)
+  window: measured           # cluster state over the manifest's measured_window_s
+  sample_s: 300
+  starvation:                # SPEC §11.4
+    tail_frac: 0.01          # tail wait: the mean of the longest-waiting 1% of a class's jobs...
+    tail_min_jobs: 5         # ... and at least 5 jobs
+    over_h: [4, 8]           # starved jobs: waiting over 4 h (SR-4's threshold) and over 8 h
+    account_min_jobs: 5      # Jain over accounts within a class: accounts with 5 or more jobs in it
+
+# The pass rules (SPEC §11.9; evaluation/starvation.py, task 6.8)
+bar: W2                      # W*
+tested: SR-4
+baseline: B1                 # W2 and SR-4 are each also compared with B1, by the same rules
+noise_workload: R-0123-s1    # W2 and SR-4 run three times here (matrix, repeat, repeat2)
+calm_limit_h: 2              # a class is judged where the bar's tail wait is at least 2 h
+guards:                      # against the bar on the same workload
+  class_wait_ratio: 1.25
+  class_wait_floor_min: 10   # ... unless the rise in the class's mean wait is 10 minutes or less
+  utilization_drop: 0.01
+  jain_drop: 0.05

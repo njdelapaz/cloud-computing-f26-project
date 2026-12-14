@@ -64,3 +64,33 @@ references:
       states:
         B1M: {name: "B1, favor medium", qos_priority: {small: 0, medium: 100, large: 0}}
         B1L: {name: "B1, favor large", qos_priority: {small: 0, medium: 0, large: 100}}
+  # Phase 6 bar (SPEC §11.5): wait-time weights. B1 with only its two age keys changed; age
+  # closes the 10,000-point fair-share range after 24 h (W1), 8 h (W2) or 2 h (W3, which keeps
+  # rising to 20,000 at 4 h). PriorityMaxAge is days-hours.
+  W1:
+    name: "wait-time weights, mild: B1 with age 10,000 over 24 h"
+    weights: {Age: 10000, QOS: 0, Fairshare: 10000, JobSize: 1000, TRES_CPU: 0, TRES_Mem: 0}
+    static:
+      PriorityDecayHalfLife: "14-0"
+      PriorityMaxAge: "1-0"
+      PriorityFavorSmall: "NO"
+      PriorityFlags: ""
+      PriorityWeightPartition: 1000
+  W2:
+    name: "wait-time weights, medium: B1 with age 10,000 over 8 h"
+    weights: {Age: 10000, QOS: 0, Fairshare: 10000, JobSize: 1000, TRES_CPU: 0, TRES_Mem: 0}
+    static:
+      PriorityDecayHalfLife: "14-0"
+      PriorityMaxAge: "0-8"
+      PriorityFavorSmall: "NO"
+      PriorityFlags: ""
+      PriorityWeightPartition: 1000
+  W3:
+    name: "wait-time weights, strong: B1 with age 20,000 over 4 h"
+    weights: {Age: 20000, QOS: 0, Fairshare: 10000, JobSize: 1000, TRES_CPU: 0, TRES_Mem: 0}
+    static:
+      PriorityDecayHalfLife: "14-0"
+      PriorityMaxAge: "0-4"
+      PriorityFavorSmall: "NO"
+      PriorityFlags: ""
+      PriorityWeightPartition: 1000

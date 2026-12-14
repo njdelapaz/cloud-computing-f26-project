@@ -6,6 +6,8 @@
 # RUN_DIR is relative to ver_0.3. Output goes to RUN_DIR/out/ and RUN_DIR/run.log.
 # With --detach the container keeps its name (slurmsim-<run name>) so other commands can be
 # run inside it with `docker exec` while the simulation is going.
+# The container starts with this folder's sim/entrypoint.sh, not the image's copy, so any build
+# of the image works whatever the host user's ID.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -26,10 +28,12 @@ openssl rsa -in $C_RUN/etc/slurm.key -pubout -out $C_RUN/etc/slurm.cert 2>/dev/n
 slurmsim -v run_sim -d -s /opt/slurm_sim -e $C_RUN/etc -a $C_RUN/etc/sacctmgr.script \
     -w $C_RUN/events.txt -r $C_RUN/out -dtstart $DTSTART"
 
+ARGS=(--name "$NAME" -v "$ROOT":/work -e RUN_DIR="$C_RUN" --entrypoint /bin/bash "$IMAGE" /work/sim/entrypoint.sh)
+
 docker rm -f "$NAME" >/dev/null 2>&1 || true
 if [ "$DETACH" = "--detach" ]; then
-    docker run -d --name "$NAME" -v "$ROOT":/work "$IMAGE" bash -c "$INNER > $C_RUN/run.log 2>&1" >/dev/null
+    docker run -d "${ARGS[@]}" bash -c "$INNER > $C_RUN/run.log 2>&1" >/dev/null
     echo "$NAME"
 else
-    docker run --rm --name "$NAME" -v "$ROOT":/work "$IMAGE" bash -c "$INNER" > "$ROOT/$RUN_DIR/run.log" 2>&1
+    docker run --rm "${ARGS[@]}" bash -c "$INNER" > "$ROOT/$RUN_DIR/run.log" 2>&1
 fi

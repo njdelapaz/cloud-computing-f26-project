@@ -1,0 +1,77 @@
+{
+  "scheduler_parameters": [
+    "bf_window=10080"
+  ],
+  "W2": {
+    "real_min": 40.8,
+    "run_problems": [],
+    "big_jobs_wait_h": [
+      33.96,
+      34.01,
+      34.05,
+      34.1,
+      34.15
+    ],
+    "big_jobs_nodes": [
+      "b02"
+    ],
+    "mean_wait_min": 16.482273432306666,
+    "tail_h": {
+      "small": 2.63,
+      "medium": 2.05,
+      "large": 34.06
+    },
+    "util": 0.651
+  },
+  "SR-4": {
+    "real_min": 40.9,
+    "run_problems": [],
+    "big_jobs_wait_h": [
+      34.99,
+      35.03,
+      35.08,
+      35.13,
+      35.18
+    ],
+    "big_jobs_nodes": [
+      "b02"
+    ],
+    "mean_wait_min": 13.468867715488589,
+    "tail_h": {
+      "small": 0.74,
+      "medium": 4.35,
+      "large": 35.08
+    },
+    "util": 0.644,
+    "summary_ok": true,
+    "sr": {
+      "promoted": 127,
+      "by_class": {
+        "large": 75,
+        "medium": 27,
+        "small": 25
+      },
+      "promoted_waiting_at_a_later_tick": 114,
+      "of_those_with_a_planned_start": 112,
+      "planned_start_share": 0.9824561403508771,
+      "priorities_asked": 4922,
+      "priorities_set": 4922,
+      "priorities_skipped": 0,
+      "asked_matches_simulator": true,
+      "set_plus_skipped_matches": true
+    },
+    "big_jobs_planned_at_promotion": {
+      "4672": 0,
+      "4673": 0,
+      "4674": 0,
+      "4675": 0,
+      "4676": 0
+    },
+    "big_jobs_distinct_planned_starts": [
+      3,
+      5,
+      5
+    ]
+  },
+  "ok": true
+}

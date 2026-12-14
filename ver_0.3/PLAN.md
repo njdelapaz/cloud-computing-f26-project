@@ -613,24 +613,69 @@ recorded in SPEC §11.8 and `PROGRESS.md`. The tests (6.7) start only on request
 - Once the SR feature is built (6.3), pick one week-long window (SPEC §11.9): seven measured
   days with the 12 h lead-in and 24 h lead-out, at 1 in 28. Add it to `config/replay.yaml` and
   build seeds 1–3.
+- Before the test runs (requested 2026-12-06): SR-4 promotes no small jobs, and its large
+  threshold is tuned on `R-0303` (8, 12 or 16 h against W2; SPEC §11.6): 9 runs.
 - After the initial test, on request: `W*` and SR-4 on the three seeds, with the seed-1
-  repeats: 10 runs.
+  repeats: 10 runs. B1 on the three seeds as the baseline: 3 runs (requested 2026-12-06).
+- The tests run on `R-0405` after all (requested 2026-12-06): W2's and B1's runs there are
+  reused, and SR-4L12 (today's SR-4) and SR-M4 (medium only) each run on the three seeds with
+  the seed-1 repeats: 10 runs.
 
-**Done when:** the window is built, and all 10 runs are accounted for and
-`results/phase6/metrics_test.csv` is committed.
+**Done when:** the large threshold is picked, the window is built, and all the test runs are
+accounted for and `results/phase6/metrics_R0405.csv` is committed.
 
 ### 6.8 Analysis of the tests
-- The answer by the SPEC §11.9 rules → `results/phase6/comparison.json`, with the reported
-  extras (tails, promotions, the week day by day, every class by account).
+- The answer by the SPEC §11.9 rules → `results/phase6/comparison.json`, for SR-4 (SR-4L12)
+  and SR-M4 on `R-0405`, with `W*` and each SR policy against the baseline B1, and the
+  reported extras (tails, promotions, the week day by day, every class by account).
 - Figures.
 
 **Done when:** the answer and figures are committed, and the result is in SPEC §11 and
 `PROGRESS.md`.
 
+### 6.8a Reservations limited by class (requested 2026-12-06)
+- W2-NS and SR-4L12-NS (SPEC §11.6): small jobs never reserve; medium and large jobs reserve
+  from submission. Each on the three `R-0405` seeds with the seed-1 repeats: 10 runs, against
+  W2's and B1's runs there.
+- Compared with W2 and B1 by the §11.9 rules, beside SR-4L12 and SR-M4.
+
+**Done when:** the 10 runs are accounted for, the comparison is in SPEC §11.9 and
+`PROGRESS.md`, and the results are committed.
+
+### 6.8b Large jobs promoted at 8 h (requested 2026-12-06)
+- SR-4L8-NS (SPEC §11.6): SR-4L12-NS with large jobs promoted at 8 h instead of 12 h. On the
+  three `R-0405` seeds with the seed-1 repeats: 5 runs.
+- Compared with W2 and B1 by the §11.9 rules, beside SR-4L12-NS.
+
+**Done when:** the 5 runs are accounted for, the comparison is in SPEC §11.9 and
+`PROGRESS.md`, and the results are committed.
+
 ### 6.9 Report
 - Add Phase 6 to `REPORT.md`.
 
 **Done when:** `REPORT.md` is updated and committed.
+
+### 6.10 Report against B1 (requested 2026-12-07)
+- A standalone report, `REPORT_R0405.md`: W2 and every SR policy run on `R-0405` (SR-4,
+  SR-4L12, SR-M4, W2-NS, SR-4L12-NS, SR-4L8-NS) against the baseline B1, answering "Do any of
+  these policies improve job starvation on the cluster?" by the SPEC §11.9 rule with B1 in the
+  bar's place.
+- The record SR-4 is judged against B1 too (`evaluation/sr_tests.py`); a figure of each policy's
+  tail and mean wait relative to B1 (`evaluation/figures_b1.py` → `fig_vs_b1.png`).
+
+**Done when:** the report and figure are committed.
+
+### 6.11 Package for other machines (requested 2026-12-13)
+- `package/build_package.py` → `dist/slurmsim-R0405-<commit>.tar.gz`: the code, settings and
+  built workloads the `R-0405` runs need, with `setup.sh`, a quick test and a README. The two
+  third-party sources are downloaded at their pinned commits during setup; the image the
+  results came from can be shipped beside it (`--with-image`).
+- Runs work whatever the host user's ID (`sim/entrypoint.sh`, `sim/run_sim.sh`, `sim/batch.py`).
+- `NOTICE.md`: credit for the job trace (CC BY 4.0) and the simulator's licenses; GPL notices on
+  the Slurm patch.
+
+**Done when:** an unpacked package sets itself up and passes its quick test, as the usual user
+ID, another ID and root; and the code is committed.
 
 **Phase 6 exit:** 6.2–6.9 done; R-A to R-I answered or kept at their defaults; `PROGRESS.md`
 updated.
@@ -733,7 +778,7 @@ Decisions for Steps 4–6 are made when their spec is written (2.1, 3.1).
 |---|---|---|
 | R21 | Too many promotions at once bring back the fragmentation of reserving for every job. | Promotions per day are reported; the utilization guard. |
 | R22 | The 4 h threshold is not tuned (requested), so the result may reflect the threshold rather than the idea. | Stated as a limitation; the promotions show whether 4 h promotes too many jobs or too late. |
-| R23 | A promoted job whose earliest start is more than a day out gets no reservation (`bf_window`). | The check of task 6.3 measures how often; R-F raises the window for every policy if needed. |
+| R23 | A promoted job whose earliest start is more than a day out gets no reservation (`bf_window`). | Happened (task 6.5, `R-0303-s2`): R-F answered with a 7-day window for every policy, and the initial test rerun with it. |
 | R24 | Without reservations for their first 4 h, jobs' typical waits rise, large jobs' above all. | The class mean-wait guard (25%, beyond 10 minutes); each class's mean and tail are both reported. |
 | R25 | With node-scaled classes the large class is small (about 110 measured jobs per seed in `R-0303`), so its tail rests on the 5-job minimum. | At least 5 jobs; noise bands per window and class from three seed-1 runs; calm classes not judged; the large class's 99th percentile and longest wait are reported too. |
 | R26 | The hook runs in SR runs only. | Reported as a limitation, unless R-I asks for a hook-on control. |
@@ -774,6 +819,7 @@ ver_0.3/
 - Thresholds, tiers and weights live in `config/*.yaml`, never in code.
 - Generated data stays out of git. Manifests and summaries are committed so every result can be
   traced to a commit, seed and image.
-- One commit per finished task on the `ver_0.3` branch, with `PROGRESS.md` updated in the same commit (status,
-  decisions, results; no durations).
+- One commit per finished task on the current branch, `ver_0.4` since 2026-12-05 (`ver_0.3`
+  before, now merged into `main`), with `PROGRESS.md` updated in the same commit (status,
+  decisions, results; no durations). The work stays in this `ver_0.3/` folder.
 - Nothing outside `ver_0.3/` is read, written or referenced.

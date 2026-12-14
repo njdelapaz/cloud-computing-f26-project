@@ -8,11 +8,17 @@ Usage:
                                 [--dry-run] [--recheck]   re-run the checks of finished runs
 
 Policies, workloads, start times, the run folder and the batch log come from the config
-(config/evaluation.yaml for Phase 3, config/evaluation_setup.yaml for Phase 4). --stage N
+(config/evaluation.yaml for Phase 3, config/evaluation_setup.yaml for Phase 4,
+config/evaluation_sr_initial.yaml for Phase 6). A workload whose manifest gives its own
+time_start (the replay workloads) starts then; the config's `cluster` (config/clusters.yaml,
+sim16 by default) is the cluster every run gets, and a workload built for another cluster is
+refused. The config's `scheduler_parameters` (a list) go into every run's SchedulerParameters. --stage N
 takes the policies of the config's stage N. --with-repeats adds, for the config's repeat
 workloads and policies, one run per repeat role in the same batch. A run of policy P on
 workload W goes to <run_root>/W/P (role matrix), W/P-pilot, W/P-repeat or W/P-repeat2.
-An adaptive policy may give `overrides` of its triggers file (sim.prepare_run).
+An adaptive policy may give `overrides` of its triggers file (sim.prepare_run). Any policy may
+give `no_reserve` (size QOS whose jobs never reserve) and an SR policy
+`reserve_promoted_only: false` (every other job may reserve too).
 
 For each run: prepare (sim.prepare_run), simulate (sim/run_sim.sh with the slurmsim:v03
 image), then check: sim.check_run for every run, and controller.summarize for adaptive runs
@@ -175,6 +181,33 @@ def simulate(run_dir: Path, dtstart: int, timeout_s: float) -> tuple[int | None,
     return 0, None
 
 
+def reclaim(run_dir: Path) -> None:
+    """Give a run folder back to the host user. sim/entrypoint.sh does so when a run ends, but
+    not when its container was removed (timeout, refused submissions). Does nothing when the
+    host user is slurm's ID in the container, 1000."""
+    if (ROOT / run_dir).stat().st_uid != os.getuid():
+        subprocess.run(["docker", "run", "--rm", "-v", f"{ROOT}:/work", "--entrypoint", "chown", IMAGE,
+                        "-R", "--reference=/work/sim", f"/work/{run_dir}"], check=True)
+
+
+def run_settings(cfg: dict, workload: str) -> tuple[int, str]:
+    """(simulated start time, cluster) for a workload's runs. The start time is the
+    manifest's time_start when it has one (replay workloads), else the config's time_start for
+    the workload's scenario or set. The cluster is the config's; a workload whose manifest
+    names another cluster is refused."""
+    from sim.cluster import DEFAULT
+    m_path = ROOT / "workloads" / "traces" / workload / "manifest.json"
+    m = json.loads(m_path.read_text()) if m_path.exists() else {}
+    cluster = cfg.get("cluster", DEFAULT)
+    if m.get("cluster", cluster) != cluster:
+        raise ValueError(f"{workload} was built for cluster {m['cluster']}, the config runs {cluster}")
+    if "time_start" in m:
+        return int(m["time_start"]), cluster
+    scen = workload.rsplit("-s", 1)[0]
+    ts = cfg["time_start"]
+    return int(ts.get(scen, ts.get(scen.split("-")[0]))), cluster
+
+
 def run_one(cfg: dict, workload: str, policy: str, role: str, mon: Monitor | None,
             img: str) -> dict:
     run_dir = run_dir_for(cfg, workload, policy, role)
@@ -183,24 +216,31 @@ def run_one(cfg: dict, workload: str, policy: str, role: str, mon: Monitor | Non
         return {**json.loads(done.read_text()), "skipped": True}
     pol = cfg["policies"][policy]
     scen, seed = workload.rsplit("-s", 1)
-    t_start = cfg["time_start"].get(scen, cfg["time_start"].get(scen.split("-")[0]))
+    t_start, cluster = run_settings(cfg, workload)
     src = ROOT / "workloads" / "traces" / workload
     adaptive = pol["kind"] == "adaptive"
     rec = {}
+    name = container_name(run_dir)
+    if (ROOT / run_dir).exists():        # an interrupted run: its container may still hold the folder
+        subprocess.run(["docker", "rm", "-f", name], capture_output=True)
+        reclaim(run_dir)
     for attempt in (1, 2):
         prepare_run(run_dir, src / "events.txt", src / "accounts.txt",
                     ROOT / "config" / "priority" / f"{pol['priority']}.conf",
                     t_start, policy="adaptive" if adaptive else None,
                     triggers=ROOT / "config" / pol.get("triggers", "triggers.yaml"),
-                    trigger_overrides=pol.get("overrides"))
+                    trigger_overrides=pol.get("overrides"), cluster=cluster,
+                    scheduler_params=cfg.get("scheduler_parameters"),
+                    no_reserve=pol.get("no_reserve"),
+                    reserve_promoted_only=pol.get("reserve_promoted_only", True))
         wait_start_slot(cfg.get("start_gap_s", 20))
-        name = container_name(run_dir)
         if mon:
             mon.stopped.pop(name, None)
             mon.first_seen.pop(name, None)
         started = time.time()
         code, why = simulate(run_dir, cfg["dtstart"], cfg.get("run_timeout_h", 12) * 3600)
         real_s = time.time() - started
+        reclaim(run_dir)
         if mon and name in mon.stopped:
             code, why = None, mon.stopped[name]
         chk = check_run_dir(run_dir, adaptive, cfg.get("summary_window_h", 168)) if code == 0 else \
@@ -300,6 +340,7 @@ def main() -> int:
         return 0 if all(r["ok"] for r in out) else 1
     if shutil.which("docker") is None:
         p.error("docker not found")
+    os.umask(0o022)                  # the container's slurm user has to reach the run folders
     img = image_id()
     mon = Monitor({container_name(run_dir_for(cfg, w, pol, role)) for w, pol, role in jobs})
     mon.start()

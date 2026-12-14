@@ -172,3 +172,168 @@ def test_built_replay_workload(d):
     assert meas["submit_s"].between(lo, hi - 1).all()
     assert m["keep_rate"] == pytest.approx(replay.keep_rate(CFG))
     assert 0.5 < m["achieved"]["rho"] < 1.3          # measured days, at the configured rate
+
+
+# --------------------------------------------------------------------------- Phase 6 policies
+
+def test_sr_m4_promotes_only_medium_jobs_at_4_hours():
+    from sim.prepare_run import prepare_run
+    from controller.policy import Memory, Params, decide
+    run = Path("results/_test/srm4")
+    try:
+        out = prepare_run(run, ROOT / "sim/smoke/events.txt", ROOT / "sim/smoke/accounts.txt",
+                          ROOT / "config/priority/B1.conf", policy="adaptive",
+                          triggers=ROOT / "config/triggers_SR_M4.yaml", cluster="htc32")
+        params = json.loads((out / "policy/params.json").read_text())
+        conf = (out / "etc/slurm.conf").read_text().splitlines()
+        assert [l for l in conf if l.startswith("SchedulerParameters=")] == \
+            [f"SchedulerParameters=bf_min_prio_reserve={params['top_priority']}"]
+        assert params["promote_classes"] == ["medium"] and params["promote_after_s"] == 14400
+        p = Params.from_dict(params)
+        d, _ = decide(0, {}, Memory(state="base"), p, job_qos={"1": "small", "2": "medium", "3": "large"},
+                      over_threshold={"1": 14400, "2": 14400, "3": 50000})
+        assert d.promoted_new == ["2"]
+    finally:
+        shutil.rmtree(ROOT / "results/_test")
+
+
+def test_sr_run_reserves_only_for_promoted_jobs():
+    from sim.prepare_run import prepare_run
+    run = Path("results/_test/sr")
+    try:
+        out = prepare_run(run, ROOT / "sim/smoke/events.txt", ROOT / "sim/smoke/accounts.txt",
+                          ROOT / "config/priority/B1.conf", policy="adaptive",
+                          triggers=ROOT / "config/triggers_SR.yaml", cluster="htc32")
+        conf = (out / "etc/slurm.conf").read_text().splitlines()
+        params = json.loads((out / "policy/params.json").read_text())
+        assert [l for l in conf if l.startswith("SchedulerParameters=")] == \
+            [f"SchedulerParameters=bf_min_prio_reserve={params['top_priority']}"]
+        assert params["signal"] == "starvation"
+        assert params["promote_after_s"] == {"medium": 14400, "large": 43200}   # 4 h and 12 h
+        assert params["top_priority"] > 13_000           # above any B1 priority
+        assert params["promote_classes"] == ["medium", "large"]   # small never promoted
+    finally:
+        shutil.rmtree(ROOT / "results/_test")
+
+
+@pytest.mark.parametrize("name, weight, max_age", [("W1", 10000, "1-0"), ("W2", 10000, "0-8"),
+                                                   ("W3", 20000, "0-4")])
+def test_wait_time_weights_change_only_the_age_keys(name, weight, max_age):
+    pr = ROOT / "config/priority"
+    conf = (pr / f"{name}.conf").read_text().splitlines()
+    b1 = (pr / "B1.conf").read_text().splitlines()
+    assert f"PriorityWeightAge={weight}" in conf
+    assert [l for l in conf if l.startswith("Priority") and "Age" not in l] == \
+        [l for l in b1 if l.startswith("Priority") and "Age" not in l]
+    static = dict(l.split("=", 1) for l in (pr / f"{name}.static").read_text().splitlines()
+                  if l and not l.startswith("#"))
+    b1s = dict(l.split("=", 1) for l in (pr / "B1.static").read_text().splitlines()
+               if l and not l.startswith("#"))
+    assert static["PriorityMaxAge"] == max_age
+    assert {k: v for k, v in static.items() if k != "PriorityMaxAge"} == \
+        {k: v for k, v in b1s.items() if k != "PriorityMaxAge"}
+
+
+def test_batch_takes_replay_start_and_cluster_from_the_workload():
+    from sim.batch import run_settings
+    cfg = yaml.safe_load((ROOT / "config/evaluation_sr_initial.yaml").read_text())
+    if not (ROOT / "workloads/traces/R-0303-s1/manifest.json").exists():
+        pytest.skip("R-0303-s1 not built")
+    m = json.loads((ROOT / "workloads/traces/R-0303-s1/manifest.json").read_text())
+    assert run_settings(cfg, "R-0303-s1") == (m["time_start"], "htc32")
+    with pytest.raises(ValueError, match="built for cluster htc32"):
+        run_settings({**cfg, "cluster": "sim16"}, "R-0303-s1")
+    old = yaml.safe_load((ROOT / "config/evaluation_test.yaml").read_text())
+    if (ROOT / "workloads/traces/T-nat-s1/manifest.json").exists():
+        assert run_settings(old, "T-nat-s1") == (old["time_start"]["T"], "sim16")
+
+
+def test_scheduler_parameters_share_one_line_with_sr():
+    from sim.prepare_run import prepare_run
+    try:
+        for name, kw in [("sr", {"policy": "adaptive", "triggers": ROOT / "config/triggers_SR.yaml"}),
+                         ("w2", {})]:
+            pr = "B1" if name == "sr" else "W2"
+            out = prepare_run(Path(f"results/_test/{name}"), ROOT / "sim/smoke/events.txt",
+                              ROOT / "sim/smoke/accounts.txt", ROOT / f"config/priority/{pr}.conf",
+                              cluster="htc32", scheduler_params=["bf_window=10080"], **kw)
+            lines = [l for l in (out / "etc/slurm.conf").read_text().splitlines()
+                     if l.startswith("SchedulerParameters=")]
+            want = ("SchedulerParameters=bf_window=10080,bf_min_prio_reserve=1000000" if name == "sr"
+                    else "SchedulerParameters=bf_window=10080")
+            assert lines == [want]
+    finally:
+        shutil.rmtree(ROOT / "results/_test")
+
+
+
+def test_no_reserve_sets_the_small_qos_threshold():
+    from sim.prepare_run import NO_RESERVE_PRIORITY, sacctmgr_script
+    pairs = [("account1", "user1")]
+    s = sacctmgr_script(pairs, {"small": 0, "medium": 0, "large": 0}, no_reserve=["small"]).splitlines()
+    assert f"add qos name=small Priority=0 MinPrioThresh={NO_RESERVE_PRIORITY}" in s
+    assert "add qos name=medium Priority=0" in s and "add qos name=large Priority=0" in s
+    assert "list qos format=Name,Priority,MinPrioThres" in s
+    plain = sacctmgr_script(pairs, {"small": 0, "medium": 0, "large": 0})
+    assert "MinPrioThresh" not in plain
+    with pytest.raises(ValueError, match="unknown QOS"):
+        sacctmgr_script(pairs, {"small": 0}, no_reserve=["tiny"])
+
+
+def test_reservations_limited_by_class_runs():
+    """W2-NS: W2 with small jobs never reserving. SR-4L12-NS: SR-4L12's promotion without
+    bf_min_prio_reserve, so medium and large jobs reserve from submission and small never.
+    SR-4L8-NS: the same with large jobs promoted at 8 h."""
+    from sim.prepare_run import prepare_run
+    cfg = yaml.safe_load((ROOT / "config/evaluation_sr_test_R0405.yaml").read_text())
+    try:
+        for name in ("W2-NS", "SR-4L12-NS", "SR-4L8-NS", "SR-4L12"):
+            pol = cfg["policies"][name]
+            kw = {"policy": "adaptive", "triggers": ROOT / "config" / pol["triggers"]} \
+                if pol["kind"] == "adaptive" else {}
+            out = prepare_run(Path(f"results/_test/{name}"), ROOT / "sim/smoke/events.txt",
+                              ROOT / "sim/smoke/accounts.txt", ROOT / f"config/priority/{pol['priority']}.conf",
+                              cluster="htc32", scheduler_params=cfg["scheduler_parameters"],
+                              no_reserve=pol.get("no_reserve"),
+                              reserve_promoted_only=pol.get("reserve_promoted_only", True),
+                              trigger_overrides=pol.get("overrides"), **kw)
+            sched = [l for l in (out / "etc/slurm.conf").read_text().splitlines()
+                     if l.startswith("SchedulerParameters=")]
+            qos = (out / "etc/sacctmgr.script").read_text()
+            assert ("MinPrioThresh=1000000" in qos) == name.endswith("-NS")
+            assert qos.count("MinPrioThresh") == (1 if name.endswith("-NS") else 0)
+            want = "bf_window=10080" + (",bf_min_prio_reserve=1000000" if name == "SR-4L12" else "")
+            assert sched == [f"SchedulerParameters={want}"]
+        params = json.loads((ROOT / "results/_test/SR-4L12-NS/policy/params.json").read_text())
+        assert params["promote_classes"] == ["medium", "large"]
+        assert params["promote_after_s"] == {"medium": 14400, "large": 43200}
+        params = json.loads((ROOT / "results/_test/SR-4L8-NS/policy/params.json").read_text())
+        assert params["promote_after_s"] == {"medium": 14400, "large": 28800}
+    finally:
+        shutil.rmtree(ROOT / "results/_test")
+
+
+# --------------------------------------------------------------------------- week scan (task 6.7)
+def test_week_scan_starts_keep_the_whole_window_eligible():
+    from workloads import scan_weeks as sw
+    day = 86_400
+    s = sw.starts(12 * HOUR, 24 * HOUR)
+    first, last = pd.Timestamp(s[0], unit="s"), pd.Timestamp(s[-1], unit="s")
+    assert all(m % day == 0 for m in s)                       # UTC midnights
+    assert first == pd.Timestamp("2024-01-09")                # lead-in starts on or after Jan 8
+    assert s[-1] + 8 * day <= sw.LAST                          # lead-out ends by Jun 17
+    assert last == pd.Timestamp("2024-06-09")
+    lo, hi = sw.EXCLUDE[0]                                     # March: no window touches it
+    assert all(m + 8 * day <= lo or m - 12 * HOUR >= hi for m in s)
+    assert pd.Timestamp("2024-02-22").timestamp() in s         # its lead-out ends Mar 1 00:00
+    assert pd.Timestamp("2024-02-23").timestamp() not in s
+    assert pd.Timestamp("2024-04-01").timestamp() not in s     # its lead-in starts Mar 31
+    assert pd.Timestamp("2024-04-02").timestamp() in s
+    assert pd.Timestamp("2024-04-05").timestamp() in s         # R-0405
+
+
+def test_week_scan_starts_with_a_toy_calendar():
+    from workloads import scan_weeks as sw
+    day = 86_400
+    s = sw.starts(0, 0, days=2, first=0, last=10 * day, exclude=[(4 * day, 5 * day)])
+    assert s == [d * day for d in (0, 1, 2, 5, 6, 7, 8)]       # [2d, 4d) ends as the exclusion begins
