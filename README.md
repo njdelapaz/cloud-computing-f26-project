@@ -26,13 +26,15 @@ Everything it needs is in `source/`. That folder can also be copied elsewhere an
 
 ## Run a simulation
 
-From `source/`, one policy on one workload, about 2 hours:
+From `source/`, one policy on the shortest real workload, about 45 minutes:
 
 ```bash
-.venv/bin/python -m sim.batch --config config/evaluation_sr_test_R0405.yaml --workloads R-0405-s1 --policies SR-4L8-NS
+.venv/bin/python -m sim.batch --config config/evaluation_sr_test_R0405.yaml --workloads R-0303-s1 --policies SR-4L8-NS
 ```
 
-[source/README.md](source/README.md) explains the policies, running several at once, the
+The results in the project's report come from `R-0405-s1`, `-s2` and `-s3`, about 2 hours a run.
+
+[source/README.md](source/README.md) explains the workloads and policies, running several at once, the
 results and what to do when something fails.
 
 ## What's in this repository

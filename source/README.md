@@ -54,10 +54,28 @@ Three policies on all three seeds, nine at once:
 - **Time:** 1¾ to 2 hours a run, with 5 to 13 at once on a 32-core machine.
 - **Memory:** 2 GB a run. Choose `--parallel` by this; a run uses less than half a core.
 - **Stopping and resuming:** give the same command again. Finished runs are skipped.
-- **Everything the project ran:** `--workloads all --with-repeats` without `--policies`, 38 runs.
+- **Everything the project ran on `R-0405`:** `--workloads all --with-repeats` without `--policies`, 38 runs.
 
 Two runs with the same inputs differ a little, because the simulator's timing is not exactly
 repeatable. Compare policies over several seeds and repeats.
+
+### Workloads
+
+They are in `workloads/traces/`. Each real one has a 12-hour lead-in before its measured days and
+a 24-hour lead-out after them.
+
+| Workload | Jobs | Measured days | Time a run |
+|---|---|---|---|
+| `R-0405-s1`, `-s2`, `-s3` | about 43,000 each | 5–11 April 2024; each seed draws different jobs | 1¾ to 2 hours |
+| `R-0303-s1` | 23,606 | 3–4 March 2024 | about 45 minutes, 1.2 GB of memory |
+| `smoke-s1` | 36 | The quick test `setup.sh` runs | under a minute |
+
+`R-0303-s1` is the shorter choice for trying something out. Name it yourself, since `all` means the
+three `R-0405` workloads:
+
+```bash
+.venv/bin/python -m sim.batch --config config/evaluation_sr_test_R0405.yaml --workloads R-0303-s1 --policies SR-4L8-NS
+```
 
 ### Policies
 
@@ -93,6 +111,13 @@ To get one table of waits, tail waits, utilization and fairness for all finished
 ```
 
 It writes `results/phase6/metrics_R0405.csv`, and `accounts_R0405.csv` by account.
+
+The table leaves out `R-0303-s1`. To get the same numbers for a single `R-` run, as JSON:
+
+```bash
+.venv/bin/python -m evaluation.metrics --config config/evaluation_sr_test_R0405.yaml results/phase6/runs/R-0303-s1/SR-4L8-NS R-0303-s1
+```
+
 `wait_tail_h_small`, `_medium` and `_large` are the starvation measure: the mean wait, in hours,
 of the longest-waiting 1% of each class's jobs.
 
