@@ -1,0 +1,5 @@
+# Made by setup.sh and the runs
+.venv/
+third_party/
+results/
+__pycache__/

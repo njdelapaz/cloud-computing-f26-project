@@ -73,8 +73,8 @@ docker build -f sim/Dockerfile -t slurmsim:v03 .
 
 ## Running on another machine
 
-`.venv/bin/python ../package/build_package.py` writes a package with everything the `R-0405` runs
-need, a setup script and instructions (`../package/README.md`; PLAN 6.11).
+The repository's `package/` folder has its own copy of everything the `R-0405` runs need, with a
+setup script and instructions (PLAN 6.11). Changes made here are not carried over to it.
 
 ## Smoke test (task 1.2)
 

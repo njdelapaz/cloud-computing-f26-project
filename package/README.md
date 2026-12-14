@@ -4,8 +4,9 @@ Runs a simulated Slurm cluster under different scheduling policies, on one week 
 cluster's job trace (5–11 April 2024, thinned to 1 job in 28), and measures how long the jobs
 of each size class wait.
 
-`VERSION` names the commit of the project this package was built from. Comments in the code
-that cite SPEC or PLAN refer to documents in that project, not included here.
+This folder has everything it needs: it can be copied anywhere and used on its own. The code
+and workloads are the project's as of commit `b013519`. Comments that cite SPEC or PLAN refer to
+the project's own documents, which are not needed to run anything.
 
 ## What you need
 
@@ -18,6 +19,8 @@ that cite SPEC or PLAN refer to documents in that project, not included here.
 Keep the folder on a local disk: Docker often cannot hand files over on a network home folder.
 
 ## Set up
+
+From this folder:
 
 ```bash
 ./setup.sh

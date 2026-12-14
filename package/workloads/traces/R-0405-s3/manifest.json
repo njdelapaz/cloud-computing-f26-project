@@ -1,0 +1,160 @@
+{
+  "scenario": "R-0405",
+  "seed": 3,
+  "kind": "replay",
+  "built_from_commit": "ae71e47",
+  "cluster": "htc32",
+  "cluster_capacity": {
+    "cpus": 608,
+    "mem_mb": 2852000
+  },
+  "classes": "config/classes_htc.yaml",
+  "keep_rate": 0.03571428571428571,
+  "keep_one_in": 28,
+  "filters": {
+    "partitions": [
+      "htc",
+      "flash"
+    ],
+    "gpus": 0,
+    "started": 1,
+    "single_node": true,
+    "max_cpus": 112,
+    "max_mem_mb": 574000,
+    "max_timelimit_s": 604800
+  },
+  "source_window_utc": {
+    "leadin_start": "2024-04-04T12:00:00+00:00",
+    "measured": [
+      "2024-04-05T00:00:00+00:00",
+      "2024-04-12T00:00:00+00:00"
+    ],
+    "leadout_end": "2024-04-13T00:00:00+00:00"
+  },
+  "time_start": 1712232000,
+  "leadin_hours": 12,
+  "measured_days": 7,
+  "leadout_hours": 24,
+  "backlog_delay_s": 60,
+  "measured_window_s": [
+    43200,
+    648000
+  ],
+  "jobs": 43077,
+  "users": 175,
+  "accounts": 53,
+  "candidates": {
+    "warmstart": 7738,
+    "backlog": 1225,
+    "leadin": 141496,
+    "measured": 898516,
+    "leadout": 160553
+  },
+  "kept": {
+    "warmstart": 294,
+    "backlog": 55,
+    "leadin": 5014,
+    "measured": 32086,
+    "leadout": 5628
+  },
+  "class_counts": {
+    "sm-short": 7412,
+    "sm-med": 28302,
+    "sm-long": 5583,
+    "med-short": 225,
+    "med-med": 109,
+    "med-long": 740,
+    "lg-short": 3,
+    "lg-med": 608,
+    "lg-long": 95
+  },
+  "measured_class_counts": {
+    "sm-short": 5682,
+    "sm-med": 20730,
+    "sm-long": 4684,
+    "med-short": 168,
+    "med-med": 96,
+    "med-long": 580,
+    "lg-short": 3,
+    "lg-med": 64,
+    "lg-long": 79
+  },
+  "warmstart": {
+    "jobs": 294,
+    "cpu_occupancy": 0.8273026315789473,
+    "mem_occupancy": 1.00359396914446
+  },
+  "backlog": {
+    "jobs": 55
+  },
+  "leadin": {
+    "jobs": 5014,
+    "rho_cpu": 1.0787583759746588,
+    "rho_mem": 0.9116188879960782
+  },
+  "measured": {
+    "jobs": 32086,
+    "rho_cpu": 0.9149978896895016,
+    "rho_mem": 0.794979780421889
+  },
+  "measured_by_day": [
+    {
+      "day": 0,
+      "jobs": 4180,
+      "rho_cpu": 0.8592130962171053,
+      "rho_mem": 0.8613745702577139
+    },
+    {
+      "day": 1,
+      "jobs": 3088,
+      "rho_cpu": 0.7088243367750975,
+      "rho_mem": 0.7097281372315074
+    },
+    {
+      "day": 2,
+      "jobs": 4060,
+      "rho_cpu": 0.6753130330165692,
+      "rho_mem": 0.49849121226657056
+    },
+    {
+      "day": 3,
+      "jobs": 5526,
+      "rho_cpu": 1.3046098509076511,
+      "rho_mem": 1.2664160359689107
+    },
+    {
+      "day": 4,
+      "jobs": 5376,
+      "rho_cpu": 0.779160175286306,
+      "rho_mem": 0.6626118123490338
+    },
+    {
+      "day": 5,
+      "jobs": 4720,
+      "rho_cpu": 0.9273562758893762,
+      "rho_mem": 0.5966947353627734
+    },
+    {
+      "day": 6,
+      "jobs": 5136,
+      "rho_cpu": 1.1505084597344055,
+      "rho_mem": 0.9695419595167134
+    }
+  ],
+  "leadout": {
+    "jobs": 5628,
+    "rho_cpu": 1.1724658869395712,
+    "rho_mem": 0.6928132701304478
+  },
+  "achieved": {
+    "rho_cpu": 0.9149978896895016,
+    "rho_mem": 0.794979780421889,
+    "rho": 0.9149978896895016
+  },
+  "associations": 176,
+  "sha256": {
+    "jobs.parquet": "dba6b1c677ecd2aba37978955f9152e5d78e9ddfbc5c5db865acbc26e19a5e4d",
+    "events.txt": "4d14920fb1cff15b2ca3ff593b25405cb913ac4cd41e03399cc6c8be2e8b1093",
+    "accounts.txt": "3c384d293e3aaefbad44b81ce9efeb32b138c2dcee5578d8730dcc8d019f8c85"
+  }
+}

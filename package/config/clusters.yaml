@@ -1,0 +1,18 @@
+# Simulated clusters, each one partition (`normal`). sim/prepare_run.py renders the chosen
+# cluster's node lines into slurm.conf; sim/check_run.py and sim/runstats.py read the nodes
+# back from the run's own slurm.conf. Node sizes in the source trace are inferred from the
+# largest CPU and memory allocation each host ever held (the trace gives no hardware).
+
+sim16:
+  about: "16 nodes, 2 sockets x 16 cores, 128,000 MB, no GPUs"
+  nodes:
+    - {names: "n[01-16]", cpus: 32, sockets: 2, cores_per_socket: 16, mem_mb: 128000}
+
+# A 1/32 copy of the trace's htc nodes (requested 2026-12-05). The source has 192 `a` hosts
+# (187 peak at 64 CPUs and 280-284 GB) and 56 `b` hosts (112 CPUs, 567-574 GB): 192/32 = 6
+# and 56/32 = 1.75, rounded to 2. Capacity is 1/30.5 of the htc nodes'.
+htc32:
+  about: "1/32 copy of the trace's htc nodes: 6 x (64 cores, 284,000 MB) and 2 x (112 cores, 574,000 MB), no GPUs"
+  nodes:
+    - {names: "a[01-06]", cpus: 64, sockets: 2, cores_per_socket: 32, mem_mb: 284000}
+    - {names: "b[01-02]", cpus: 112, sockets: 2, cores_per_socket: 56, mem_mb: 574000}
