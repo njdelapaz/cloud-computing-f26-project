@@ -1,0 +1,17 @@
+# The quick test setup.sh runs: 36 jobs over 31 simulated minutes, under B1 and under an SR
+# policy that promotes medium and large jobs after 5 minutes, so the policy code runs too.
+#   .venv/bin/python -m sim.batch --config config/smoke.yaml --workloads all --parallel 2
+cluster: sim16
+policies:
+  B1: {kind: static, priority: B1}
+  SR-smoke: {kind: adaptive, priority: B1, triggers: triggers_SR.yaml,
+             overrides: {promote_after_s: {medium: 300, large: 300}},
+             no_reserve: [small], reserve_promoted_only: false}
+workloads: [smoke-s1]
+time_start: {smoke: 1716163200}
+run_root: results/smoke/runs
+log: results/smoke/batches.jsonl
+dtstart: 60
+run_timeout_h: 0.5
+start_gap_s: 5
+summary_window_h: 1

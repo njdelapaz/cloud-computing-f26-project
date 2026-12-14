@@ -48,6 +48,12 @@ docker build -f sim/Dockerfile -t slurmsim:v03 .
    The runner's outputs go to `RUN_DIR/out/`: `slurm_acct.out` (sacct), `slurmctld.log`,
    `jobcomp.log` and others. Its console output goes to `RUN_DIR/run.log`.
 
+   The container starts with `sim/entrypoint.sh` from this folder, not the copy in the image
+   (2026-12-13). The simulator runs as `slurm`, ID 1000 in the image and in each run's
+   `users.sim`; Slurm needs the two to agree. When the run folder belongs to another ID, the
+   entrypoint hands it to `slurm` for the run and gives it back afterwards. On a host whose user
+   is ID 1000, nothing changes.
+
 3. **Check that every job ran as specified**:
 
    ```bash
@@ -64,6 +70,11 @@ docker build -f sim/Dockerfile -t slurmsim:v03 .
   ```
 
 - `accounts.txt`: one `account<TAB>user` association per line.
+
+## Running on another machine
+
+`.venv/bin/python -m package.build_package` writes a package with everything the `R-0405` runs
+need, a setup script and instructions (`package/README.md`; PLAN 6.11).
 
 ## Smoke test (task 1.2)
 

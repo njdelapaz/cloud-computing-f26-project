@@ -181,6 +181,15 @@ def simulate(run_dir: Path, dtstart: int, timeout_s: float) -> tuple[int | None,
     return 0, None
 
 
+def reclaim(run_dir: Path) -> None:
+    """Give a run folder back to the host user. sim/entrypoint.sh does so when a run ends, but
+    not when its container was removed (timeout, refused submissions). Does nothing when the
+    host user is slurm's ID in the container, 1000."""
+    if (ROOT / run_dir).stat().st_uid != os.getuid():
+        subprocess.run(["docker", "run", "--rm", "-v", f"{ROOT}:/work", "--entrypoint", "chown", IMAGE,
+                        "-R", "--reference=/work/sim", f"/work/{run_dir}"], check=True)
+
+
 def run_settings(cfg: dict, workload: str) -> tuple[int, str]:
     """(simulated start time, cluster) for a workload's runs. The start time is the
     manifest's time_start when it has one (replay workloads), else the config's time_start for
@@ -211,6 +220,10 @@ def run_one(cfg: dict, workload: str, policy: str, role: str, mon: Monitor | Non
     src = ROOT / "workloads" / "traces" / workload
     adaptive = pol["kind"] == "adaptive"
     rec = {}
+    name = container_name(run_dir)
+    if (ROOT / run_dir).exists():        # an interrupted run: its container may still hold the folder
+        subprocess.run(["docker", "rm", "-f", name], capture_output=True)
+        reclaim(run_dir)
     for attempt in (1, 2):
         prepare_run(run_dir, src / "events.txt", src / "accounts.txt",
                     ROOT / "config" / "priority" / f"{pol['priority']}.conf",
@@ -221,13 +234,13 @@ def run_one(cfg: dict, workload: str, policy: str, role: str, mon: Monitor | Non
                     no_reserve=pol.get("no_reserve"),
                     reserve_promoted_only=pol.get("reserve_promoted_only", True))
         wait_start_slot(cfg.get("start_gap_s", 20))
-        name = container_name(run_dir)
         if mon:
             mon.stopped.pop(name, None)
             mon.first_seen.pop(name, None)
         started = time.time()
         code, why = simulate(run_dir, cfg["dtstart"], cfg.get("run_timeout_h", 12) * 3600)
         real_s = time.time() - started
+        reclaim(run_dir)
         if mon and name in mon.stopped:
             code, why = None, mon.stopped[name]
         chk = check_run_dir(run_dir, adaptive, cfg.get("summary_window_h", 168)) if code == 0 else \
@@ -327,6 +340,7 @@ def main() -> int:
         return 0 if all(r["ok"] for r in out) else 1
     if shutil.which("docker") is None:
         p.error("docker not found")
+    os.umask(0o022)                  # the container's slurm user has to reach the run folders
     img = image_id()
     mon = Monitor({container_name(run_dir_for(cfg, w, pol, role)) for w, pol, role in jobs})
     mon.start()

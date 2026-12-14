@@ -22,3 +22,6 @@ __pycache__/
 
 # Parquet cache of dataset/ (rebuilt by workloads/profile_trace.py)
 workloads/cache/
+
+# The package built by package/build_package.py
+dist/
