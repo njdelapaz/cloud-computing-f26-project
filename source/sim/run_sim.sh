@@ -3,7 +3,7 @@
 #
 #   sim/run_sim.sh RUN_DIR [DTSTART] [--detach]
 #
-# RUN_DIR is relative to the package folder. Output goes to RUN_DIR/out/ and RUN_DIR/run.log.
+# RUN_DIR is relative to the source folder. Output goes to RUN_DIR/out/ and RUN_DIR/run.log.
 # With --detach the container keeps its name (slurmsim-<run name>) so other commands can be
 # run inside it with `docker exec` while the simulation is going.
 # The container starts with this folder's sim/entrypoint.sh, not the image's copy, so any build

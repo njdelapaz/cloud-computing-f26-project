@@ -666,7 +666,7 @@ accounted for and `results/phase6/metrics_R0405.csv` is committed.
 **Done when:** the report and figure are committed.
 
 ### 6.11 Package for other machines (requested 2026-12-13)
-- `package/` in the repository's top folder: its own copy of the code, settings and built
+- `source/` in the repository's top folder (named `package/` at first): its own copy of the code, settings and built
   workloads the `R-0405` runs need, with `setup.sh`, a quick test and a README. It uses nothing
   from the `ver_` folders (requested). Setup downloads the two third-party sources at their
   pinned commits.
@@ -674,7 +674,7 @@ accounted for and `results/phase6/metrics_R0405.csv` is committed.
 - `NOTICE.md`: credit for the job trace (CC BY 4.0) and the simulator's licenses; GPL notices on
   the Slurm patch.
 
-**Done when:** `package/` alone sets itself up and passes its quick test, as the usual user ID,
+**Done when:** `source/` alone sets itself up and passes its quick test, as the usual user ID,
 another ID and root; and it is committed.
 
 **Phase 6 exit:** 6.2–6.9 done; R-A to R-I answered or kept at their defaults; `PROGRESS.md`

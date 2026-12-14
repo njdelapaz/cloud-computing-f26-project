@@ -4,7 +4,7 @@ Usage:
   .venv/bin/python -m sim.prepare_run RUN_DIR --events EVENTS --accounts ACCOUNTS \
       --priority config/priority/B0.conf [--time-start EPOCH] [--cluster sim16]
 
-RUN_DIR is relative to the package folder (e.g. results/smoke/run1); it is mounted at /work in the
+RUN_DIR is relative to the source folder (e.g. results/smoke/run1); it is mounted at /work in the
 container. Layout written:
   RUN_DIR/etc/   slurm.conf, slurmdbd.conf, sim.conf, users.sim, sacctmgr.script,
                  priority_weights.conf
@@ -250,7 +250,7 @@ def prepare_run(run_dir: Path, events: Path, accounts: Path, priority: Path,
     """
     run_dir = (ROOT / run_dir).resolve()
     if ROOT not in run_dir.parents:
-        raise ValueError("run directory must be inside the package folder")
+        raise ValueError("run directory must be inside the source folder")
     etc = run_dir / "etc"
     if run_dir.exists():
         shutil.rmtree(run_dir)

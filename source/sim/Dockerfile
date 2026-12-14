@@ -1,6 +1,6 @@
 # UB Slurm Simulator image.
 #
-# Build from the package folder (sim/Dockerfile.dockerignore keeps only the pinned
+# Build from the source folder (sim/Dockerfile.dockerignore keeps only the pinned
 # third_party checkouts and sim/entrypoint.sh in the build context):
 #   docker build -f sim/Dockerfile -t slurmsim:v03 .
 #
